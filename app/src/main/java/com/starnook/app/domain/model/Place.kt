@@ -55,7 +55,15 @@ data class Place(
     val source: PlaceSource,
     val sourceExternalId: String? = null,
     val createdAtEpochMs: Long = 0L,
-)
+    val photoPaths: List<String> = emptyList(),
+) {
+    fun locationLabel(): String =
+        if (neighborhood.isBlank() || neighborhood.equals(city, ignoreCase = true)) {
+            city
+        } else {
+            "$neighborhood, $city"
+        }
+}
 
 @Serializable
 data class PlaceRecommendation(

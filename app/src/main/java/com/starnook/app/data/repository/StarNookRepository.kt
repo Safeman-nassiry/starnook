@@ -7,6 +7,7 @@ import com.starnook.app.data.local.PreferencesStore
 import com.starnook.app.data.local.StarNookDatabase
 import com.starnook.app.data.local.entity.CollectionEntity
 import com.starnook.app.data.local.entity.CollectionMembershipEntity
+import com.starnook.app.data.local.entity.PlaceCommentEntity
 import com.starnook.app.data.local.entity.PlaceEntity
 import com.starnook.app.data.local.entity.SavedPlaceEntity
 import com.starnook.app.data.local.entity.VisitEntity
@@ -15,6 +16,7 @@ import com.starnook.app.domain.model.CollectionMembership
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PlaceCollection
+import com.starnook.app.domain.model.PlaceComment
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.domain.model.PriceTier
 import com.starnook.app.domain.model.RankingTier
@@ -43,6 +45,7 @@ class StarNookRepository(
     private val savedPlaceDao = database.savedPlaceDao()
     private val visitDao = database.visitDao()
     private val collectionDao = database.collectionDao()
+    private val commentDao = database.placeCommentDao()
 
     private val backupJson = Json {
         prettyPrint = true
@@ -64,6 +67,9 @@ class StarNookRepository(
         .map { list -> list.map { it.toDomain() } }
 
     val membershipsFlow: Flow<List<CollectionMembership>> = collectionDao.observeMemberships()
+        .map { list -> list.map { it.toDomain() } }
+
+    val commentsFlow: Flow<List<PlaceComment>> = commentDao.observeAll()
         .map { list -> list.map { it.toDomain() } }
 
     suspend fun ensureSeeded() {
@@ -137,6 +143,7 @@ class StarNookRepository(
         description: String,
         latitude: Double,
         longitude: Double,
+        photoPaths: List<String> = emptyList(),
     ): Place {
         val now = System.currentTimeMillis()
         val accents = listOf(0xFFC85A32, 0xFF3E6B52, 0xFFD98A2B, 0xFF7A4B3A, 0xFF4C6A78)
@@ -161,9 +168,29 @@ class StarNookRepository(
             accentColorHex = accents[(now % accents.size).toInt()],
             source = PlaceSource.USER_ADDED,
             createdAtEpochMs = now,
+            photoPaths = photoPaths,
         )
         placeDao.upsertPlace(PlaceEntity.fromDomain(place))
         return place
+    }
+
+    suspend fun addComment(placeId: String, body: String) {
+        val trimmed = body.trim()
+        if (trimmed.isEmpty()) return
+        val prefs = preferencesFlow.first()
+        val comment = PlaceComment(
+            id = "cmt-${UUID.randomUUID()}",
+            placeId = placeId,
+            authorName = prefs.displayName,
+            authorHandle = prefs.handle,
+            body = trimmed,
+            createdAtEpochMs = System.currentTimeMillis(),
+        )
+        commentDao.upsert(PlaceCommentEntity.fromDomain(comment))
+    }
+
+    suspend fun deleteComment(commentId: String) {
+        commentDao.deleteById(commentId)
     }
 
     suspend fun saveVisitWithRanking(
@@ -312,6 +339,7 @@ class StarNookRepository(
             visits = visitDao.getAll().map { it.toDomain() },
             collections = collectionDao.getCollections().map { it.toDomain() },
             collectionMemberships = collectionDao.getMemberships().map { it.toDomain() },
+            comments = commentDao.getAll().map { it.toDomain() },
         )
         backupJson.encodeToString(payload)
     }
@@ -334,12 +362,15 @@ class StarNookRepository(
                     payload.collectionMemberships.map { CollectionMembershipEntity.fromDomain(it) },
                 )
             }
+            if (payload.comments.isNotEmpty()) {
+                commentDao.upsertAll(payload.comments.map { PlaceCommentEntity.fromDomain(it) })
+            }
             preferencesStore.update { payload.preferences.copy(onboardingCompleted = true) }
         }
     }
 
     suspend fun deleteAllUserData() {
-        collectionDao.clearAllUserTracking(savedPlaceDao, visitDao, placeDao)
+        collectionDao.clearAllUserTracking(savedPlaceDao, visitDao, placeDao, commentDao)
         preferencesStore.resetAll()
         imageStorage.clearAllPhotos()
     }

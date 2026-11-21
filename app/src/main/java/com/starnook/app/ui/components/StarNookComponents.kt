@@ -175,7 +175,7 @@ fun PlaceDiscoveryCard(
     reasonBadge: String? = null,
 ) {
     val place = placeState.place
-    val firstPhoto = placeState.latestVisit?.photoPaths?.firstOrNull()
+    val firstPhoto = placeState.primaryPhotoPath
     val bookmarkTint by animateColorAsState(
         targetValue = if (placeState.isWantToTry) MaterialTheme.colorScheme.primary else Color.White,
         label = "bookmarkTint",
@@ -256,7 +256,7 @@ fun PlaceDiscoveryCard(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${place.neighborhood}, ${place.city} · ${place.priceTier.symbol}",
+                    text = "${place.locationLabel()} · ${place.priceTier.symbol}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

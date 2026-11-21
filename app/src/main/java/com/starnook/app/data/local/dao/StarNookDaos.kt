@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.starnook.app.data.local.entity.CollectionEntity
 import com.starnook.app.data.local.entity.CollectionMembershipEntity
+import com.starnook.app.data.local.entity.PlaceCommentEntity
 import com.starnook.app.data.local.entity.PlaceEntity
 import com.starnook.app.data.local.entity.SavedPlaceEntity
 import com.starnook.app.data.local.entity.VisitEntity
@@ -124,11 +125,34 @@ interface CollectionDao {
         savedPlaceDao: SavedPlaceDao,
         visitDao: VisitDao,
         placeDao: PlaceDao,
+        commentDao: PlaceCommentDao,
     ) {
         deleteAllMemberships()
         deleteAllCollections()
+        commentDao.deleteAll()
         visitDao.deleteAll()
         savedPlaceDao.deleteAll()
         placeDao.deleteUserAddedPlaces()
     }
+}
+
+@Dao
+interface PlaceCommentDao {
+    @Query("SELECT * FROM place_comments ORDER BY createdAtEpochMs DESC")
+    fun observeAll(): Flow<List<PlaceCommentEntity>>
+
+    @Query("SELECT * FROM place_comments ORDER BY createdAtEpochMs DESC")
+    suspend fun getAll(): List<PlaceCommentEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(comment: PlaceCommentEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(comments: List<PlaceCommentEntity>)
+
+    @Query("DELETE FROM place_comments WHERE id = :commentId")
+    suspend fun deleteById(commentId: String)
+
+    @Query("DELETE FROM place_comments")
+    suspend fun deleteAll()
 }

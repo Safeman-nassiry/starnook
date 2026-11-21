@@ -24,7 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
@@ -41,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,6 +82,8 @@ fun PlaceDetailScreen(
     onDeleteVisit: (String) -> Unit,
     onToggleCollectionMembership: (collectionId: String, placeId: String) -> Unit,
     onCreateCollection: (title: String, description: String, accentHex: Long) -> Unit,
+    onAddComment: (placeId: String, body: String) -> Unit,
+    onDeleteComment: (commentId: String) -> Unit,
     onOpenPlace: (String) -> Unit,
 ) {
     val place = state.placesById[placeId]
@@ -99,6 +104,9 @@ fun PlaceDetailScreen(
     val visits = remember(state.visits, placeId) {
         state.visits.filter { it.placeId == placeId }.sortedByDescending { it.visitedAtEpochMs }
     }
+    val placeComments = remember(state.comments, placeId) {
+        state.comments.filter { it.placeId == placeId }
+    }
     val related = remember(state.places, place) {
         state.places
             .filter { it.id != place.id && (it.city == place.city || it.category == place.category) }
@@ -107,6 +115,8 @@ fun PlaceDetailScreen(
 
     var showCollectionSheet by remember { mutableStateOf(false) }
     var visitPendingDelete by remember { mutableStateOf<String?>(null) }
+    var commentPendingDelete by remember { mutableStateOf<String?>(null) }
+    var commentDraft by remember { mutableStateOf("") }
 
     LazyColumn(
         modifier = Modifier
@@ -122,7 +132,7 @@ fun PlaceDetailScreen(
             ) {
                 PlaceArtworkBanner(
                     place = place,
-                    userPhotoPath = placeState.latestVisit?.photoPaths?.firstOrNull(),
+                    userPhotoPath = placeState.primaryPhotoPath,
                     modifier = Modifier.fillMaxSize(),
                 )
                 Row(
@@ -185,7 +195,7 @@ fun PlaceDetailScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "${place.category.displayName} · ${place.neighborhood}, ${place.city} · ${place.priceTier.symbol}",
+                            text = "${place.category.displayName} · ${place.locationLabel()} · ${place.priceTier.symbol}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -255,6 +265,26 @@ fun PlaceDetailScreen(
                     text = place.description,
                     style = MaterialTheme.typography.bodyLarge,
                 )
+
+                if (place.photoPaths.size > 1) {
+                    Spacer(Modifier.height(14.dp))
+                    Text("Photos", style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(place.photoPaths) { path ->
+                            if (File(path).exists()) {
+                                AsyncImage(
+                                    model = File(path),
+                                    contentDescription = place.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(110.dp)
+                                        .clip(RoundedCornerShape(14.dp)),
+                                )
+                            }
+                        }
+                    }
+                }
 
                 if (place.cuisines.isNotEmpty() || place.tags.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
@@ -420,6 +450,123 @@ fun PlaceDetailScreen(
             }
         }
 
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Outlined.ChatBubbleOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Comments (${placeComments.size})",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Saved locally on this device",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = commentDraft,
+                        onValueChange = { commentDraft = it },
+                        placeholder = { Text("Add a comment or tip about this place...") },
+                        singleLine = false,
+                        maxLines = 3,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = {
+                            if (commentDraft.isNotBlank()) {
+                                onAddComment(place.id, commentDraft)
+                                commentDraft = ""
+                            }
+                        },
+                        enabled = commentDraft.isNotBlank(),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Send,
+                            contentDescription = "Post comment",
+                            tint = if (commentDraft.isNotBlank()) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        items(placeComments, key = { it.id }) { comment ->
+            val commentDate = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                .format(Date(comment.createdAtEpochMs))
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 5.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = comment.authorName.take(1).uppercase(),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(comment.authorName, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                comment.authorHandle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(comment.body, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = commentDate,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { commentPendingDelete = comment.id }) {
+                        Icon(
+                            Icons.Outlined.DeleteOutline,
+                            contentDescription = "Delete comment",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
         if (related.isNotEmpty()) {
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
@@ -521,6 +668,19 @@ fun PlaceDetailScreen(
                 onDeleteVisit(id)
             },
             onDismiss = { visitPendingDelete = null },
+        )
+    }
+
+    commentPendingDelete?.let { id ->
+        ConfirmDestructiveDialog(
+            title = "Delete comment?",
+            message = "This permanently removes your comment from this place.",
+            confirmLabel = "Delete",
+            onConfirm = {
+                commentPendingDelete = null
+                onDeleteComment(id)
+            },
+            onDismiss = { commentPendingDelete = null },
         )
     }
 }

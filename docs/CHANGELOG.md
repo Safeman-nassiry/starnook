@@ -1,5 +1,12 @@
 # StarNook — Changelog
 
+## [1.0.0-rc2] — 2026-11-21
+### Added & Improved
+- Sleek Instagram-inspired bottom navigation bar (`StarNookBottomBar`) and Deep Obsidian Dark Mode (`#000000` / `#121214` / `#1F1F23`).
+- Gallery Photo Picker (`PickMultipleVisualMedia`) in `AddCustomPlaceScreen` with Room `MIGRATION_1_2` (`places.photoPaths`).
+- Place Comments thread (`PlaceComment` / `place_comments` table) on `PlaceDetailScreen` with add, delete confirmation, and JSON backup support.
+- Physical device (`NE2217 - Android 13`) visual QA fixes: Dark Mode root `Surface` contrast (`BF-06`), OxygenOS splash screen fix (`BF-07`), `Place.locationLabel()` deduplication (`BF-08`), `Lists` segmented button labels (`BF-09`), and MapLibre ODbL attribution cleanup (`BF-10`).
+
 ## [1.0.0-rc1] — 2026-11-21
 ### Added
 - **M1 Foundation:** Initialized Git repository, `.gitignore`, Gradle `8.14.3` wrapper, Version Catalog (`libs.versions.toml`), `com.starnook.app` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`), adaptive launcher icon, and Splash Screen.

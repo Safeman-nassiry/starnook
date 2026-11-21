@@ -163,7 +163,7 @@ fun SearchScreen(
                         ) {
                             PlaceArtworkBanner(
                                 place = place,
-                                userPhotoPath = placeState.latestVisit?.photoPaths?.firstOrNull(),
+                                userPhotoPath = placeState.primaryPhotoPath,
                                 modifier = Modifier
                                     .size(72.dp)
                                     .clip(RoundedCornerShape(12.dp)),
@@ -177,7 +177,7 @@ fun SearchScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "${place.category.displayName} · ${place.neighborhood}, ${place.city}",
+                                    text = "${place.category.displayName} · ${place.locationLabel()}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,

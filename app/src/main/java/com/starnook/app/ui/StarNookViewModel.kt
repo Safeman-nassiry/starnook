@@ -9,6 +9,7 @@ import com.starnook.app.domain.model.CollectionMembership
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PlaceCollection
+import com.starnook.app.domain.model.PlaceComment
 import com.starnook.app.domain.model.PlaceRecommendation
 import com.starnook.app.domain.model.PlaceWithUserState
 import com.starnook.app.domain.model.PriceTier
@@ -44,6 +45,7 @@ data class StarNookUiState(
     val rankedVisits: List<Visit> = emptyList(),
     val collections: List<PlaceCollection> = emptyList(),
     val memberships: List<CollectionMembership> = emptyList(),
+    val comments: List<PlaceComment> = emptyList(),
     val recommendations: List<PlaceRecommendation> = emptyList(),
     val tasteProfile: TasteProfileSummary = TasteProfileCalculator.compute(emptyMap(), emptyList(), 0, 0),
     val filter: DiscoverFilterState = DiscoverFilterState(),
@@ -106,8 +108,9 @@ class StarNookViewModel(
         readyFlow,
         coreDataFlow,
         repository.membershipsFlow,
+        repository.commentsFlow,
         filterFlow,
-    ) { ready, core, memberships, filter ->
+    ) { ready, core, memberships, comments, filter ->
         val placesById = core.places.associateBy { it.id }
         val ranked = core.visits
             .filter { it.tier != null && it.personalScore != null }
@@ -145,6 +148,7 @@ class StarNookViewModel(
             rankedVisits = ranked,
             collections = core.collections,
             memberships = memberships,
+            comments = comments,
             recommendations = recommendations,
             tasteProfile = tasteProfile,
             filter = filter,
@@ -273,6 +277,7 @@ class StarNookViewModel(
         description: String,
         latitude: Double,
         longitude: Double,
+        photoPaths: List<String> = emptyList(),
         onCreated: (Place) -> Unit,
     ) {
         viewModelScope.launch {
@@ -287,8 +292,21 @@ class StarNookViewModel(
                 description = description,
                 latitude = latitude,
                 longitude = longitude,
+                photoPaths = photoPaths,
             )
             onCreated(place)
+        }
+    }
+
+    fun addComment(placeId: String, body: String) {
+        viewModelScope.launch {
+            repository.addComment(placeId, body)
+        }
+    }
+
+    fun deleteComment(commentId: String) {
+        viewModelScope.launch {
+            repository.deleteComment(commentId)
         }
     }
 

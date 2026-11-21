@@ -104,8 +104,14 @@ fun ListsScreen(
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = tabs.size),
+                            icon = {},
                         ) {
-                            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
@@ -149,7 +155,7 @@ fun ListsScreen(
                                         )
                                         PlaceArtworkBanner(
                                             place = place,
-                                            userPhotoPath = visit.photoPaths.firstOrNull(),
+                                            userPhotoPath = place.photoPaths.firstOrNull() ?: visit.photoPaths.firstOrNull(),
                                             modifier = Modifier
                                                 .size(56.dp)
                                                 .clip(RoundedCornerShape(12.dp)),
@@ -241,7 +247,7 @@ fun ListsScreen(
                                     ) {
                                         PlaceArtworkBanner(
                                             place = place,
-                                            userPhotoPath = null,
+                                            userPhotoPath = place.photoPaths.firstOrNull(),
                                             modifier = Modifier
                                                 .size(64.dp)
                                                 .clip(RoundedCornerShape(12.dp)),
@@ -250,7 +256,7 @@ fun ListsScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(place.name, style = MaterialTheme.typography.titleSmall)
                                             Text(
-                                                "${place.category.displayName} · ${place.neighborhood}, ${place.city}",
+                                                "${place.category.displayName} · ${place.locationLabel()}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -482,7 +488,7 @@ fun CollectionDetailScreen(
                         ) {
                             PlaceArtworkBanner(
                                 place = place,
-                                userPhotoPath = placeState.latestVisit?.photoPaths?.firstOrNull(),
+                                userPhotoPath = placeState.primaryPhotoPath,
                                 modifier = Modifier
                                     .size(56.dp)
                                     .clip(RoundedCornerShape(12.dp)),
@@ -491,7 +497,7 @@ fun CollectionDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(place.name, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "${place.category.displayName} · ${place.neighborhood}, ${place.city}",
+                                    "${place.category.displayName} · ${place.locationLabel()}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

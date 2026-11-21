@@ -78,4 +78,17 @@ data class PlaceWithUserState(
     val latestVisit: Visit?,
     val visitCount: Int,
     val collectionIds: List<String>,
+) {
+    val primaryPhotoPath: String?
+        get() = place.photoPaths.firstOrNull() ?: latestVisit?.photoPaths?.firstOrNull()
+}
+
+@Serializable
+data class PlaceComment(
+    val id: String,
+    val placeId: String,
+    val authorName: String,
+    val authorHandle: String,
+    val body: String,
+    val createdAtEpochMs: Long,
 )

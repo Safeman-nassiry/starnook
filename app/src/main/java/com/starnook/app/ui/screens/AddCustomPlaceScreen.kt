@@ -1,7 +1,12 @@
 package com.starnook.app.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,34 +16,49 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PriceTier
+import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddCustomPlaceScreen(
     defaultCity: String,
     onBack: () -> Unit,
+    onImportPhoto: suspend (Uri) -> String?,
     onCreatePlace: (
         name: String,
         category: PlaceCategory,
@@ -50,8 +70,10 @@ fun AddCustomPlaceScreen(
         description: String,
         latitude: Double,
         longitude: Double,
+        photoPaths: List<String>,
     ) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(PlaceCategory.CAFE) }
     var city by remember { mutableStateOf(defaultCity) }
@@ -60,7 +82,21 @@ fun AddCustomPlaceScreen(
     var priceTier by remember { mutableStateOf(PriceTier.MODERATE) }
     var cuisinesText by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var photoPaths by remember { mutableStateOf<List<String>>(emptyList()) }
     var nameError by remember { mutableStateOf(false) }
+
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 5),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            scope.launch {
+                val imported = uris.mapNotNull { onImportPhoto(it) }
+                if (imported.isNotEmpty()) {
+                    photoPaths = (photoPaths + imported).distinct().take(5)
+                }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -86,6 +122,59 @@ fun AddCustomPlaceScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text("Place Photos (${photoPaths.size}/5)", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Pick photos from your gallery",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        photoPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    },
+                    enabled = photoPaths.size < 5,
+                ) {
+                    Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Add Photos")
+                }
+            }
+
+            if (photoPaths.isNotEmpty()) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(photoPaths) { path ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.size(96.dp),
+                        ) {
+                            Box {
+                                AsyncImage(
+                                    model = File(path),
+                                    contentDescription = "Place photo",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                IconButton(
+                                    onClick = { photoPaths = photoPaths - path },
+                                    modifier = Modifier.align(Alignment.TopEnd),
+                                ) {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Remove photo")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = name,
                 onValueChange = {
@@ -198,6 +287,7 @@ fun AddCustomPlaceScreen(
                     description.trim(),
                     preset?.latitude ?: 33.5731,
                     preset?.longitude ?: -7.5898,
+                    photoPaths,
                 )
             },
             modifier = Modifier

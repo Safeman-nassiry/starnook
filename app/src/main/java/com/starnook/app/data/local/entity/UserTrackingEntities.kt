@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.starnook.app.domain.model.CollectionMembership
 import com.starnook.app.domain.model.PlaceCollection
+import com.starnook.app.domain.model.PlaceComment
 import com.starnook.app.domain.model.RankingTier
 import com.starnook.app.domain.model.SavedPlace
 import com.starnook.app.domain.model.Visit
@@ -162,6 +163,47 @@ data class CollectionMembershipEntity(
             collectionId = m.collectionId,
             placeId = m.placeId,
             addedAtEpochMs = m.addedAtEpochMs,
+        )
+    }
+}
+
+@Entity(
+    tableName = "place_comments",
+    foreignKeys = [
+        ForeignKey(
+            entity = PlaceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["placeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["placeId", "createdAtEpochMs"])],
+)
+data class PlaceCommentEntity(
+    @PrimaryKey val id: String,
+    val placeId: String,
+    val authorName: String,
+    val authorHandle: String,
+    val body: String,
+    val createdAtEpochMs: Long,
+) {
+    fun toDomain() = PlaceComment(
+        id = id,
+        placeId = placeId,
+        authorName = authorName,
+        authorHandle = authorHandle,
+        body = body,
+        createdAtEpochMs = createdAtEpochMs,
+    )
+
+    companion object {
+        fun fromDomain(comment: PlaceComment) = PlaceCommentEntity(
+            id = comment.id,
+            placeId = comment.placeId,
+            authorName = comment.authorName,
+            authorHandle = comment.authorHandle,
+            body = comment.body,
+            createdAtEpochMs = comment.createdAtEpochMs,
         )
     }
 }

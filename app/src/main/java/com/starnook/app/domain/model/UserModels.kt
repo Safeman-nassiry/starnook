@@ -46,7 +46,7 @@ data class TasteProfileSummary(
 
 @Serializable
 data class StarNookBackupPayload(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 2,
     val exportedAtEpochMs: Long,
     val preferences: UserPreferences,
     val customPlaces: List<Place>,
@@ -54,4 +54,5 @@ data class StarNookBackupPayload(
     val visits: List<Visit>,
     val collections: List<PlaceCollection>,
     val collectionMemberships: List<CollectionMembership>,
+    val comments: List<PlaceComment> = emptyList(),
 )

@@ -38,6 +38,7 @@ data class PlaceEntity(
     val source: PlaceSource,
     val sourceExternalId: String?,
     val createdAtEpochMs: Long,
+    val photoPaths: List<String> = emptyList(),
 ) {
     fun toDomain(): Place = Place(
         id = id,
@@ -61,6 +62,7 @@ data class PlaceEntity(
         source = source,
         sourceExternalId = sourceExternalId,
         createdAtEpochMs = createdAtEpochMs,
+        photoPaths = photoPaths,
     )
 
     companion object {
@@ -86,6 +88,7 @@ data class PlaceEntity(
             source = place.source,
             sourceExternalId = place.sourceExternalId,
             createdAtEpochMs = place.createdAtEpochMs,
+            photoPaths = place.photoPaths,
         )
     }
 }

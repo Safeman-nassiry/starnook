@@ -165,6 +165,8 @@ fun MapScreen(
         }
         mapView.getMapAsync { map ->
             mapInstance = map
+            map.uiSettings.isLogoEnabled = false
+            map.uiSettings.isAttributionEnabled = false
             val cityPreset = SeedDataLoader.moroccoCities.firstOrNull {
                 it.name.equals(selectedCity, ignoreCase = true)
             } ?: SeedDataLoader.moroccoCities.first()
@@ -260,7 +262,7 @@ fun MapScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(place.name, style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        "${place.category.displayName} · ${place.neighborhood}, ${place.city}",
+                                        "${place.category.displayName} · ${place.locationLabel()}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -408,7 +410,7 @@ fun MapScreen(
                     ) {
                         PlaceArtworkBanner(
                             place = selectedPlace,
-                            userPhotoPath = placeState.latestVisit?.photoPaths?.firstOrNull(),
+                            userPhotoPath = placeState.primaryPhotoPath,
                             modifier = Modifier
                                 .size(68.dp)
                                 .clip(RoundedCornerShape(14.dp)),
@@ -417,7 +419,7 @@ fun MapScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(selectedPlace.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${selectedPlace.category.displayName} · ${selectedPlace.neighborhood}, ${selectedPlace.city}",
+                                "${selectedPlace.category.displayName} · ${selectedPlace.locationLabel()}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
