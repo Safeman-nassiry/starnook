@@ -1,0 +1,2706 @@
+[
+    {
+        "id":  "osm-node-516618709",
+        "name":  "La Bodega",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Tapas"
+                     ],
+        "tags":  [
+                     "Tapas"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  "129 Rue Allal Ben Abdellah",
+        "latitude":  33.59522,
+        "longitude":  -7.611572,
+        "priceTier":  "MODERATE",
+        "description":  "Tapas in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  "https://restopro.ma/bodega",
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "516618709"
+    },
+    {
+        "id":  "osm-node-516618742",
+        "name":  "La Sqala",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Moroccan"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  "Boulevard des Almohades",
+        "latitude":  33.602848,
+        "longitude":  -7.619212,
+        "priceTier":  "MODERATE",
+        "description":  "Moroccan in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  "https://restopro.ma/sqala",
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "516618742"
+    },
+    {
+        "id":  "osm-node-516618748",
+        "name":  "Pizza Hut",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Pizza"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.592847,
+        "longitude":  -7.597267,
+        "priceTier":  "MODERATE",
+        "description":  "Pizza in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "516618748"
+    },
+    {
+        "id":  "osm-node-770274905",
+        "name":  "Chez PÃ©pÃ©",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.595533,
+        "longitude":  -7.645483,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "770274905"
+    },
+    {
+        "id":  "osm-node-1284530297",
+        "name":  "Au 19 Heure",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.582762,
+        "longitude":  -7.611277,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1284530297"
+    },
+    {
+        "id":  "osm-node-1339080540",
+        "name":  "Maeva",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Coffee Shop"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.595726,
+        "longitude":  -7.593353,
+        "priceTier":  "MODERATE",
+        "description":  "Coffee Shop in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1339080540"
+    },
+    {
+        "id":  "osm-node-1464269324",
+        "name":  "Antouki",
+        "category":  "BAKERY",
+        "cuisines":  [
+                         "Bakery"
+                     ],
+        "tags":  [
+                     "Bakery"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.593756,
+        "longitude":  -7.597047,
+        "priceTier":  "BUDGET",
+        "description":  "Bakery in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269324"
+    },
+    {
+        "id":  "osm-node-1464269358",
+        "name":  "Sampione",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.592856,
+        "longitude":  -7.597141,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Casablanca, Casablanca.",
+        "openingHours":  "Mo-Su 08:00-22:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269358"
+    },
+    {
+        "id":  "osm-node-1464269368",
+        "name":  "mahboub",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Sandwich",
+                         "Kebab",
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Sandwich"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  "76 Rue Sijlmassa",
+        "latitude":  33.592199,
+        "longitude":  -7.592359,
+        "priceTier":  "BUDGET",
+        "description":  "Sandwich in Casablanca, Casablanca.",
+        "openingHours":  "Mo-Su 09:00-18:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269368"
+    },
+    {
+        "id":  "osm-node-1464269376",
+        "name":  "Amoud",
+        "category":  "BAKERY",
+        "cuisines":  [
+                         "Bakery"
+                     ],
+        "tags":  [
+                     "Bakery"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.593884,
+        "longitude":  -7.596119,
+        "priceTier":  "BUDGET",
+        "description":  "Bakery in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269376"
+    },
+    {
+        "id":  "osm-node-1464269385",
+        "name":  "Snack Essaada",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "International",
+                         "Sandwich",
+                         "Kebab"
+                     ],
+        "tags":  [
+                     "International"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  "Boulevard Ãmile Zola",
+        "latitude":  33.593654,
+        "longitude":  -7.597464,
+        "priceTier":  "BUDGET",
+        "description":  "International in Casablanca, Casablanca.",
+        "openingHours":  "Mo-Su 09:00-21:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269385"
+    },
+    {
+        "id":  "osm-node-1464269393",
+        "name":  "Paradisio",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "International"
+                     ],
+        "tags":  [
+                     "International"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  "Boulevard Ãmile Zola",
+        "latitude":  33.593828,
+        "longitude":  -7.596918,
+        "priceTier":  "MODERATE",
+        "description":  "International in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464269393"
+    },
+    {
+        "id":  "osm-node-1464579558",
+        "name":  "Venezia Ice",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Ice Cream"
+                     ],
+        "tags":  [
+                     "Ice Cream"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.594431,
+        "longitude":  -7.595432,
+        "priceTier":  "MODERATE",
+        "description":  "Ice Cream in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464579558"
+    },
+    {
+        "id":  "osm-node-1464579583",
+        "name":  "Alhana",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.590056,
+        "longitude":  -7.593101,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464579583"
+    },
+    {
+        "id":  "osm-node-1464579591",
+        "name":  "CafÃ© de la gare",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.589995,
+        "longitude":  -7.590595,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464579591"
+    },
+    {
+        "id":  "osm-node-1464579602",
+        "name":  "Bellevue",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Casablanca",
+        "neighborhood":  "Casablanca",
+        "address":  null,
+        "latitude":  33.590651,
+        "longitude":  -7.592808,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Casablanca, Casablanca.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1464579602"
+    },
+    {
+        "id":  "osm-node-414130096",
+        "name":  "McDonald\u0027s",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Takeaway"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  33.995423,
+        "longitude":  -6.847394,
+        "priceTier":  "BUDGET",
+        "description":  "Burger in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "414130096"
+    },
+    {
+        "id":  "osm-node-444381355",
+        "name":  "Pizza Hut",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Pizza"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  "Avenue de France Ø´Ø§Ø±Ø¹ ÙØ±ÙØ³Ø§",
+        "latitude":  33.998388,
+        "longitude":  -6.845521,
+        "priceTier":  "MODERATE",
+        "description":  "Pizza in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  "https://pizzahutmaroc.ma/",
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "444381355"
+    },
+    {
+        "id":  "osm-node-444381374",
+        "name":  "Pizzaki",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Street Food"
+                     ],
+        "tags":  [
+                     "Street Food"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  33.996599,
+        "longitude":  -6.850476,
+        "priceTier":  "BUDGET",
+        "description":  "Street Food in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "444381374"
+    },
+    {
+        "id":  "osm-node-444381482",
+        "name":  "Rotisserie Atlas",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Street Food"
+                     ],
+        "tags":  [
+                     "Street Food"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  33.995225,
+        "longitude":  -6.850201,
+        "priceTier":  "BUDGET",
+        "description":  "Street Food in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "444381482"
+    },
+    {
+        "id":  "osm-node-444382275",
+        "name":  "La Pause Gourmande",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  33.995636,
+        "longitude":  -6.847512,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "444382275"
+    },
+    {
+        "id":  "osm-node-444382336",
+        "name":  "Oukaimeden",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  33.996395,
+        "longitude":  -6.847857,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "444382336"
+    },
+    {
+        "id":  "osm-node-527903417",
+        "name":  "La Matelot",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.027667,
+        "longitude":  -6.830229,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "527903417"
+    },
+    {
+        "id":  "osm-node-820325892",
+        "name":  "Ty Potes",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "French"
+                     ],
+        "tags":  [
+                     "French"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  "11 Rue Ghafsa",
+        "latitude":  34.017204,
+        "longitude":  -6.831875,
+        "priceTier":  "MODERATE",
+        "description":  "French in Rabat, Rabat.",
+        "openingHours":  "Tu-Su 12:00-14:45; Th-Sa 12:00-14:45,19:00-22:46",
+        "website":  "http://typotes.com/",
+        "phone":  "+212 5 37 70 79 65",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "820325892"
+    },
+    {
+        "id":  "osm-node-954684001",
+        "name":  "Nefertiti",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.024405,
+        "longitude":  -6.83099,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "954684001"
+    },
+    {
+        "id":  "osm-node-954684016",
+        "name":  "Coq Magic",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.020284,
+        "longitude":  -6.827673,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "954684016"
+    },
+    {
+        "id":  "osm-node-1152869977",
+        "name":  "La Mamma",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Italian",
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Italian"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.018481,
+        "longitude":  -6.834835,
+        "priceTier":  "MODERATE",
+        "description":  "Italian in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1152869977"
+    },
+    {
+        "id":  "osm-node-1152998829",
+        "name":  "The Media Luna",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Coffee Shop"
+                     ],
+        "tags":  [
+                     "Coffee Shop"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.01758,
+        "longitude":  -6.832801,
+        "priceTier":  "MODERATE",
+        "description":  "Coffee Shop in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1152998829"
+    },
+    {
+        "id":  "osm-node-1153017550",
+        "name":  "Le studio",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Italian"
+                     ],
+        "tags":  [
+                     "Italian"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.016091,
+        "longitude":  -6.830905,
+        "priceTier":  "MODERATE",
+        "description":  "Italian in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1153017550"
+    },
+    {
+        "id":  "osm-node-1153033252",
+        "name":  "Dar Naji",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  "Rue Jazirat Al Arab",
+        "latitude":  34.021833,
+        "longitude":  -6.841928,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Rabat, Rabat.",
+        "openingHours":  "Mo-Su 12:00-00:00",
+        "website":  null,
+        "phone":  "+212 5 37 26 25 28",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1153033252"
+    },
+    {
+        "id":  "osm-node-1655665447",
+        "name":  "Paul",
+        "category":  "BAKERY",
+        "cuisines":  [
+                         "French"
+                     ],
+        "tags":  [
+                     "French"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  "Mahaj Ryad",
+        "latitude":  33.959879,
+        "longitude":  -6.868017,
+        "priceTier":  "BUDGET",
+        "description":  "French in Rabat, Rabat.",
+        "openingHours":  null,
+        "website":  "https://paul-maroc.com/",
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1655665447"
+    },
+    {
+        "id":  "osm-node-1686813869",
+        "name":  "Tajine wa Tanja",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Rabat",
+        "neighborhood":  "Rabat",
+        "address":  null,
+        "latitude":  34.015411,
+        "longitude":  -6.837378,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Rabat, Rabat.",
+        "openingHours":  "Mo-Su 10:00-02:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1686813869"
+    },
+    {
+        "id":  "osm-node-428496511",
+        "name":  "McDonald\u0027s",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Takeaway"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.633156,
+        "longitude":  -8.008889,
+        "priceTier":  "BUDGET",
+        "description":  "Burger in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "428496511"
+    },
+    {
+        "id":  "osm-node-519144892",
+        "name":  "Al Fassia",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  "55 Boulevard Mohammed Zerktouni",
+        "latitude":  31.635992,
+        "longitude":  -8.013364,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Marrakech, Marrakech.",
+        "openingHours":  "We-Mo",
+        "website":  "https://www.alfassia.com/restaurants-gastronomique.html",
+        "phone":  "+212 524 43 40 60",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "519144892"
+    },
+    {
+        "id":  "osm-node-612599537",
+        "name":  "CafÃ© Bousafsaf",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.641836,
+        "longitude":  -8.002623,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "612599537"
+    },
+    {
+        "id":  "osm-node-660578084",
+        "name":  "Zwin Zwin cafÃ©",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Moroccan",
+                         "Regional",
+                         "International"
+                     ],
+        "tags":  [
+                     "Outdoor Seating",
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  "10 Rue El Moustachfa",
+        "latitude":  31.621985,
+        "longitude":  -7.98846,
+        "priceTier":  "MODERATE",
+        "description":  "Moroccan in Marrakech, Marrakech.",
+        "openingHours":  "Mo-Su 08:00-22:00",
+        "website":  "https://www.zwinzwincafe.net/",
+        "phone":  "+212 5 24 38 07 07",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578084"
+    },
+    {
+        "id":  "osm-node-660578093",
+        "name":  "Narwama",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Thai"
+                     ],
+        "tags":  [
+                     "Thai"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  "30 Rue Koutoubia",
+        "latitude":  31.626055,
+        "longitude":  -7.992235,
+        "priceTier":  "MODERATE",
+        "description":  "Thai in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  "http://www.narwama.com/",
+        "phone":  "+212 672 508 700",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578093"
+    },
+    {
+        "id":  "osm-node-660578096",
+        "name":  "Le Grand Balcon du CafÃ© Glacier",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.625338,
+        "longitude":  -7.988307,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578096"
+    },
+    {
+        "id":  "osm-node-660578097",
+        "name":  "Les Premices",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.625209,
+        "longitude":  -7.987833,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578097"
+    },
+    {
+        "id":  "osm-node-660578098",
+        "name":  "Taj\u0027in Darna",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Outdoor Seating"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.625463,
+        "longitude":  -7.987768,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 6 61 31 13 10",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578098"
+    },
+    {
+        "id":  "osm-node-660578099",
+        "name":  "Toubkal",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.625414,
+        "longitude":  -7.987741,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578099"
+    },
+    {
+        "id":  "osm-node-660578100",
+        "name":  "CafÃ© Argana",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Moroccan"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.626625,
+        "longitude":  -7.988946,
+        "priceTier":  "MODERATE",
+        "description":  "Moroccan in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 5 24 44 27 57",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578100"
+    },
+    {
+        "id":  "osm-node-660578103",
+        "name":  "Aqua",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "American",
+                         "Italian",
+                         "Moroccan"
+                     ],
+        "tags":  [
+                     "Outdoor Seating"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.626135,
+        "longitude":  -7.987479,
+        "priceTier":  "MODERATE",
+        "description":  "American in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578103"
+    },
+    {
+        "id":  "osm-node-660578104",
+        "name":  "La Farmacie",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  "52 Rue des Banques",
+        "latitude":  31.626511,
+        "longitude":  -7.987214,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  "https://www.lemarrakchi.com",
+        "phone":  "+212 254 443377",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578104"
+    },
+    {
+        "id":  "osm-node-660578106",
+        "name":  "CafÃ© de France",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Coffee Shop"
+                     ],
+        "tags":  [
+                     "Coffee Shop"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.626338,
+        "longitude":  -7.987307,
+        "priceTier":  "MODERATE",
+        "description":  "Coffee Shop in Marrakech, Marrakech.",
+        "openingHours":  "Mo-Su 07:00-23:00",
+        "website":  "https://www.cafe-france-marrakech.com/",
+        "phone":  "+212 5 24 44 23 19",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578106"
+    },
+    {
+        "id":  "osm-node-660578107",
+        "name":  "Les Terrasses de l\u0027Alhambra",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  null,
+        "latitude":  31.626772,
+        "longitude":  -7.987568,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Marrakech, Marrakech.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578107"
+    },
+    {
+        "id":  "osm-node-660578110",
+        "name":  "CafÃ© des Epices",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Marrakech",
+        "address":  "75 75 Rahba Lakdima",
+        "latitude":  31.629062,
+        "longitude":  -7.987323,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Marrakech, Marrakech.",
+        "openingHours":  "Mo-Su 09:00-23:00",
+        "website":  "https://cafedesepices.ma/",
+        "phone":  "+212 5 24 39 17 70",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578110"
+    },
+    {
+        "id":  "osm-node-660578116",
+        "name":  "Un DÃ©jeuner Ã  Marrakech",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Outdoor Seating"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Marrakech",
+        "neighborhood":  "Medina",
+        "address":  "2-4 Douar Graoua",
+        "latitude":  31.624008,
+        "longitude":  -7.984948,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Medina, Marrakech.",
+        "openingHours":  "Mo-Su 11:00-22:00",
+        "website":  "https://www.undejeuneramarrakech.com/",
+        "phone":  "+212 5 24 37 83 87",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "660578116"
+    },
+    {
+        "id":  "osm-node-1855115773",
+        "name":  "La framboise",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Rue Zallaka",
+        "latitude":  35.771119,
+        "longitude":  -5.8089,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1855115773"
+    },
+    {
+        "id":  "osm-node-1876600974",
+        "name":  "Salon de ThÃª Picasso",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Avenue Sidi Mohamed Ben Abdellah",
+        "latitude":  35.770705,
+        "longitude":  -5.811856,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1876600974"
+    },
+    {
+        "id":  "osm-node-1876621708",
+        "name":  "La Fuga",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Rue Ibn Zaidoun",
+        "latitude":  35.781616,
+        "longitude":  -5.822656,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1876621708"
+    },
+    {
+        "id":  "osm-node-1876625106",
+        "name":  "Eric Kayser",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.781788,
+        "longitude":  -5.823921,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1876625106"
+    },
+    {
+        "id":  "osm-node-2019926095",
+        "name":  "CafÃ© Panorama",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Breakfast",
+                         "Coffee Shop",
+                         "Crepe"
+                     ],
+        "tags":  [
+                     "Breakfast"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Avenue Mohammed VI",
+        "latitude":  35.775815,
+        "longitude":  -5.786999,
+        "priceTier":  "MODERATE",
+        "description":  "Breakfast in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 5 39 94 63 31",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2019926095"
+    },
+    {
+        "id":  "osm-node-2328215985",
+        "name":  "CafÃ© Tingis",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.785433,
+        "longitude":  -5.81055,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2328215985"
+    },
+    {
+        "id":  "osm-node-2448141685",
+        "name":  "Las Chicas",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.788396,
+        "longitude":  -5.815656,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2448141685"
+    },
+    {
+        "id":  "osm-node-2572753131",
+        "name":  "DÃ©troit",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.788928,
+        "longitude":  -5.812739,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753131"
+    },
+    {
+        "id":  "osm-node-2572753135",
+        "name":  "Le Saveur du Poisson",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Fish"
+                     ],
+        "tags":  [
+                     "Fish"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.782555,
+        "longitude":  -5.812568,
+        "priceTier":  "MODERATE",
+        "description":  "Fish in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753135"
+    },
+    {
+        "id":  "osm-node-2572753175",
+        "name":  "Le Salon Bleu",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.788616,
+        "longitude":  -5.811888,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Tangier, Tangier.",
+        "openingHours":  "Su-Mo, We-Th 10:00-18:00; Fr-Sa 10:00-22:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753175"
+    },
+    {
+        "id":  "osm-node-2572753183",
+        "name":  "La Tulipe",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.780598,
+        "longitude":  -5.815255,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753183"
+    },
+    {
+        "id":  "osm-node-2572753209",
+        "name":  "El Morocco",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Outdoor Seating"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.788658,
+        "longitude":  -5.814499,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  "Tu-Su 09:00-17:00",
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753209"
+    },
+    {
+        "id":  "osm-node-2572753275",
+        "name":  "Virginia Ice",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Avenue Sidi Mohamed Ben Abdellah",
+        "latitude":  35.772946,
+        "longitude":  -5.816068,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753275"
+    },
+    {
+        "id":  "osm-node-2572753300",
+        "name":  "Boulangerie Patisserie de Paris",
+        "category":  "BAKERY",
+        "cuisines":  [
+                         "Bakery"
+                     ],
+        "tags":  [
+                     "Bakery"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  "Avenue Sidi Mohamed Ben Abdellah",
+        "latitude":  35.773149,
+        "longitude":  -5.816391,
+        "priceTier":  "BUDGET",
+        "description":  "Bakery in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572753300"
+    },
+    {
+        "id":  "osm-node-2572776532",
+        "name":  "CafÃ© Tinjis",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.785484,
+        "longitude":  -5.810825,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572776532"
+    },
+    {
+        "id":  "osm-node-2572776538",
+        "name":  "Gran CafÃ© Central",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Tangier",
+        "neighborhood":  "Tangier",
+        "address":  null,
+        "latitude":  35.785553,
+        "longitude":  -5.810663,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Tangier, Tangier.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2572776538"
+    },
+    {
+        "id":  "osm-node-954683996",
+        "name":  "Chez Rachid",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional",
+                         "Moroccan"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.061719,
+        "longitude":  -4.983599,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "954683996"
+    },
+    {
+        "id":  "osm-node-1544556970",
+        "name":  "Scorpion du desert",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.06225,
+        "longitude":  -4.982142,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1544556970"
+    },
+    {
+        "id":  "osm-node-1687718643",
+        "name":  "CafÃ© El Waha",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  "5 rue Lalla Asmaa",
+        "latitude":  34.043961,
+        "longitude":  -5.003923,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1687718643"
+    },
+    {
+        "id":  "osm-node-1851624229",
+        "name":  "McDonald\u0027s Ù\u0085Ø§ÙØ¯ÙÙØ§ÙØ¯Ø²",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.044372,
+        "longitude":  -4.996006,
+        "priceTier":  "BUDGET",
+        "description":  "Burger in Fes, Fes.",
+        "openingHours":  "Mo-Su 10:00-22:00",
+        "website":  null,
+        "phone":  "+212 5 35 94 00 93",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1851624229"
+    },
+    {
+        "id":  "osm-node-1866500500",
+        "name":  "La Renaissance",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.038033,
+        "longitude":  -4.99798,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1866500500"
+    },
+    {
+        "id":  "osm-node-1866515365",
+        "name":  "Kirawane",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.044065,
+        "longitude":  -5.000403,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1866515365"
+    },
+    {
+        "id":  "osm-node-2018612165",
+        "name":  "Cafe Victorine",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.035156,
+        "longitude":  -4.998956,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2018612165"
+    },
+    {
+        "id":  "osm-node-2237379907",
+        "name":  "CafÃ© Clock",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Moroccan",
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  "7 Derb Magana",
+        "latitude":  34.062336,
+        "longitude":  -4.983307,
+        "priceTier":  "MODERATE",
+        "description":  "Moroccan in Fes, Fes.",
+        "openingHours":  "Mo-Su 09:00-23:00",
+        "website":  "https://www.cafeclock.com/fez-gallery",
+        "phone":  "+212 5 35 63 78 55",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2237379907"
+    },
+    {
+        "id":  "osm-node-2278837347",
+        "name":  "L\u0027Italien",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Italian",
+                         "Pizza",
+                         "European"
+                     ],
+        "tags":  [
+                     "Italian"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  "Av Omar Ibn Al Khattab Ø´Ø§Ø±Ø¹ Ø¹Ù\u0085Ø± Ø§Ø¨Ù Ø§ÙØ®Ø·Ø§Ø¨",
+        "latitude":  34.037069,
+        "longitude":  -5.013996,
+        "priceTier":  "MODERATE",
+        "description":  "Italian in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 5 35 94 33 84",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2278837347"
+    },
+    {
+        "id":  "osm-node-2312523150",
+        "name":  "Mezzanine",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.059702,
+        "longitude":  -4.98853,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 11078336",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2312523150"
+    },
+    {
+        "id":  "osm-node-2312523388",
+        "name":  "Palais de FÃ¨s",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.059973,
+        "longitude":  -4.971949,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Fes, Fes.",
+        "openingHours":  null,
+        "website":  "https://www.palais-de-fes.com/",
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2312523388"
+    },
+    {
+        "id":  "osm-node-2312523489",
+        "name":  "Restaurant vesuvio",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.04024,
+        "longitude":  -5.007706,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  "+212 5 35 62 46 18",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2312523489"
+    },
+    {
+        "id":  "osm-node-2312523521",
+        "name":  "Don Vitto",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.041343,
+        "longitude":  -5.007234,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2312523521"
+    },
+    {
+        "id":  "osm-node-2344700654",
+        "name":  "Burger King",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Takeaway"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.04576,
+        "longitude":  -4.994597,
+        "priceTier":  "BUDGET",
+        "description":  "Burger in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2344700654"
+    },
+    {
+        "id":  "osm-node-2712922228",
+        "name":  "Cafe Jazirat Laila",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.015804,
+        "longitude":  -4.970126,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Fes, Fes.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2712922228"
+    },
+    {
+        "id":  "osm-node-2836506192",
+        "name":  "Pizza Hut",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Fes",
+        "neighborhood":  "Fes",
+        "address":  null,
+        "latitude":  34.045078,
+        "longitude":  -4.995154,
+        "priceTier":  "MODERATE",
+        "description":  "Pizza in Fes, Fes.",
+        "openingHours":  "Mo-Su 12:00-24:00",
+        "website":  "https://pizzahut.ma/",
+        "phone":  "+212 5 35 65 37 45",
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2836506192"
+    },
+    {
+        "id":  "osm-node-893350262",
+        "name":  "InBarbecue",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Street Food"
+                     ],
+        "tags":  [
+                     "Street Food"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.417386,
+        "longitude":  -9.600135,
+        "priceTier":  "BUDGET",
+        "description":  "Street Food in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "893350262"
+    },
+    {
+        "id":  "osm-node-1054617734",
+        "name":  "Yacout",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.4209,
+        "longitude":  -9.59478,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1054617734"
+    },
+    {
+        "id":  "osm-node-1509637085",
+        "name":  "Ait Wadrim",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Regional"
+                     ],
+        "tags":  [
+                     "Regional"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.410384,
+        "longitude":  -9.556518,
+        "priceTier":  "MODERATE",
+        "description":  "Regional in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1509637085"
+    },
+    {
+        "id":  "osm-node-1535875954",
+        "name":  "Fish restaurant area",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.426136,
+        "longitude":  -9.61959,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1535875954"
+    },
+    {
+        "id":  "osm-node-1834313773",
+        "name":  "McDonald\u0027s Ù\u0085Ø§ÙØ¯ÙÙØ§ÙØ¯Ø²",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Burger"
+                     ],
+        "tags":  [
+                     "Burger"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.410738,
+        "longitude":  -9.594974,
+        "priceTier":  "BUDGET",
+        "description":  "Burger in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1834313773"
+    },
+    {
+        "id":  "osm-node-1834313774",
+        "name":  "Pizza Hut",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Pizza"
+                     ],
+        "tags":  [
+                     "Wi-Fi"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.41509,
+        "longitude":  -9.59745,
+        "priceTier":  "MODERATE",
+        "description":  "Pizza in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1834313774"
+    },
+    {
+        "id":  "osm-node-1871529510",
+        "name":  "Le Nil",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Fish"
+                     ],
+        "tags":  [
+                     "Fish"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.417994,
+        "longitude":  -9.605967,
+        "priceTier":  "MODERATE",
+        "description":  "Fish in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1871529510"
+    },
+    {
+        "id":  "osm-node-1871532422",
+        "name":  "LE DOME",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.421178,
+        "longitude":  -9.600233,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "1871532422"
+    },
+    {
+        "id":  "osm-node-2015683005",
+        "name":  "Baccara Roulette",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.41978,
+        "longitude":  -9.604007,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2015683005"
+    },
+    {
+        "id":  "osm-node-2015683007",
+        "name":  "Etoile Du Sud",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.422427,
+        "longitude":  -9.607787,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2015683007"
+    },
+    {
+        "id":  "osm-node-2398447624",
+        "name":  "La CÃ´te d\u0027Or",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.41857,
+        "longitude":  -9.606614,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4291320370,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2398447624"
+    },
+    {
+        "id":  "osm-node-2836520336",
+        "name":  "Le Scala",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Fish"
+                     ],
+        "tags":  [
+                     "Fish"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.408634,
+        "longitude":  -9.598744,
+        "priceTier":  "MODERATE",
+        "description":  "Fish in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4282280786,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "2836520336"
+    },
+    {
+        "id":  "osm-node-3167185421",
+        "name":  "Tafarnout",
+        "category":  "CAFE",
+        "cuisines":  [
+                         "Cafe"
+                     ],
+        "tags":  [
+                     "Cafe"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.417359,
+        "longitude":  -9.596245,
+        "priceTier":  "MODERATE",
+        "description":  "Cafe in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4292446763,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "3167185421"
+    },
+    {
+        "id":  "osm-node-3167207244",
+        "name":  "Bab Agadir",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Moroccan"
+                     ],
+        "tags":  [
+                     "Moroccan"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  "AÃ¯t Souss",
+        "latitude":  30.415994,
+        "longitude":  -9.5966,
+        "priceTier":  "MODERATE",
+        "description":  "Moroccan in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4286204730,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "3167207244"
+    },
+    {
+        "id":  "osm-node-3229849813",
+        "name":  "CrÃ¨merie Ibn Zohr",
+        "category":  "RESTAURANT",
+        "cuisines":  [
+                         "Restaurant"
+                     ],
+        "tags":  [
+                     "Restaurant"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.407899,
+        "longitude":  -9.580978,
+        "priceTier":  "MODERATE",
+        "description":  "Restaurant in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4283198072,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "3229849813"
+    },
+    {
+        "id":  "osm-node-3815021455",
+        "name":  "Chez Ahmed",
+        "category":  "STREET_FOOD",
+        "cuisines":  [
+                         "Street Food"
+                     ],
+        "tags":  [
+                     "Street Food"
+                 ],
+        "countryCode":  "MA",
+        "city":  "Agadir",
+        "neighborhood":  "Agadir",
+        "address":  null,
+        "latitude":  30.4075,
+        "longitude":  -9.580743,
+        "priceTier":  "BUDGET",
+        "description":  "Street Food in Agadir, Agadir.",
+        "openingHours":  null,
+        "website":  null,
+        "phone":  null,
+        "signatureItems":  [
+
+                           ],
+        "accentColorHex":  4287384150,
+        "source":  "OPENSTREETMAP",
+        "sourceExternalId":  "3815021455"
+    }
+]

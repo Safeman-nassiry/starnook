@@ -1,0 +1,53 @@
+package com.starnook.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Light Palette — Warm Alabaster & Terracotta
+val StarNookBgLight = Color(0xFFFAF6F0)
+val StarNookSurfaceLight = Color(0xFFFFFFFF)
+val StarNookSurfaceVariantLight = Color(0xFFF2EBE1)
+val StarNookPrimaryLight = Color(0xFFC85A32)
+val StarNookOnPrimaryLight = Color(0xFFFFFFFF)
+val StarNookPrimaryContainerLight = Color(0xFFFCE8DF)
+val StarNookOnPrimaryContainerLight = Color(0xFF5C210C)
+val StarNookSecondaryLight = Color(0xFF3E6B52)
+val StarNookOnSecondaryLight = Color(0xFFFFFFFF)
+val StarNookSecondaryContainerLight = Color(0xFFDFECE4)
+val StarNookOnSecondaryContainerLight = Color(0xFF173625)
+val StarNookTertiaryLight = Color(0xFFD98A2B)
+val StarNookOnTertiaryLight = Color(0xFFFFFFFF)
+val StarNookTertiaryContainerLight = Color(0xFFFBECD6)
+val StarNookOnTertiaryContainerLight = Color(0xFF4A2B04)
+val StarNookOnSurfaceLight = Color(0xFF1F1916)
+val StarNookOnSurfaceVariantLight = Color(0xFF665B54)
+val StarNookOutlineLight = Color(0xFFE3D9CE)
+val StarNookErrorLight = Color(0xFFB83227)
+
+// Dark Palette — Espresso & Luminous Terracotta
+val StarNookBgDark = Color(0xFF14110F)
+val StarNookSurfaceDark = Color(0xFF1E1916)
+val StarNookSurfaceVariantDark = Color(0xFF2B2420)
+val StarNookPrimaryDark = Color(0xFFE47B54)
+val StarNookOnPrimaryDark = Color(0xFF2A1006)
+val StarNookPrimaryContainerDark = Color(0xFF4D2416)
+val StarNookOnPrimaryContainerDark = Color(0xFFFCE8DF)
+val StarNookSecondaryDark = Color(0xFF6FA888)
+val StarNookOnSecondaryDark = Color(0xFF0E291A)
+val StarNookSecondaryContainerDark = Color(0xFF203D2D)
+val StarNookOnSecondaryContainerDark = Color(0xFFDFECE4)
+val StarNookTertiaryDark = Color(0xFFF0AE52)
+val StarNookOnTertiaryDark = Color(0xFF341E02)
+val StarNookTertiaryContainerDark = Color(0xFF4B300C)
+val StarNookOnTertiaryContainerDark = Color(0xFFFBECD6)
+val StarNookOnSurfaceDark = Color(0xFFF5EFE8)
+val StarNookOnSurfaceVariantDark = Color(0xFFB8ABA0)
+val StarNookOutlineDark = Color(0xFF3A312B)
+val StarNookErrorDark = Color(0xFFE86B5E)
+
+// Semantic Score Colors
+val ScoreSageLight = Color(0xFF3E6B52)
+val ScoreSageDark = Color(0xFF6FA888)
+val ScoreSaffronLight = Color(0xFFC87A19)
+val ScoreSaffronDark = Color(0xFFF0AE52)
+val ScoreMutedLight = Color(0xFF6E6560)
+val ScoreMutedDark = Color(0xFFA39993)
