@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">starnook</string>
+
+    <!-- Navegación -->
+    <string name="nav_discover">Descubrir</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_lists">Listas</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_delete">Eliminar</string>
+
+    <!-- Descubrir y autenticación -->
+    <string name="sign_in">Iniciar sesión</string>
+    <string name="search_places">Buscar lugares</string>
+    <string name="add_experience_place">Añadir experiencia o lugar</string>
+    <string name="filter_reset">Restablecer</string>
+    <string name="auth_reason_publish">Inicia sesión para publicar un lugar o experiencia</string>
+    <string name="auth_reason_save">Inicia sesión para guardar lugares en tus listas</string>
+    <string name="auth_reason_favorite">Inicia sesión para marcar publicaciones como favoritas</string>
+    <string name="auth_reason_react">Inicia sesión para reaccionar a experiencias</string>
+    <string name="auth_reason_rate">Inicia sesión para valorar lugares y otorgar Superstars</string>
+    <string name="auth_reason_repost">Inicia sesión para republicar en tu perfil</string>
+    <string name="auth_reason_comment">Inicia sesión para dejar un comentario</string>
+    <string name="auth_reason_edit_place">Inicia sesión para editar tu lugar</string>
+
+    <!-- Mapa -->
+    <string name="map_filter_all">Todos</string>
+    <string name="map_filter_want">Quiero ir</string>
+    <string name="map_filter_visited">Visitados</string>
+    <string name="map_heatmap">Mapa de calor</string>
+    <string name="map_search_area">Buscar en esta zona</string>
+    <plurals name="map_spots_in_area">
+        <item quantity="one">%1$d lugar en esta zona</item>
+        <item quantity="many">%1$d lugares en esta zona</item>
+        <item quantity="other">%1$d lugares en esta zona</item>
+    </plurals>
+    <string name="map_no_spots_area">No hay lugares en esta vista del mapa</string>
+    <string name="map_tap_details">Toca para ver detalles</string>
+    <string name="map_live_pin">Tu pin en vivo está activo</string>
+    <string name="map_offline_title">Mosaicos del mapa no disponibles sin conexión</string>
+    <string name="map_offline_msg">Explora tus lugares filtrados abajo o reintenta cuando tengas conexión.</string>
+    <string name="map_retry">Reintentar</string>
+    <string name="map_gps_off_title">La ubicación del dispositivo está desactivada</string>
+    <string name="map_gps_off_msg">Activa el GPS/Ubicación en los ajustes para que starnook pueda ubicar tu punto exacto.</string>
+    <string name="map_enable">Activar</string>
+
+    <!-- Búsqueda -->
+    <string name="search_hint">Nombre, barrio, cocina, ciudad…</string>
+    <string name="sort_featured">Destacados</string>
+    <string name="sort_near_me">Cerca de mí</string>
+    <string name="sort_top_rated">Mejor valorados</string>
+    <string name="search_empty_title">No se encontraron lugares coincidentes</string>
+    <string name="search_empty_msg">Prueba con otra palabra clave o añade este sitio a tu catálogo de starnook.</string>
+    <string name="search_add_custom">Añadir lugar personalizado</string>
+    <string name="search_missing_spot">¿Falta algún sitio? Añádelo tú mismo</string>
+
+    <!-- Acciones del detalle del lugar -->
+    <string name="place_directions">Cómo llegar</string>
+    <string name="place_call">Llamar</string>
+    <string name="place_website">Sitio web</string>
+    <string name="place_report">Reportar</string>
+    <string name="place_mark_visited">Marcar visitado y clasificar</string>
+    <string name="place_log_another">Registrar otra visita</string>
+    <string name="place_saved">Guardado</string>
+    <string name="place_want_to_try">Quiero ir</string>
+    <string name="place_add_collection">Añadir a colección</string>
+    <plurals name="place_in_collections">
+        <item quantity="one">En %1$d colección</item>
+        <item quantity="many">En %1$d colecciones</item>
+        <item quantity="other">En %1$d colecciones</item>
+    </plurals>
+    <string name="place_edit">Editar lugar</string>
+    <string name="place_photos">Fotos</string>
+    <string name="place_taste_match_badge">Afinidad de gusto</string>
+    <string name="place_your_visits">Tus visitas (%1$d)</string>
+    <string name="place_reviews_tips">Reseñas y consejos (%1$d)</string>
+    <string name="place_comment_hint">Añade un comentario o consejo sobre este lugar…</string>
+    <string name="place_more_around">Más cerca de %1$s</string>
+    <string name="report_place_title">Reportar %1$s</string>
+    <string name="report_submitted_msg">Reporte enviado al centro de revisión</string>
+
+    <!-- Añadir / Editar lugar -->
+    <string name="add_place_title">Añadir un lugar</string>
+    <string name="edit_place_title">Editar lugar</string>
+    <string name="place_photos_count">Fotos del lugar (%1$d/5)</string>
+    <string name="place_photos_hint">Toma una foto nueva o elige una de tu galería</string>
+    <string name="camera_label">Cámara</string>
+    <string name="gallery_label">Galería</string>
+    <string name="place_name_label">Nombre del lugar *</string>
+    <string name="place_name_error">Por favor, introduce el nombre del lugar</string>
+    <string name="place_types_label">Tipo(s) de lugar</string>
+    <string name="place_types_hint">Selecciona todos los que correspondan (p. ej., Cafetería &amp; Restaurante)</string>
+    <string name="city_label">Ciudad</string>
+    <string name="exact_map_pin_label">Pin exacto en el mapa</string>
+    <string name="pick_on_map">Elegir en el mapa</string>
+    <string name="use_my_gps">Usar mi GPS</string>
+    <string name="locating_label">Ubicando…</string>
+    <string name="save_place">Guardar lugar</string>
+    <string name="save_changes">Guardar cambios</string>
+    <string name="move_map_pin_hint">Mueve el mapa o toca para colocar el pin</string>
+    <string name="confirm_pin_location">Confirmar ubicación del pin</string>
+    <string name="confirm_label">Confirmar</string>
+
+    <!-- Listas y Perfil -->
+    <string name="your_lists">Tus listas</string>
+    <string name="lists_visited_tab">Visitados (%1$d)</string>
+    <string name="lists_want_tab">Quiero ir (%1$d)</string>
+    <string name="lists_collections_tab">Colecciones (%1$d)</string>
+    <string name="profile_posts_tab">Publicaciones</string>
+    <string name="profile_reposts_tab">Republicaciones</string>
+    <string name="profile_favorites_tab">Favoritos</string>
+    <string name="profile_edit">Editar perfil</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_search_hint">Buscar en ajustes</string>
+    <string name="settings_section_account">Tu cuenta</string>
+    <string name="settings_section_how_you_use">Cómo usas starnook</string>
+    <string name="settings_section_app_media">Tu aplicación y contenido</string>
+    <string name="settings_feed_preferences">Preferencias del feed</string>
+    <string name="settings_notifications">Notificaciones</string>
+    <string name="settings_privacy_data">Privacidad y datos</string>
+    <string name="settings_reports_center">Centro de reportes e infracciones</string>
+    <string name="settings_labs">starnook Labs</string>
+    <string name="settings_security">Seguridad</string>
+    <string name="settings_help_center">Centro de ayuda</string>
+    <string name="settings_terms">Términos de servicio</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_about">Acerca de starnook</string>
+    <string name="settings_theme">Modo oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_desc">Elige el idioma de visualización de starnook</string>
+    <string name="settings_theme_desc">Elige cómo se ve starnook en este dispositivo</string>
+    <string name="settings_preferences">Preferencias</string>
+    <string name="settings_login">Inicio de sesión</string>
+    <string name="settings_add_account">Añadir cuenta</string>
+    <string name="settings_log_out">Cerrar sesión</string>
+    <string name="settings_support">Más información y soporte</string>
+    <string name="settings_labs_short">Labs</string>
+    <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_light">Desactivado (Claro)</string>
+    <string name="theme_dark">Activado (Modo oscuro)</string>
+    <string name="language_system_desc">Coincide con el idioma del sistema de tu dispositivo</string>
+    <string name="theme_system_desc">Coincide con la configuración de pantalla de tu dispositivo</string>
+
+    <!-- Bienvenida -->
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_get_started">Empezar</string>
+    <string name="onboarding_slide1_badge">Cafeterías seleccionadas &amp; mesas sociales</string>
+    <string name="onboarding_slide1_title">Descubre lugares donde vale la pena reunirse</string>
+    <string name="onboarding_slide1_body">Explora cafeterías reales, mesas de brunch y restaurantes de barrio por todo Marruecos — recomendados por gente que realmente va.</string>
+    <string name="onboarding_slide2_badge">Clasificación personal honesta de 0 a 10</string>
+    <string name="onboarding_slide2_title">Clasifica tus visitas a tu manera</string>
+    <string name="onboarding_slide2_body">Compara cara a cara los sitios que acabas de visitar para construir una puntuación personal honesta, sin valoraciones infladas de 5 estrellas.</string>
+    <string name="onboarding_slide3_badge">Guías de ciudad &amp; listas personales</string>
+    <string name="onboarding_slide3_title">Colecciona y recuerda cada detalle</string>
+    <string name="onboarding_slide3_body">Guarda lugares en Quiero ir, registra tus platos favoritos, escribe notas privadas y organiza listas personalizadas.</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_channel_nearby_title">Lugares cercanos &amp; en tendencia</string>
+    <string name="notif_channel_nearby_desc">Cafeterías &amp; restaurantes populares en la ciudad que elegiste</string>
+    <string name="notif_channel_social_title">Reacciones &amp; reseñas</string>
+    <string name="notif_channel_social_desc">Novedades de actividad en tus reseñas, Superstars &amp; publicaciones</string>
+    <string name="notif_channel_weekly_title">Resumen semanal de gustos</string>
+    <string name="notif_channel_weekly_desc">Resumen semanal de tus lugares visitados y guardados</string>
+    <string name="notif_permission_title">Notificaciones del sistema</string>
+    <string name="notif_permission_granted">Permitidas en este dispositivo</string>
+    <string name="notif_permission_denied">Desactivadas — actívalas para recibir alertas</string>
+    <string name="notif_allow_btn">Permitir</string>
+    <string name="notif_test_nearby">Enviar vista previa de lugar cercano</string>
+    <string name="notif_test_weekly">Enviar vista previa del resumen semanal</string>
+    <string name="notif_sent_feedback">Notificación enviada a tu barra de estado</string>
+    <string name="notif_blocked_feedback">Activa primero el permiso de notificaciones</string>
+    <string name="notif_nearby_title">Nuevo sitio en %1$s</string>
+    <string name="notif_nearby_body">Descubre %1$s en tu mapa de starnook hoy.</string>
+    <string name="notif_weekly_title">Tu resumen semanal de gustos en %1$s</string>
+    <plurals name="notif_weekly_body">
+        <item quantity="one">Tienes %1$d lugar visitado y %2$d guardado en Quiero ir.</item>
+        <item quantity="many">Tienes %1$d lugares visitados y %2$d guardados en Quiero ir.</item>
+        <item quantity="other">Tienes %1$d lugares visitados y %2$d guardados en Quiero ir.</item>
+    </plurals>
+    <string name="notif_social_superstar_title">Superstar otorgado</string>
+    <string name="notif_social_superstar_body">¡Le otorgaste a %1$s un Superstar brillante!</string>
+    <string name="notif_social_comment_title">Reseña publicada</string>
+    <string name="notif_social_comment_body">Tu consejo sobre %1$s ya está publicado en tu perfil.</string>
+
+    <!-- Descubrimiento en vivo y grafo social -->
+    <string name="feed_for_you">Para ti</string>
+    <string name="feed_following">Siguiendo</string>
+    <string name="follow_action">Seguir</string>
+    <string name="following_state">Siguiendo</string>
+    <string name="follow_suggestions_title">Guías &amp; exploradores para seguir</string>
+    <string name="following_empty_msg">Sigue a guías y exploradores gastronómicos para crear tu feed personal.</string>
+    <string name="reply_action">Responder</string>
+    <string name="replying_to_banner">Respondiendo a %1$s</string>
+    <string name="sync_live_spots">Sincronizar lugares en vivo</string>
+    <string name="syncing_live_spots">Sincronizando lugares en vivo…</string>
+    <string name="search_online_osm">Buscar en vivo en OpenStreetMap</string>
+    <string name="cloud_sync_section">Estado de sincronización en la nube</string>
+
+    <!-- Experiencia v2 y localización completa de ajustes -->
+    <string name="pin_save">Guardar</string>
+    <string name="pin_saved">Guardado</string>
+    <string name="share_place">Compartir lugar</string>
+    <string name="quick_save_saved">Guardado en Quiero ir</string>
+    <string name="quick_save_add_board">Añadir a tablero</string>
+    <string name="choose_board_title">Fijar en un tablero</string>
+    <string name="no_boards_hint">Crea tableros en Listas para organizar los lugares guardados.</string>
+    <string name="comments_sheet_title">Reseñas &amp; respuestas</string>
+    <string name="search_trending_title">Tendencias en Marruecos</string>
+    <string name="search_recent_title">Búsquedas recientes</string>
+    <string name="search_clear_recent">Borrar</string>
+    <string name="search_view_boards">Tableros</string>
+    <string name="search_view_list">Lista</string>
+    <string name="profile_following_stat">Siguiendo</string>
+    <string name="top_rated_spotlight_title">Lugares mejor valorados</string>
+    <string name="settings_no_matches">No se encontraron ajustes coincidentes</string>
+    <string name="settings_sign_in_title">Iniciar sesión en starnook</string>
+    <string name="settings_sign_in_sub">Inicia sesión con Google o correo electrónico</string>
+    <string name="settings_notif_sub">Alertas push, comentarios &amp; resúmenes semanales</string>
+    <plurals name="settings_feed_sub">
+        <item quantity="one">%1$s · %2$d tema</item>
+        <item quantity="many">%1$s · %2$d temas</item>
+        <item quantity="other">%1$s · %2$d temas</item>
+    </plurals>
+    <string name="settings_privacy_sub">Visibilidad del perfil, sincronización, archivo &amp; eliminación</string>
+    <string name="settings_labs_sub">Prueba los próximos experimentos v2 de starnook</string>
+    <string name="settings_add_account_empty">Conectar Google o correo electrónico</string>
+    <plurals name="settings_add_account_count">
+        <item quantity="one">%1$d cuenta verificada vinculada</item>
+        <item quantity="many">%1$d cuentas verificadas vinculadas</item>
+        <item quantity="other">%1$d cuentas verificadas vinculadas</item>
+    </plurals>
+    <string name="settings_security_2fa_on">Verificación en 2 pasos activada · Sesión activa</string>
+    <string name="settings_security_2fa_off">Estado de verificación &amp; seguridad del dispositivo</string>
+    <string name="settings_logout_signed">Cerrar sesión de %1$s</string>
+    <string name="settings_logout_guest">Navegando actualmente como invitado</string>
+    <string name="settings_logout_done">Sesión cerrada a modo invitado</string>
+    <string name="settings_logout_already">Ya estás en modo invitado</string>
+    <string name="settings_reports_sub">Reportar fichas inexactas o problemas de normas</string>
+    <string name="settings_help_sub">Guías sobre clasificaciones, verificación &amp; mapas de ciudades</string>
+    <string name="settings_terms_sub">Normas de la comunidad &amp; uso aceptable</string>
+    <string name="settings_privacy_policy_sub">Cómo trata starnook tus datos personales</string>
+    <string name="settings_about_sub">starnook v%1$s · OpenStreetMap &amp; atribuciones</string>
+    <string name="settings_feed_saved">Preferencias del feed actualizadas</string>
+    <string name="settings_privacy_visibility">Visibilidad del perfil</string>
+    <string name="settings_private_profile_title">Perfil privado</string>
+    <string name="settings_private_profile_sub">Ocultar contadores de actividad en las tarjetas de gustos públicas</string>
+    <string name="settings_show_taste_title">Mostrar tarjeta de perfil de gustos</string>
+    <string name="settings_show_taste_sub">Muestra el desglose por categorías y tu promedio personal en el perfil</string>
+    <string name="settings_permissions_header">Resumen de permisos</string>
+    <string name="settings_permissions_body">• Ubicación: Se solicita solo al centrar el Mapa o ordenar por Cerca de mí.\n• Fotos: Las fotos elegidas y avatares recortados permanecen en el almacenamiento privado de la app.\n• Actividad: Tus tableros guardados, visitas y notas privadas permanecen en el dispositivo.</string>
+    <string name="settings_data_controls">Controles de datos &amp; almacenamiento</string>
+    <string name="settings_clear_cache_title">Borrar caché de fotos</string>
+    <string name="settings_clear_cache_sub">Elimina copias locales importadas de imágenes para liberar espacio</string>
+    <string name="settings_cache_cleared">Caché de imágenes borrada</string>
+    <string name="settings_export_title">Descargar mi archivo de actividad</string>
+    <string name="settings_export_sub">Exportar lugares, tableros, visitas y reacciones en JSON</string>
+    <string name="settings_restore_title">Restaurar archivo de actividad</string>
+    <string name="settings_restore_sub">Importar un archivo JSON guardado de starnook</string>
+    <string name="settings_restore_ok">Archivo personal restaurado</string>
+    <string name="settings_restore_err">Archivo inválido o ilegible</string>
+    <string name="settings_delete_title">Eliminar datos de la cuenta</string>
+    <string name="settings_delete_sub">Borrar permanentemente todas las publicaciones, favoritos, tableros y visitas</string>
+    <string name="settings_delete_confirm_title">¿Eliminar todos los datos de la cuenta?</string>
+    <string name="settings_delete_confirm_msg">Esto elimina permanentemente tus publicaciones, republicaciones, favoritos, visitas, notas, tableros y lugares guardados de este dispositivo.</string>
+    <string name="settings_delete_confirm_btn">Eliminar todo</string>
+    <string name="settings_delete_done">Todos los datos de la cuenta fueron borrados</string>
+    <string name="settings_reports_title">Seguridad comunitaria &amp; precisión de lugares</string>
+    <string name="settings_reports_desc">Reporta locales cerrados, ubicaciones inexactas, comentarios de spam o infracciones de normas en todo Marruecos.</string>
+    <string name="settings_reports_btn">Enviar un reporte</string>
+    <string name="settings_reports_mine">Tus reportes enviados (%1$d)</string>
+    <string name="settings_reports_empty_title">Sin infracciones ni reportes activos</string>
+    <string name="settings_reports_empty_sub">Cualquier reporte que envíes aparecerá aquí con su estado de revisión actual.</string>
+    <string name="settings_reports_sent">Reporte enviado</string>
+    <string name="settings_labs_insights_title">Ideas inteligentes de afinidad</string>
+    <string name="settings_labs_insights_sub">Muestra motivos personalizados de coincidencia según tus sitios mejor valorados</string>
+    <string name="settings_labs_heatmap_title">Vista previa de densidad en el mapa</string>
+    <string name="settings_labs_heatmap_sub">Destaca en el mapa las zonas gastronómicas con más actividad</string>
+    <string name="settings_labs_sparkles_title">Destellos radiantes de Superstar</string>
+    <string name="settings_labs_sparkles_sub">Anima rayos de destellos dorados al otorgar un Superstar</string>
+    <string name="settings_sec_verified">Cuenta verificada</string>
+    <string name="settings_sec_guest">Sesión de invitado / sin verificar</string>
+    <string name="settings_sec_guest_sub">Inicia sesión &amp; verifica con OTP para proteger tu perfil</string>
+    <string name="settings_sec_verify_btn">Verificar e iniciar sesión ahora</string>
+    <string name="settings_sec_protection">Protección</string>
+    <string name="settings_sec_2fa_title">Requerir verificación en 2 pasos</string>
+    <string name="settings_sec_2fa_sub">Pedir siempre verificación por código OTP al añadir o cambiar de cuenta</string>
+    <string name="settings_sec_linked">Cuentas vinculadas (%1$d)</string>
+    <string name="settings_sec_linked_empty_title">Aún no hay cuentas vinculadas</string>
+    <string name="settings_sec_linked_empty_sub">Toca Añadir cuenta en los ajustes de Inicio de sesión para entrar con Google o correo electrónico.</string>
+    <string name="settings_about_summary">Versión %1$s (Compilación %2$d)\n\nDescubrimiento gastronómico visual &amp; clasificación personal por todo Marruecos — combinando tableros visuales con hilos conversacionales sobre cada lugar.\n\n• Coordenadas y búsqueda en vivo: © Colaboradores de OpenStreetMap (ODbL) &amp; Photon.\n• Renderizado vectorial de mapas: MapLibre &amp; OpenFreeMap.\n• Fotografía: Aportaciones de usuarios &amp; Wikimedia Commons.</string>
+
+    <!-- Seguridad UGC y explicaciones de permisos -->
+    <string name="post_more_options">Más opciones</string>
+    <string name="ugc_hide_post">Ocultar este lugar</string>
+    <string name="ugc_block_user">Bloquear a %1$s</string>
+    <string name="ugc_report_post">Reportar publicación o lugar</string>
+    <string name="ugc_hidden_feedback">Lugar ocultado de tu feed</string>
+    <string name="ugc_blocked_feedback">Bloqueaste a %1$s · sus publicaciones &amp; comentarios están ocultos</string>
+    <string name="ugc_blocked_section">Usuarios bloqueados &amp; contenido oculto</string>
+    <plurals name="ugc_blocked_users_count">
+        <item quantity="one">%1$d usuario bloqueado · %2$d oculto</item>
+        <item quantity="many">%1$d usuarios bloqueados · %2$d ocultos</item>
+        <item quantity="other">%1$d usuarios bloqueados · %2$d ocultos</item>
+    </plurals>
+    <string name="ugc_unblock">Desbloquear</string>
+    <string name="ugc_restore_hidden">Restaurar lugares ocultos</string>
+    <string name="ugc_empty_safety">No hay usuarios bloqueados ni lugares ocultos</string>
+    <string name="perm_location_title">¿Compartir tu ubicación?</string>
+    <string name="perm_location_msg">starnook usa tu GPS solo cuando tocas Ubicar o Cerca de mí para centrar el mapa en tu barrio actual y calcular la distancia a cafeterías y restaurantes cercanos.</string>
+    <string name="perm_location_allow">Continuar</string>
+    <string name="perm_location_later">Ahora no</string>
+
+    <!-- Localización completa de la interfaz -->
+    <string name="action_ok">Aceptar</string>
+    <string name="action_go_back">Volver</string>
+    <string name="spot_fallback_name">este lugar</string>
+    <string name="auth_reason_connect">Conecta una cuenta para guardar, marcar favoritos, reaccionar &amp; publicar</string>
+    <string name="auth_reason_collections">Inicia sesión para organizar colecciones</string>
+    <string name="auth_reason_map_save">Inicia sesión para guardar lugares desde el mapa</string>
+    <string name="auth_reason_want_list">Inicia sesión para actualizar tu lista Quiero ir</string>
+    <string name="auth_reason_log_visit">Inicia sesión para registrar y clasificar visitas</string>
+    <string name="auth_reason_create_collections">Inicia sesión para crear colecciones personalizadas</string>
+    <string name="auth_reason_sign_in_providers">Inicia sesión con Google o correo electrónico</string>
+
+    <!-- Pantalla de autenticación y configuración de perfil -->
+    <string name="auth_signin_or_signup">Inicia sesión o regístrate\nen starnook</string>
+    <string name="auth_subtitle_modern">Inicia sesión para clasificar tus sitios favoritos, guardar listas por ciudad y sincronizar entre dispositivos.</string>
+    <string name="auth_browse_guest">Explorar como invitado</string>
+    <string name="auth_switch_account">Cambiar de cuenta verificada</string>
+    <string name="auth_verified_cd">Verificada</string>
+    <string name="auth_use_account">Usar</string>
+    <string name="auth_continue_google">Continuar con Google</string>
+    <string name="auth_signin_email">Iniciar sesión con correo</string>
+    <string name="auth_continue_email_title">Continuar con correo</string>
+    <string name="auth_email_field">Correo electrónico</string>
+    <string name="auth_email_invalid">Introduce un correo electrónico válido</string>
+    <string name="auth_google_failed">Falló el inicio de sesión con Google. Prueba con tu correo electrónico.</string>
+    <string name="auth_continue_btn">Continuar</string>
+    <string name="auth_check_email_title">Revisa tu correo</string>
+    <string name="auth_check_email_body">Enviamos un código de verificación de 6 dígitos a %1$s</string>
+    <string name="auth_enter_code_label">Introduce el código</string>
+    <string name="auth_open_email_app">Abrir app de correo</string>
+    <string name="auth_no_email_app">No se encontró ninguna app de correo en este dispositivo</string>
+    <string name="auth_rate_limited_wait">Demasiados intentos. Inténtalo de nuevo en %1$d s.</string>
+    <string name="auth_resend_in">Reenviar en %1$d s</string>
+    <string name="auth_resend_code">Reenviar código</string>
+    <plurals name="auth_invalid_code_attempts">
+        <item quantity="one">Código incorrecto (queda %1$d intento)</item>
+        <item quantity="many">Código incorrecto (quedan %1$d intentos)</item>
+        <item quantity="other">Código incorrecto (quedan %1$d intentos)</item>
+    </plurals>
+    <string name="auth_code_expired">Código caducado — toca Reenviar código</string>
+    <string name="auth_too_many_attempts">Demasiados intentos fallidos — toca Reenviar código</string>
+    <string name="auth_selected_avatar_cd">Avatar seleccionado</string>
+    <string name="auth_change_photo">Cambiar foto</string>
+    <string name="auth_username_label">Nombre de usuario</string>
+    <string name="onboarding_home_city">Ciudad principal</string>
+    <string name="profile_setup_title">Completa tu perfil</string>
+    <string name="profile_setup_subtitle">Añade una foto, tu nombre y una breve biografía para que reconozcan tus reseñas.</string>
+    <string name="profile_setup_add_photo">Añadir foto de perfil</string>
+    <string name="profile_setup_bio_hint">Amante del café, cazador de brunch, explorador de Rabat…</string>
+    <string name="profile_setup_save_btn">Guardar perfil</string>
+    <string name="profile_setup_not_now">Ahora no</string>
+
+    <!-- Diálogo de recorte de avatar -->
+    <string name="avatar_adjust_title">Ajustar foto de perfil</string>
+    <string name="avatar_adjust_desc">Pellizca, arrastra o usa el deslizador para cambiar el tamaño y encuadrar tu avatar.</string>
+    <string name="avatar_crop_preview_cd">Vista previa del recorte del avatar</string>
+    <string name="avatar_zoom_label">Zoom %1$sx</string>
+    <string name="avatar_rotate">Girar</string>
+    <string name="avatar_reset">Restablecer</string>
+    <string name="avatar_saving">Guardando…</string>
+    <string name="avatar_save_photo">Guardar foto</string>
+
+    <!-- Tarjetas del feed y Descubrir -->
+    <string name="cd_superstar">Superstar</string>
+    <string name="superstar_label">Superstar</string>
+    <string name="superstar_hold_hint">Mantén pulsada la estrella para elegir 1–5★ o Superstar ✨</string>
+    <string name="cd_favorite_hold">Favorito (mantén pulsado para reaccionar)</string>
+    <string name="cd_comments">Comentarios</string>
+    <string name="cd_repost">Republicar</string>
+    <string name="cd_star_hold">Valoración con estrellas (mantén pulsado para 1 a 5 o Superstar)</string>
+    <string name="cd_remove_saved">Quitar de guardados</string>
+    <plurals name="post_likes_count">
+        <item quantity="one">%1$d me gusta</item>
+        <item quantity="many">%1$d me gusta</item>
+        <item quantity="other">%1$d me gusta</item>
+    </plurals>
+    <string name="post_you_reacted">Reaccionaste con %1$s</string>
+    <string name="post_superstar_awarded">Superstar otorgado ✨</string>
+    <string name="post_reposted">Republicado</string>
+    <string name="cd_personal_score">Puntuación personal %1$s de 10</string>
+    <string name="discover_no_match_title">No hay publicaciones con estos filtros</string>
+    <string name="discover_no_match_msg">Restablece tus filtros o comparte una nueva experiencia.</string>
+    <string name="discover_share_place">Compartir un lugar</string>
+    <plurals name="discover_load_more">
+        <item quantity="one">Cargar más lugares (queda %1$d)</item>
+        <item quantity="many">Cargar más lugares (quedan %1$d)</item>
+        <item quantity="other">Cargar más lugares (quedan %1$d)</item>
+    </plurals>
+
+    <!-- Añadir lugar personalizado -->
+    <string name="pin_origin_city">Centro de la ciudad predeterminado</string>
+    <string name="pin_origin_map">Fijado en el mapa</string>
+    <string name="pin_origin_gps">Pin GPS verificado</string>
+    <string name="cd_place_photo">Foto del lugar</string>
+    <string name="cd_remove_photo">Quitar foto</string>
+    <string name="add_place_other_city">O introduce otra ciudad</string>
+    <string name="add_place_gps_off">El GPS del dispositivo está desactivado — activa la ubicación o elige en el mapa.</string>
+    <string name="add_place_pin_set">Pin exacto fijado en el mapa.</string>
+    <string name="add_place_map_offline">Mosaicos del mapa no disponibles sin conexión.\nUsa el GPS o las coordenadas predeterminadas de la ciudad.</string>
+    <string name="add_place_neighborhood">Barrio / Zona</string>
+    <string name="add_place_street">Dirección (opcional)</string>
+    <string name="add_place_price_range">Rango de precios</string>
+    <string name="add_place_cuisines">Cocinas o especialidades (separadas por comas)</string>
+    <string name="add_place_note">Nota breve sobre este sitio (opcional)</string>
+    <string name="cd_selected_pin">Ubicación del pin seleccionado</string>
+    <string name="cd_close_map_picker">Cerrar selector de mapa</string>
+    <string name="cd_snap_gps">Ajustar pin a mi GPS</string>
+
+    <!-- Listas y Colecciones -->
+    <string name="lists_empty_ranked_title">Aún no hay visitas clasificadas</string>
+    <string name="lists_empty_ranked_msg">Registra los sitios que hayas visitado y compáralos cara a cara para crear tu clasificación personal.</string>
+    <string name="lists_explore_places">Explorar lugares</string>
+    <string name="cd_move_up">Subir</string>
+    <string name="cd_move_down">Bajar</string>
+    <string name="lists_empty_want_title">Tu lista Quiero ir está vacía</string>
+    <string name="lists_empty_want_msg">Guarda cafeterías, panaderías y restaurantes que te recomienden para no olvidarlos nunca.</string>
+    <string name="lists_discover_spots">Descubrir lugares</string>
+    <string name="lists_mark_visited">Marcar visitado</string>
+    <string name="lists_remove">Quitar</string>
+    <string name="lists_empty_collections_title">Crea tu primera colección</string>
+    <string name="lists_empty_collections_msg">Agrupa sitios por ambiente, barrio o viaje — como \"Espresso en Casablanca\" o \"Brunch de fin de semana\".</string>
+    <string name="lists_new_collection">Nueva colección</string>
+    <plurals name="collection_place_count">
+        <item quantity="one">%1$d lugar</item>
+        <item quantity="many">%1$d lugares</item>
+        <item quantity="other">%1$d lugares</item>
+    </plurals>
+    <string name="cd_create_collection">Crear colección</string>
+    <string name="lists_create_btn">Crear</string>
+    <string name="collection_not_found_title">Colección no encontrada</string>
+    <string name="collection_not_found_msg">Es posible que esta colección haya sido eliminada.</string>
+    <string name="cd_share_collection">Compartir colección</string>
+    <string name="cd_edit_collection">Editar colección</string>
+    <string name="cd_delete_collection">Eliminar colección</string>
+    <string name="cd_remove_from_collection">Quitar de la colección</string>
+    <string name="collection_empty_title">Aún no hay lugares en esta colección</string>
+    <string name="collection_empty_msg">Abre cualquier lugar y toca \"Añadir a colección\" para armar esta lista.</string>
+    <string name="collection_browse_places">Explorar lugares</string>
+    <string name="collection_edit_title">Editar colección</string>
+    <string name="collection_delete_title">¿Eliminar colección?</string>
+    <string name="collection_delete_msg">Los lugares siguen en tu registro; solo se elimina esta lista de colección.</string>
+    <string name="collection_name_label">Nombre de la colección</string>
+    <string name="collection_desc_label">Descripción (opcional)</string>
+
+    <!-- Registrar visita -->
+    <plurals name="visit_steps_left">
+        <item quantity="one">%1$s · ~%2$d paso restante</item>
+        <item quantity="many">%1$s · ~%2$d pasos restantes</item>
+        <item quantity="other">%1$s · ~%2$d pasos restantes</item>
+    </plurals>
+    <string name="visit_rank_question">¿Cuál disfrutaste más?</string>
+    <string name="visit_rank_desc">Compararlo con lugares que ya clasificaste construye tu puntuación personal honesta de 0 a 10.</string>
+    <string name="visit_new_badge">Nuevo</string>
+    <string name="visit_ranked_badge">Clasificado</string>
+    <string name="visit_too_close">Muy parejos para decidir</string>
+    <string name="visit_log_title">Registrar visita</string>
+    <string name="visit_edit_title">Editar visita</string>
+    <string name="visit_how_was_it">¿Qué tal estuvo?</string>
+    <string name="visit_skip_ranking">Solo registrar visita sin clasificar</string>
+    <string name="visit_dishes_label">Platos o bebidas favoritos (separados por comas)</string>
+    <string name="visit_dishes_hint">p. ej., Cortado, Croissant de pistacho</string>
+    <string name="visit_tags_label">Etiquetas</string>
+    <string name="visit_private_note_label">Nota privada (solo se guarda en este dispositivo)</string>
+    <string name="visit_photos_count">Fotos (%1$d/5)</string>
+    <string name="visit_add_photo">Añadir foto</string>
+    <string name="cd_visit_photo">Foto de visita seleccionada</string>
+
+    <!-- Mapa y bienvenida -->
+    <string name="map_location_permission_hint">Permiso de ubicación desactivado — permite la ubicación o toca una ciudad.</string>
+    <string name="cd_center_location">Centrar en mi ubicación exacta</string>
+    <string name="cd_toggle_want">Alternar Quiero ir</string>
+    <string name="cd_dismiss_area">Cerrar resultados de la zona</string>
+
+    <!-- Detalle del lugar -->
+    <string name="place_unavailable_title">Lugar no disponible</string>
+    <string name="place_unavailable_msg">No se encontró este lugar de forma local.</string>
+    <string name="place_personal_score_suffix">%1$s · Puntuación personal</string>
+    <string name="cd_edit_visit">Editar visita</string>
+    <string name="cd_delete_visit">Eliminar visita</string>
+    <string name="visit_ordered_dishes">Pedido: %1$s</string>
+    <string name="cd_private_note">Nota privada</string>
+    <string name="visit_private_note_local">Nota privada · solo en este dispositivo</string>
+    <string name="place_community_highlights">Notas de la comunidad &amp; destacados seleccionados</string>
+    <string name="cd_cancel_reply">Cancelar respuesta</string>
+    <string name="cd_post_comment">Publicar comentario</string>
+    <string name="report_reason_inaccurate">Información del lugar inexacta</string>
+    <string name="report_reason_wrong_pin">Pin del mapa incorrecto</string>
+    <string name="report_reason_closed">Local cerrado</string>
+    <string name="report_reason_spam">Spam o reseña falsa</string>
+    <string name="report_reason_inappropriate">Contenido inapropiado</string>
+    <string name="details_optional_label">Detalles (opcional)</string>
+    <string name="save_to_collection_title">Guardar en colección</string>
+    <string name="no_collections_prompt">Aún no tienes colecciones. Crea la primera abajo.</string>
+    <string name="create_favorites_in_city">Crear \"Favoritos en %1$s\"</string>
+    <string name="favorites_in_city_title">Favoritos en %1$s</string>
+    <string name="favorites_in_city_desc">Lugares a los que vale la pena volver</string>
+    <string name="delete_visit_title">¿Eliminar visita?</string>
+    <string name="delete_visit_msg">Esto elimina tu registro de visita, nota privada y clasificación de este lugar.</string>
+    <string name="delete_comment_title">¿Eliminar comentario?</string>
+    <string name="delete_comment_msg">Esto elimina permanentemente tu comentario de este lugar.</string>
+    <string name="delete_place_title">¿Eliminar %1$s?</string>
+    <string name="delete_place_msg">Esto elimina permanentemente tu lugar personalizado, sus fotos, registros de visitas y comentarios de este dispositivo.</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_like_comment">Dar me gusta al comentario</string>
+    <string name="cd_delete_comment">Eliminar comentario</string>
+
+    <!-- Perfil y búsqueda -->
+    <string name="cd_edit_profile">Editar perfil</string>
+    <string name="cd_profile_photo_tap">Foto de perfil (toca para recortar/cambiar)</string>
+    <string name="cd_choose_profile_photo">Elegir foto de perfil</string>
+    <string name="profile_new_post">Nueva publicación</string>
+    <string name="profile_taste_title">Perfil de gustos</string>
+    <string name="profile_avg_score">Prom. %1$s</string>
+    <plurals name="profile_category_visits">
+        <item quantity="one">%1$d visita</item>
+        <item quantity="many">%1$d visitas</item>
+        <item quantity="other">%1$d visitas</item>
+    </plurals>
+    <string name="profile_share_taste_card">Compartir tarjeta de gustos</string>
+    <string name="profile_posts_empty_title">Aún no hay publicaciones</string>
+    <string name="profile_posts_empty_msg">Comparte un lugar con fotos de tu galería o registra tu primera visita para publicar en tu perfil.</string>
+    <string name="profile_posts_empty_btn">Publicar un lugar</string>
+    <string name="profile_reposts_empty_title">Aún no hay republicaciones</string>
+    <string name="profile_reposts_empty_msg">Toca el botón de republicar en cualquier experiencia de Descubrir para mostrarla aquí.</string>
+    <string name="profile_reposts_empty_btn">Explorar feed</string>
+    <string name="profile_favorites_empty_title">Aún no hay favoritos</string>
+    <string name="profile_favorites_empty_msg">Toca dos veces las fotos o da un Superstar en Descubrir para reunir aquí tus favoritos.</string>
+    <string name="profile_favorites_empty_btn">Descubrir lugares</string>
+    <string name="profile_choose_resize_photo">Elegir &amp; ajustar foto</string>
+    <string name="profile_change_resize_photo">Cambiar &amp; ajustar foto</string>
+    <string name="profile_field_name">Nombre</string>
+    <string name="profile_field_handle">Usuario</string>
+    <string name="profile_field_bio">Biografía</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
+    <string name="search_enable_gps_sort">Activa el GPS del dispositivo para ordenar por cercanía.</string>
+    <string name="cd_remove_want_to_try">Quitar de Quiero ir</string>
+    <string name="cd_save_want_to_try">Guardar en Quiero ir</string>
+
+    <!-- Subpáginas de ajustes y telemetría -->
+    <string name="notif_nearby_sub">Descubre cafeterías &amp; restaurantes populares cerca de %1$s</string>
+    <string name="notif_social_sub">Avisar cuando lleguen reacciones, Superstars o comentarios</string>
+    <string name="notif_weekly_sub">Resumen dominical de tus lugares guardados &amp; visitados</string>
+    <string name="cloud_status_synced">Sincronizado</string>
+    <string name="cloud_status_local_first">Primero en local</string>
+    <string name="cloud_provider_local">Almacenamiento local del dispositivo (Room + DataStore)</string>
+    <string name="cloud_provider_supabase">Supabase PostgreSQL (RLS + Outbox Sync)</string>
+    <plurals name="cloud_sync_summary">
+        <item quantity="one">%1$d elemento registrado (%2$d en salida · %3$d propios, %4$d visitas, %5$d comentarios, %6$d reacciones) · Siguiendo a %7$d</item>
+        <item quantity="many">%1$d elementos registrados (%2$d en salida · %3$d propios, %4$d visitas, %5$d comentarios, %6$d reacciones) · Siguiendo a %7$d</item>
+        <item quantity="other">%1$d elementos registrados (%2$d en salida · %3$d propios, %4$d visitas, %5$d comentarios, %6$d reacciones) · Siguiendo a %7$d</item>
+    </plurals>
+    <plurals name="cloud_telemetry_summary">
+        <item quantity="one">Telemetría: %1$d op. SQL (%2$d lenta) · OSM %3$d hoy · Errores: %4$d</item>
+        <item quantity="many">Telemetría: %1$d ops. SQL (%2$d lentas) · OSM %3$d hoy · Errores: %4$d</item>
+        <item quantity="other">Telemetría: %1$d ops. SQL (%2$d lentas) · OSM %3$d hoy · Errores: %4$d</item>
+    </plurals>
+    <string name="settings_export_chooser">Guardar archivo de starnook</string>
+    <string name="settings_faq_q1">¿Cómo funciona la clasificación de starnook?</string>
+    <string name="settings_faq_a1">En lugar de estimaciones infladas de 5 estrellas, starnook te permite comparar lugares cara a cara al registrar una visita para calcular una puntuación personal honesta de 0 a 10, junto con reacciones rápidas de 1–5★ y Superstar en las publicaciones.</string>
+    <string name="settings_faq_q2">¿Por qué necesito un código de verificación para iniciar sesión?</string>
+    <string name="settings_faq_a2">Verificar tu cuenta de Google o correo electrónico garantiza que personas reales sean dueñas de sus nombres de usuario y evita cuentas falsas.</string>
+    <string name="settings_faq_q3">¿Cómo puede un lugar ser a la vez Cafetería y Restaurante?</string>
+    <string name="settings_faq_a3">Al añadir un lugar, puedes seleccionar varios tipos (por ejemplo Cafetería + Restaurante + Brunch) para que aparezca con precisión en cada filtro correspondiente.</string>
+    <string name="settings_faq_q4">¿De dónde provienen las fichas de lugares y sitios en vivo en Marruecos?</string>
+    <string name="settings_faq_a4">Las guías de ciudad combinan coordenadas en vivo de OpenStreetMap (Rabat, Casablanca, Marrakech, Tánger, Fez, Agadir), consejos de la comunidad local y fotografía seleccionada.</string>
+    <string name="settings_report_issue_btn">Reportar un problema o lugar inexacto</string>
+    <string name="settings_terms_title">Términos de servicio de starnook</string>
+    <string name="settings_terms_body">1. Aportaciones auténticas: Publica solo experiencias genuinas, tipos de lugar precisos y fotos que tengas derecho a compartir.\n\n2. Comunidad respetuosa: Se prohíbe el acoso, los discursos de odio, las promociones de spam y la suplantación de identidad.\n\n3. Titularidad de la cuenta: Eres responsable de mantener seguras tus credenciales verificadas de teléfono o correo.\n\n4. Mapas y datos abiertos: Las coordenadas geográficas y los mosaicos del mapa se ofrecen bajo los términos de OpenStreetMap (ODbL) y OpenFreeMap.</string>
+    <string name="settings_privacy_policy_title">Política de privacidad de starnook</string>
+    <string name="settings_privacy_policy_body">• Almacenamiento primero en local: Tu perfil, listas guardadas, clasificaciones de visitas, notas privadas y fotos importadas se guardan localmente en tu dispositivo.\n\n• Acceso a la ubicación: Solo se solicita cuando ves o centras la pestaña Mapa; nunca se vende ni se comparte con redes publicitarias.\n\n• Solicitudes de red: Los mosaicos del mapa se obtienen de OpenFreeMap y las imágenes seleccionadas se cargan de forma segura por HTTPS.\n\n• Tu control: Exporta o borra permanentemente todos tus datos personales en cualquier momento desde Ajustes → Privacidad y datos.</string>
+    <string name="settings_report_target_label">Nombre del lugar o elemento</string>
+
+    <!-- Enumeraciones del dominio y etiquetas rápidas de visita -->
+    <string name="cat_cafe">Cafetería</string>
+    <string name="cat_restaurant">Restaurante</string>
+    <string name="cat_bakery">Panadería</string>
+    <string name="cat_dessert">Postres &amp; Helados</string>
+    <string name="cat_brunch">Brunch</string>
+    <string name="cat_street_food">Comida callejera</string>
+    <string name="cat_rooftop">Azotea &amp; Lounge</string>
+    <string name="cat_cafe_plural">Cafeterías</string>
+    <string name="cat_restaurant_plural">Restaurantes</string>
+    <string name="cat_bakery_plural">Panaderías</string>
+    <string name="cat_dessert_plural">Postres</string>
+    <string name="cat_brunch_plural">Sitios de brunch</string>
+    <string name="cat_street_food_plural">Comida callejera</string>
+    <string name="cat_rooftop_plural">Azoteas</string>
+    <string name="price_budget">Económico</string>
+    <string name="price_moderate">Moderado</string>
+    <string name="price_upscale">Exclusivo</string>
+    <string name="price_fine_dining">Ocasión especial</string>
+    <string name="tier_loved">Me encantó</string>
+    <string name="tier_loved_sub">Volvería encantado en cualquier momento</string>
+    <string name="tier_good">Estuvo bien</string>
+    <string name="tier_good_sub">Buen sitio que vale la pena recordar</string>
+    <string name="tier_not_for_me">No fue para mí</string>
+    <string name="tier_not_for_me_sub">No es mi estilo, útil tenerlo anotado</string>
+    <string name="source_curated_badge">Seleccionado · OSM</string>
+    <string name="source_curated_attr">Metadatos del lugar derivados de OpenStreetMap (ODbL)</string>
+    <string name="source_osm_badge">OpenStreetMap</string>
+    <string name="source_osm_attr">Datos © Colaboradores de OpenStreetMap (ODbL)</string>
+    <string name="source_user_badge">Añadido por ti</string>
+    <string name="source_user_attr">Creado en este dispositivo</string>
+    <string name="provider_phone">Teléfono</string>
+    <string name="provider_guest">Invitado</string>
+    <string name="tag_cozy">Acogedor</string>
+    <string name="tag_great_coffee">Buen café</string>
+    <string name="tag_good_for_work">Ideal para trabajar</string>
+    <string name="tag_date_night">Cita nocturna</string>
+    <string name="tag_great_value">Buena relación calidad-precio</string>
+    <string name="tag_fast_service">Servicio rápido</string>
+    <string name="tag_quiet">Tranquilo</string>
+    <string name="tag_must_order">Imprescindible</string>
+    <string name="profile_signed_in_via">Sesión iniciada con %1$s</string>
+    <string name="place_match_home_city">%1$s en tu ciudad principal %2$s</string>
+    <string name="place_match_interest">Coincide con tu interés en %1$s</string>
+    <string name="theme_dark_desc">Lienzo negro puro &amp; superficies en carbón neutro</string>
+    <string name="theme_light_desc">Lienzo minimalista blanco puro</string>
+</resources>

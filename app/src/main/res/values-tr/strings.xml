@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">starnook</string>
+
+    <!-- Navigation -->
+    <string name="nav_discover">Keşfet</string>
+    <string name="nav_map">Harita</string>
+    <string name="nav_lists">Listeler</string>
+    <string name="nav_profile">Profil</string>
+    <string name="action_back">Geri</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_delete">Sil</string>
+
+    <!-- Discover & Auth -->
+    <string name="sign_in">Giriş yap</string>
+    <string name="search_places">Mekân ara</string>
+    <string name="add_experience_place">Deneyim veya mekân ekle</string>
+    <string name="filter_reset">Sıfırla</string>
+    <string name="auth_reason_publish">Mekân veya deneyim paylaşmak için giriş yapın</string>
+    <string name="auth_reason_save">Mekânları listelerinize kaydetmek için giriş yapın</string>
+    <string name="auth_reason_favorite">Gönderileri favorilere eklemek için giriş yapın</string>
+    <string name="auth_reason_react">Deneyimlere tepki vermek için giriş yapın</string>
+    <string name="auth_reason_rate">Mekânları puanlamak &amp; Superstar vermek için giriş yapın</string>
+    <string name="auth_reason_repost">Profilinizde yeniden paylaşmak için giriş yapın</string>
+    <string name="auth_reason_comment">Yorum bırakmak için giriş yapın</string>
+    <string name="auth_reason_edit_place">Mekânınızı düzenlemek için giriş yapın</string>
+
+    <!-- Map -->
+    <string name="map_filter_all">Tümü</string>
+    <string name="map_filter_want">Denemek İstediklerim</string>
+    <string name="map_filter_visited">Ziyaret Edilenler</string>
+    <string name="map_heatmap">Isı Haritası</string>
+    <string name="map_search_area">Bu alanda ara</string>
+    <plurals name="map_spots_in_area">
+        <item quantity="one">Bu alanda %1$d mekân</item>
+        <item quantity="other">Bu alanda %1$d mekân</item>
+    </plurals>
+    <string name="map_no_spots_area">Bu harita görünümünde mekân yok</string>
+    <string name="map_tap_details">Detayları açmak için dokunun</string>
+    <string name="map_live_pin">Canlı pininiz etkin</string>
+    <string name="map_offline_title">Harita döşemeleri çevrimdışı kullanılamıyor</string>
+    <string name="map_offline_msg">Aşağıda filtrelenmiş mekânlarınıza göz atın veya bağlandığınızda yeniden deneyin.</string>
+    <string name="map_retry">Yeniden Dene</string>
+    <string name="map_gps_off_title">Cihaz Konumu kapalı</string>
+    <string name="map_gps_off_msg">starnook\'un tam konumunuzu belirleyebilmesi için ayarlardan GPS/Konum\'u açın.</string>
+    <string name="map_enable">Etkinleştir</string>
+
+    <!-- Search -->
+    <string name="search_hint">Ad, semt, mutfak, şehir…</string>
+    <string name="sort_featured">Öne Çıkanlar</string>
+    <string name="sort_near_me">Yakınımda</string>
+    <string name="sort_top_rated">En Yüksek Puanlı</string>
+    <string name="search_empty_title">Eşleşen mekân bulunamadı</string>
+    <string name="search_empty_msg">Başka bir anahtar kelime deneyin veya bu mekânı starnook kataloğunuza ekleyin.</string>
+    <string name="search_add_custom">Özel mekân ekle</string>
+    <string name="search_missing_spot">Eksik bir mekân mı var? Kendiniz ekleyin</string>
+
+    <!-- Place Detail Actions -->
+    <string name="place_directions">Yol Tarifi</string>
+    <string name="place_call">Ara</string>
+    <string name="place_website">Web Sitesi</string>
+    <string name="place_report">Bildir</string>
+    <string name="place_mark_visited">Ziyaret Edildi &amp; Puanla</string>
+    <string name="place_log_another">Yeni Ziyaret Ekle</string>
+    <string name="place_saved">Kaydedildi</string>
+    <string name="place_want_to_try">Denemek İstiyorum</string>
+    <string name="place_add_collection">Koleksiyona Ekle</string>
+    <plurals name="place_in_collections">
+        <item quantity="one">%1$d Koleksiyonda</item>
+        <item quantity="other">%1$d Koleksiyonda</item>
+    </plurals>
+    <string name="place_edit">Mekânı Düzenle</string>
+    <string name="place_photos">Fotoğraflar</string>
+    <string name="place_taste_match_badge">Damak Uyumu</string>
+    <string name="place_your_visits">Ziyaretleriniz (%1$d)</string>
+    <string name="place_reviews_tips">Yorumlar &amp; İpuçları (%1$d)</string>
+    <string name="place_comment_hint">Bu mekân hakkında bir yorum veya ipucu ekleyin…</string>
+    <string name="place_more_around">%1$s çevresinde daha fazlası</string>
+    <string name="report_place_title">%1$s mekânını bildir</string>
+    <string name="report_submitted_msg">Bildirim inceleme merkezine gönderildi</string>
+
+    <!-- Add / Edit Place -->
+    <string name="add_place_title">Mekân Ekle</string>
+    <string name="edit_place_title">Mekânı Düzenle</string>
+    <string name="place_photos_count">Mekân Fotoğrafları (%1$d/5)</string>
+    <string name="place_photos_hint">Yeni bir fotoğraf çekin veya galerinizden seçin</string>
+    <string name="camera_label">Kamera</string>
+    <string name="gallery_label">Galeri</string>
+    <string name="place_name_label">Mekân adı *</string>
+    <string name="place_name_error">Lütfen bir mekân adı girin</string>
+    <string name="place_types_label">Mekân Türü / Türleri</string>
+    <string name="place_types_hint">Uygun olanların tümünü seçin (örn. Kafe &amp; Restoran)</string>
+    <string name="city_label">Şehir</string>
+    <string name="exact_map_pin_label">Tam Harita Pini</string>
+    <string name="pick_on_map">Haritada Seç</string>
+    <string name="use_my_gps">GPS\'imi Kullan</string>
+    <string name="locating_label">Konum bulunuyor…</string>
+    <string name="save_place">Mekânı Kaydet</string>
+    <string name="save_changes">Değişiklikleri Kaydet</string>
+    <string name="move_map_pin_hint">Pin yerleştirmek için haritayı kaydırın veya dokunun</string>
+    <string name="confirm_pin_location">Pin Konumunu Onayla</string>
+    <string name="confirm_label">Onayla</string>
+
+    <!-- Lists & Profile -->
+    <string name="your_lists">Listeleriniz</string>
+    <string name="lists_visited_tab">Ziyaret Edilenler (%1$d)</string>
+    <string name="lists_want_tab">Denemek İstediklerim (%1$d)</string>
+    <string name="lists_collections_tab">Koleksiyonlar (%1$d)</string>
+    <string name="profile_posts_tab">Gönderiler</string>
+    <string name="profile_reposts_tab">Yeniden Paylaşımlar</string>
+    <string name="profile_favorites_tab">Favoriler</string>
+    <string name="profile_edit">Profili Düzenle</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="settings_section_account">Hesabınız</string>
+    <string name="settings_section_how_you_use">starnook\'u nasıl kullanıyorsunuz</string>
+    <string name="settings_section_app_media">Uygulamanız ve medya</string>
+    <string name="settings_feed_preferences">Akış tercihleri</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="settings_privacy_data">Gizlilik ve veriler</string>
+    <string name="settings_reports_center">Bildirimler ve ihlaller merkezi</string>
+    <string name="settings_labs">starnook Labs</string>
+    <string name="settings_security">Güvenlik</string>
+    <string name="settings_help_center">Yardım merkezi</string>
+    <string name="settings_terms">Kullanım koşulları</string>
+    <string name="settings_privacy_policy">Gizlilik politikası</string>
+    <string name="settings_about">starnook hakkında</string>
+    <string name="settings_theme">Karanlık mod</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_desc">starnook için görüntüleme dilini seçin</string>
+    <string name="settings_theme_desc">starnook\'un bu cihazda nasıl görüneceğini seçin</string>
+    <string name="settings_preferences">Tercihler</string>
+    <string name="settings_login">Giriş</string>
+    <string name="settings_add_account">Hesap ekle</string>
+    <string name="settings_log_out">Çıkış yap</string>
+    <string name="settings_support">Daha fazla bilgi ve destek</string>
+    <string name="settings_labs_short">Labs</string>
+    <string name="theme_system">Sistem varsayılanı</string>
+    <string name="theme_light">Kapalı (Beyaz Işık)</string>
+    <string name="theme_dark">Açık (Karanlık Mod)</string>
+    <string name="language_system_desc">Cihazınızın sistem diliyle eşleşir</string>
+    <string name="theme_system_desc">Cihazınızın ekran ayarlarıyla eşleşir</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_get_started">Başla</string>
+    <string name="onboarding_slide1_badge">Seçkin kafeler &amp; sosyal masalar</string>
+    <string name="onboarding_slide1_title">Buluşmaya değer mekânları keşfet</string>
+    <string name="onboarding_slide1_body">Fas genelindeki gerçek kafeleri, brunch masalarını ve mahalle restoranlarını keşfet — gerçekten gidenler tarafından derlendi.</string>
+    <string name="onboarding_slide2_badge">Dürüst 0–10 kişisel sıralama</string>
+    <string name="onboarding_slide2_title">Ziyaretlerini kendi tarzında sırala</string>
+    <string name="onboarding_slide2_body">Abartılmış 5 yıldızlı puanlar yerine, yeni ziyaret ettiğin mekânları bire bir karşılaştırarak dürüst bir kişisel puan oluştur.</string>
+    <string name="onboarding_slide3_badge">Şehir rehberleri &amp; kişisel listeler</string>
+    <string name="onboarding_slide3_title">Her ayrıntıyı topla &amp; hatırla</string>
+    <string name="onboarding_slide3_body">Denemek İstediklerini kaydet, favori yemeklerini takip et, özel notlar yaz ve özenle seçilmiş listeler oluştur.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_nearby_title">Yakındaki &amp; Popüler Mekânlar</string>
+    <string name="notif_channel_nearby_desc">Seçtiğiniz şehirdeki popüler kafeler &amp; restoranlar</string>
+    <string name="notif_channel_social_title">Tepkiler &amp; Yorumlar</string>
+    <string name="notif_channel_social_desc">Yorumlarınız, Superstar\'larınız &amp; gönderilerinizle ilgili etkinlik güncellemeleri</string>
+    <string name="notif_channel_weekly_title">Haftalık Lezzet Özeti</string>
+    <string name="notif_channel_weekly_desc">Ziyaret ettiğiniz ve kaydettiğiniz mekânların haftalık özeti</string>
+    <string name="notif_permission_title">Sistem Bildirimleri</string>
+    <string name="notif_permission_granted">Bu cihazda izin verildi</string>
+    <string name="notif_permission_denied">Devre dışı — uyarı almak için etkinleştirin</string>
+    <string name="notif_allow_btn">İzin Ver</string>
+    <string name="notif_test_nearby">Yakındaki Mekân Önizlemesi Gönder</string>
+    <string name="notif_test_weekly">Haftalık Özet Önizlemesi Gönder</string>
+    <string name="notif_sent_feedback">Bildirim durum çubuğunuza gönderildi</string>
+    <string name="notif_blocked_feedback">Önce bildirim iznini etkinleştirin</string>
+    <string name="notif_nearby_title">%1$s bölgesinde yeni mekân</string>
+    <string name="notif_nearby_body">Bugün starnook haritanızda %1$s mekânına göz atın.</string>
+    <string name="notif_weekly_title">Haftalık %1$s Lezzet Özetiniz</string>
+    <plurals name="notif_weekly_body">
+        <item quantity="one">Ziyaret ettiğiniz %1$d mekân ve Denemek İstediklerim listesinde kayıtlı %2$d mekân var.</item>
+        <item quantity="other">Ziyaret ettiğiniz %1$d mekân ve Denemek İstediklerim listesinde kayıtlı %2$d mekân var.</item>
+    </plurals>
+    <string name="notif_social_superstar_title">Superstar Verildi</string>
+    <string name="notif_social_superstar_body">%1$s mekânına parlayan bir Superstar verdiniz!</string>
+    <string name="notif_social_comment_title">Yorum Paylaşıldı</string>
+    <string name="notif_social_comment_body">%1$s hakkındaki ipucunuz artık profilinizde yayında.</string>
+
+    <!-- Live Discovery & Social Graph -->
+    <string name="feed_for_you">Sizin İçin</string>
+    <string name="feed_following">Takip Edilenler</string>
+    <string name="follow_action">Takip Et</string>
+    <string name="following_state">Takip Ediliyor</string>
+    <string name="follow_suggestions_title">Takip Edilecek Rehberler &amp; Kaşifler</string>
+    <string name="following_empty_msg">Kişisel akışınızı oluşturmak için rehberleri ve yemek kaşiflerini takip edin.</string>
+    <string name="reply_action">Yanıtla</string>
+    <string name="replying_to_banner">%1$s kullanıcısına yanıt veriliyor</string>
+    <string name="sync_live_spots">Canlı Mekânları Eşitle</string>
+    <string name="syncing_live_spots">Canlı mekânlar eşitleniyor…</string>
+    <string name="search_online_osm">OpenStreetMap\'te canlı ara</string>
+    <string name="cloud_sync_section">Bulut Eşitleme Durumu</string>
+
+    <!-- v2 X + Pinterest Experience & Complete Settings Localization -->
+    <string name="pin_save">Kaydet</string>
+    <string name="pin_saved">Kaydedildi</string>
+    <string name="share_place">Mekânı paylaş</string>
+    <string name="quick_save_saved">Denemek İstediklerime kaydedildi</string>
+    <string name="quick_save_add_board">Panoya ekle</string>
+    <string name="choose_board_title">Bir panoya sabitle</string>
+    <string name="no_boards_hint">Kayıtlı mekânları düzenlemek için Listeler\'de panolar oluşturun.</string>
+    <string name="comments_sheet_title">Yorumlar &amp; Yanıtlar</string>
+    <string name="search_trending_title">Fas\'ta Trend Olanlar</string>
+    <string name="search_recent_title">Son aramalar</string>
+    <string name="search_clear_recent">Temizle</string>
+    <string name="search_view_boards">Panolar</string>
+    <string name="search_view_list">Liste</string>
+    <string name="profile_following_stat">Takip Edilen</string>
+    <string name="top_rated_spotlight_title">En Yüksek Puanlı Mekânlar</string>
+    <string name="settings_no_matches">Eşleşen ayar bulunamadı</string>
+    <string name="settings_sign_in_title">starnook\'a giriş yap</string>
+    <string name="settings_sign_in_sub">Google veya E-posta ile giriş yapın</string>
+    <string name="settings_notif_sub">Anlık bildirimler, yorumlar &amp; haftalık özetler</string>
+    <plurals name="settings_feed_sub">
+        <item quantity="one">%1$s · %2$d konu</item>
+        <item quantity="other">%1$s · %2$d konu</item>
+    </plurals>
+    <string name="settings_privacy_sub">Profil görünürlüğü, bulut eşitleme, arşiv &amp; silme</string>
+    <string name="settings_labs_sub">Yaklaşan v2 starnook deneylerini önizleyin</string>
+    <string name="settings_add_account_empty">Google veya E-posta bağla</string>
+    <plurals name="settings_add_account_count">
+        <item quantity="one">%1$d doğrulanmış hesap bağlı</item>
+        <item quantity="other">%1$d doğrulanmış hesap bağlı</item>
+    </plurals>
+    <string name="settings_security_2fa_on">2 adımlı doğrulama etkin · Etkin oturum</string>
+    <string name="settings_security_2fa_off">Doğrulama durumu &amp; cihaz güvenliği</string>
+    <string name="settings_logout_signed">%1$s hesabından çıkış yap</string>
+    <string name="settings_logout_guest">Şu anda Misafir olarak geziniyorsunuz</string>
+    <string name="settings_logout_done">Misafir moduna çıkış yapıldı</string>
+    <string name="settings_logout_already">Zaten Misafir modundasınız</string>
+    <string name="settings_reports_sub">Hatalı kayıtları veya politika sorunlarını bildirin</string>
+    <string name="settings_help_sub">Sıralamalar, doğrulama &amp; şehir haritaları rehberleri</string>
+    <string name="settings_terms_sub">Topluluk kuralları &amp; kabul edilebilir kullanım</string>
+    <string name="settings_privacy_policy_sub">starnook\'un kişisel verilerinizi nasıl işlediği</string>
+    <string name="settings_about_sub">starnook v%1$s · OpenStreetMap &amp; atıflar</string>
+    <string name="settings_feed_saved">Akış tercihleri güncellendi</string>
+    <string name="settings_privacy_visibility">Profil Görünürlüğü</string>
+    <string name="settings_private_profile_title">Gizli Profil</string>
+    <string name="settings_private_profile_sub">Herkese açık damak kartlarından etkinlik sayaçlarını gizle</string>
+    <string name="settings_show_taste_title">Damak Profili Kartını Göster</string>
+    <string name="settings_show_taste_sub">Profilde kategori dağılımını ve kişisel ortalamayı göster</string>
+    <string name="settings_permissions_header">İzin Özeti</string>
+    <string name="settings_permissions_body">• Konum: Yalnızca Harita\'yı ortalarken veya Yakınımda\'ya göre sıralarken istenir.\n• Fotoğraflar: Seçilen fotoğraflar ve kırpılan avatarlar özel uygulama depolamasında kalır.\n• Etkinlik: Kaydedilen panolarınız, ziyaretleriniz ve özel notlarınız cihazda kalır.</string>
+    <string name="settings_data_controls">Veri &amp; Depolama Denetimleri</string>
+    <string name="settings_clear_cache_title">Önbelleğe Alınmış Fotoğrafları Temizle</string>
+    <string name="settings_clear_cache_sub">Depolama alanı açmak için içe aktarılan yerel görsel kopyalarını kaldırın</string>
+    <string name="settings_cache_cleared">Görsel önbelleği temizlendi</string>
+    <string name="settings_export_title">Etkinlik Arşivimi İndir</string>
+    <string name="settings_export_sub">Mekânları, panoları, ziyaretleri ve tepkileri JSON olarak dışa aktar</string>
+    <string name="settings_restore_title">Etkinlik Arşivini Geri Yükle</string>
+    <string name="settings_restore_sub">Kaydedilmiş bir starnook JSON arşivini içe aktar</string>
+    <string name="settings_restore_ok">Kişisel arşiv geri yüklendi</string>
+    <string name="settings_restore_err">Geçersiz veya okunamayan arşiv dosyası</string>
+    <string name="settings_delete_title">Hesap Verilerini Sil</string>
+    <string name="settings_delete_sub">Tüm gönderileri, favorileri, panoları ve ziyaretleri kalıcı olarak sil</string>
+    <string name="settings_delete_confirm_title">Tüm hesap verileri silinsin mi?</string>
+    <string name="settings_delete_confirm_msg">Bu işlem gönderilerinizi, yeniden paylaşımlarınızı, favorilerinizi, ziyaretlerinizi, notlarınızı, panolarınızı ve kayıtlı mekânlarınızı bu cihazdan kalıcı olarak kaldırır.</string>
+    <string name="settings_delete_confirm_btn">Her Şeyi Sil</string>
+    <string name="settings_delete_done">Tüm hesap verileri silindi</string>
+    <string name="settings_reports_title">Topluluk Güvenliği &amp; Mekân Doğruluğu</string>
+    <string name="settings_reports_desc">Fas genelindeki kapanmış mekânları, hatalı konumları, spam yorumları veya politika ihlallerini bildirin.</string>
+    <string name="settings_reports_btn">Bildirim Gönder</string>
+    <string name="settings_reports_mine">Gönderdiğiniz Bildirimler (%1$d)</string>
+    <string name="settings_reports_empty_title">Etkin ihlal veya bildirim yok</string>
+    <string name="settings_reports_empty_sub">Gönderdiğiniz tüm bildirimler güncel inceleme durumlarıyla burada görünür.</string>
+    <string name="settings_reports_sent">Bildirim gönderildi</string>
+    <string name="settings_labs_insights_title">Akıllı Damak Uyumu Öngörüleri</string>
+    <string name="settings_labs_insights_sub">En yüksek puan verdiğiniz mekânlara göre kişiselleştirilmiş eşleşme nedenlerini göster</string>
+    <string name="settings_labs_heatmap_title">Harita Yoğunluk Önizlemesi</string>
+    <string name="settings_labs_heatmap_sub">Haritada yoğun gastronomi bölgelerini vurgula</string>
+    <string name="settings_labs_sparkles_title">Parıldayan Superstar Işıltıları</string>
+    <string name="settings_labs_sparkles_sub">Superstar verdiğinizde altın ışıltı hüzmelerini canlandır</string>
+    <string name="settings_sec_verified">Hesap Doğrulandı</string>
+    <string name="settings_sec_guest">Misafir / Doğrulanmamış Oturum</string>
+    <string name="settings_sec_guest_sub">Profilinizi korumak için giriş yapın &amp; OTP ile doğrulayın</string>
+    <string name="settings_sec_verify_btn">Şimdi Doğrula &amp; Giriş Yap</string>
+    <string name="settings_sec_protection">Koruma</string>
+    <string name="settings_sec_2fa_title">2 Adımlı Doğrulamayı Zorunlu Tut</string>
+    <string name="settings_sec_2fa_sub">Hesap eklerken veya değiştirirken her zaman OTP kodu doğrulaması iste</string>
+    <string name="settings_sec_linked">Bağlı Hesaplar (%1$d)</string>
+    <string name="settings_sec_linked_empty_title">Henüz bağlı hesap yok</string>
+    <string name="settings_sec_linked_empty_sub">Google veya E-posta ile giriş yapmak için Giriş ayarlarında Hesap ekle\'ye dokunun.</string>
+    <string name="settings_about_summary">Sürüm %1$s (Yapı %2$d)\n\nFas genelinde görsel öncelikli gastronomi keşfi &amp; kişisel sıralama — Pinterest tarzı görsel panoları X tarzı sohbet odaklı mekân başlıklarıyla birleştirir.\n\n• Mekân koordinatları &amp; canlı arama: © OpenStreetMap katkıda bulunanlar (ODbL) &amp; Photon.\n• Vektör harita işleme: MapLibre &amp; OpenFreeMap.\n• Fotoğraflar: Kullanıcı katkıları &amp; Wikimedia Commons.</string>
+
+    <!-- Play Store UGC Safety & Permission Rationales -->
+    <string name="post_more_options">Diğer seçenekler</string>
+    <string name="ugc_hide_post">Bu mekânı gizle</string>
+    <string name="ugc_block_user">%1$s kullanıcısını engelle</string>
+    <string name="ugc_report_post">Gönderiyi veya mekânı bildir</string>
+    <string name="ugc_hidden_feedback">Mekân akışınızdan gizlendi</string>
+    <string name="ugc_blocked_feedback">%1$s engellendi · gönderileri &amp; yorumları gizlendi</string>
+    <string name="ugc_blocked_section">Engellenen Kullanıcılar &amp; Gizlenen İçerik</string>
+    <plurals name="ugc_blocked_users_count">
+        <item quantity="one">%1$d engellenen kullanıcı · %2$d gizli</item>
+        <item quantity="other">%1$d engellenen kullanıcı · %2$d gizli</item>
+    </plurals>
+    <string name="ugc_unblock">Engeli Kaldır</string>
+    <string name="ugc_restore_hidden">Gizlenen mekânları geri yükle</string>
+    <string name="ugc_empty_safety">Engellenen kullanıcı veya gizlenen mekân yok</string>
+    <string name="perm_location_title">Konumunuz paylaşılsın mı?</string>
+    <string name="perm_location_msg">starnook, GPS\'inizi yalnızca Konumu Bul veya Yakınımda\'ya dokunduğunuzda haritayı bulunduğunuz semte ortalamak ve yakındaki kafe ile restoranlara olan mesafeyi ölçmek için kullanır.</string>
+    <string name="perm_location_allow">Devam Et</string>
+    <string name="perm_location_later">Şimdi değil</string>
+
+    <!-- Complete UI Localization -->
+    <string name="action_ok">Tamam</string>
+    <string name="action_go_back">Geri dön</string>
+    <string name="spot_fallback_name">bu mekân</string>
+    <string name="auth_reason_connect">Kaydetmek, favorilere eklemek, tepki vermek &amp; paylaşmak için bir hesap bağlayın</string>
+    <string name="auth_reason_collections">Koleksiyonları düzenlemek için giriş yapın</string>
+    <string name="auth_reason_map_save">Haritadan mekân kaydetmek için giriş yapın</string>
+    <string name="auth_reason_want_list">Denemek İstediklerim listenizi güncellemek için giriş yapın</string>
+    <string name="auth_reason_log_visit">Ziyaretleri kaydetmek ve sıralamak için giriş yapın</string>
+    <string name="auth_reason_create_collections">Özel koleksiyonlar oluşturmak için giriş yapın</string>
+    <string name="auth_reason_sign_in_providers">Google veya E-posta ile giriş yapın</string>
+
+    <!-- Auth Screen (Perplexity-style) & Instagram-style Profile Setup -->
+    <string name="auth_signin_or_signup">starnook\'a giriş yapın\nveya kaydolun</string>
+    <string name="auth_subtitle_modern">Favori mekânlarınızı sıralamak, şehir listelerini kaydetmek ve cihazlar arasında eşitlemek için giriş yapın.</string>
+    <string name="auth_browse_guest">Misafir olarak göz at</string>
+    <string name="auth_switch_account">Doğrulanmış hesabı değiştir</string>
+    <string name="auth_verified_cd">Doğrulandı</string>
+    <string name="auth_use_account">Kullan</string>
+    <string name="auth_continue_google">Google ile Devam Et</string>
+    <string name="auth_signin_email">E-posta ile Giriş Yap</string>
+    <string name="auth_continue_email_title">E-posta ile Devam Et</string>
+    <string name="auth_email_field">E-posta</string>
+    <string name="auth_email_invalid">Geçerli bir e-posta adresi girin</string>
+    <string name="auth_google_failed">Google ile giriş başarısız oldu. Lütfen bunun yerine E-posta\'yı deneyin.</string>
+    <string name="auth_continue_btn">Devam Et</string>
+    <string name="auth_check_email_title">E-postanızı kontrol edin</string>
+    <string name="auth_check_email_body">%1$s adresine 6 haneli bir doğrulama kodu gönderdik</string>
+    <string name="auth_enter_code_label">Kodu girin</string>
+    <string name="auth_open_email_app">E-posta Uygulamasını Aç</string>
+    <string name="auth_no_email_app">Bu cihazda e-posta uygulaması bulunamadı</string>
+    <string name="auth_rate_limited_wait">Çok fazla deneme. %1$d sn içinde yeniden deneyin.</string>
+    <string name="auth_resend_in">%1$d sn içinde yeniden gönder</string>
+    <string name="auth_resend_code">Kodu yeniden gönder</string>
+    <plurals name="auth_invalid_code_attempts">
+        <item quantity="one">Hatalı kod (%1$d deneme kaldı)</item>
+        <item quantity="other">Hatalı kod (%1$d deneme kaldı)</item>
+    </plurals>
+    <string name="auth_code_expired">Kodun süresi doldu — Kodu yeniden gönder\'e dokunun</string>
+    <string name="auth_too_many_attempts">Çok fazla başarısız deneme — Kodu yeniden gönder\'e dokunun</string>
+    <string name="auth_selected_avatar_cd">Seçilen avatar</string>
+    <string name="auth_change_photo">Fotoğrafı Değiştir</string>
+    <string name="auth_username_label">Kullanıcı adı</string>
+    <string name="onboarding_home_city">Yaşanan şehir</string>
+    <string name="profile_setup_title">Profilinizi tamamlayın</string>
+    <string name="profile_setup_subtitle">İnsanların yorumlarınızı tanıması için bir fotoğraf, adınızı ve kısa bir biyografi ekleyin.</string>
+    <string name="profile_setup_add_photo">Profil fotoğrafı ekle</string>
+    <string name="profile_setup_bio_hint">Kahve tutkunu, brunch avcısı, Rabat kaşifi…</string>
+    <string name="profile_setup_save_btn">Profili Kaydet</string>
+    <string name="profile_setup_not_now">Şimdi değil</string>
+
+    <!-- Avatar Crop Dialog -->
+    <string name="avatar_adjust_title">Profil Fotoğrafını Ayarla</string>
+    <string name="avatar_adjust_desc">Avatarınızı yeniden boyutlandırmak ve kadrajlamak için yakınlaştırın, sürükleyin veya kaydırıcıyı kullanın.</string>
+    <string name="avatar_crop_preview_cd">Avatar kırpma önizlemesi</string>
+    <string name="avatar_zoom_label">Yakınlaştırma %1$sx</string>
+    <string name="avatar_rotate">Döndür</string>
+    <string name="avatar_reset">Sıfırla</string>
+    <string name="avatar_saving">Kaydediliyor…</string>
+    <string name="avatar_save_photo">Fotoğrafı Kaydet</string>
+
+    <!-- Feed Cards & Discover -->
+    <string name="cd_superstar">Superstar</string>
+    <string name="superstar_label">Superstar</string>
+    <string name="superstar_hold_hint">1–5★ veya Superstar ✨ seçmek için yıldıza basılı tutun</string>
+    <string name="cd_favorite_hold">Favori (tepkiler için basılı tutun)</string>
+    <string name="cd_comments">Yorumlar</string>
+    <string name="cd_repost">Yeniden paylaş</string>
+    <string name="cd_star_hold">Yıldız puanı (1–5 arası veya Superstar için basılı tutun)</string>
+    <string name="cd_remove_saved">Kaydedilenlerden kaldır</string>
+    <plurals name="post_likes_count">
+        <item quantity="one">%1$d beğeni</item>
+        <item quantity="other">%1$d beğeni</item>
+    </plurals>
+    <string name="post_you_reacted">%1$s tepkisi verdiniz</string>
+    <string name="post_superstar_awarded">Superstar verildi ✨</string>
+    <string name="post_reposted">Yeniden paylaşıldı</string>
+    <string name="cd_personal_score">10 üzerinden %1$s kişisel puan</string>
+    <string name="discover_no_match_title">Bu filtrelerle eşleşen gönderi yok</string>
+    <string name="discover_no_match_msg">Filtrelerinizi sıfırlayın veya yeni bir mekân deneyimi paylaşın.</string>
+    <string name="discover_share_place">Bir mekân paylaş</string>
+    <plurals name="discover_load_more">
+        <item quantity="one">Daha fazla mekân yükle (%1$d kaldı)</item>
+        <item quantity="other">Daha fazla mekân yükle (%1$d kaldı)</item>
+    </plurals>
+
+    <!-- Add Custom Place -->
+    <string name="pin_origin_city">Şehir merkezi ön ayarı</string>
+    <string name="pin_origin_map">Haritada sabitlendi</string>
+    <string name="pin_origin_gps">Doğrulanmış GPS pini</string>
+    <string name="cd_place_photo">Mekân fotoğrafı</string>
+    <string name="cd_remove_photo">Fotoğrafı kaldır</string>
+    <string name="add_place_other_city">Veya başka bir şehir girin</string>
+    <string name="add_place_gps_off">Cihaz GPS\'i kapalı — konumu etkinleştirin veya haritadan seçin.</string>
+    <string name="add_place_pin_set">Tam pin harita üzerinde ayarlandı.</string>
+    <string name="add_place_map_offline">Harita döşemeleri çevrimdışı kullanılamıyor.\nGPS veya şehir ön ayar koordinatlarını kullanın.</string>
+    <string name="add_place_neighborhood">Semt / Bölge</string>
+    <string name="add_place_street">Açık adres (isteğe bağlı)</string>
+    <string name="add_place_price_range">Fiyat aralığı</string>
+    <string name="add_place_cuisines">Mutfaklar veya spesiyaller (virgülle ayrılmış)</string>
+    <string name="add_place_note">Bu mekân hakkında kısa not (isteğe bağlı)</string>
+    <string name="cd_selected_pin">Seçilen pin konumu</string>
+    <string name="cd_close_map_picker">Harita seçiciyi kapat</string>
+    <string name="cd_snap_gps">Pini GPS konumuma sabitle</string>
+
+    <!-- Lists & Collections -->
+    <string name="lists_empty_ranked_title">Henüz sıralanmış ziyaret yok</string>
+    <string name="lists_empty_ranked_msg">Gittiğiniz mekânları kaydedin ve kişisel sıralamanızı oluşturmak için onları bire bir karşılaştırın.</string>
+    <string name="lists_explore_places">Mekânları keşfet</string>
+    <string name="cd_move_up">Yukarı taşı</string>
+    <string name="cd_move_down">Aşağı taşı</string>
+    <string name="lists_empty_want_title">Denemek İstediklerim listeniz boş</string>
+    <string name="lists_empty_want_msg">Duyduğunuz kafe, fırın ve restoranları yer imlerine ekleyin ki hiçbirini unutmayın.</string>
+    <string name="lists_discover_spots">Mekânları keşfet</string>
+    <string name="lists_mark_visited">Ziyaret Edildi İşaretle</string>
+    <string name="lists_remove">Kaldır</string>
+    <string name="lists_empty_collections_title">İlk koleksiyonunuzu oluşturun</string>
+    <string name="lists_empty_collections_msg">Mekânları atmosfere, semte veya geziye göre gruplayın — örneğin \"Kazablanka Espresso\" veya \"Hafta Sonu Brunch\'ı\".</string>
+    <string name="lists_new_collection">Yeni Koleksiyon</string>
+    <plurals name="collection_place_count">
+        <item quantity="one">%1$d mekân</item>
+        <item quantity="other">%1$d mekân</item>
+    </plurals>
+    <string name="cd_create_collection">Koleksiyon oluştur</string>
+    <string name="lists_create_btn">Oluştur</string>
+    <string name="collection_not_found_title">Koleksiyon bulunamadı</string>
+    <string name="collection_not_found_msg">Bu koleksiyon silinmiş olabilir.</string>
+    <string name="cd_share_collection">Koleksiyonu paylaş</string>
+    <string name="cd_edit_collection">Koleksiyonu düzenle</string>
+    <string name="cd_delete_collection">Koleksiyonu sil</string>
+    <string name="cd_remove_from_collection">Koleksiyondan kaldır</string>
+    <string name="collection_empty_title">Bu koleksiyonda henüz mekân yok</string>
+    <string name="collection_empty_msg">Herhangi bir mekânı açın ve bu listeyi oluşturmak için \"Koleksiyona Ekle\"ye dokunun.</string>
+    <string name="collection_browse_places">Mekânlara göz at</string>
+    <string name="collection_edit_title">Koleksiyonu Düzenle</string>
+    <string name="collection_delete_title">Koleksiyon silinsin mi?</string>
+    <string name="collection_delete_msg">Mekânların kendisi takip listenizde kalır, yalnızca bu koleksiyon listesi kaldırılır.</string>
+    <string name="collection_name_label">Koleksiyon adı</string>
+    <string name="collection_desc_label">Açıklama (isteğe bağlı)</string>
+
+    <!-- Log Visit -->
+    <plurals name="visit_steps_left">
+        <item quantity="one">%1$s · ~%2$d adım kaldı</item>
+        <item quantity="other">%1$s · ~%2$d adım kaldı</item>
+    </plurals>
+    <string name="visit_rank_question">Hangisinden daha çok keyif aldınız?</string>
+    <string name="visit_rank_desc">Daha önce sıraladığınız mekânlarla karşılaştırmak dürüst 0–10 Kişisel Puanınızı oluşturur.</string>
+    <string name="visit_new_badge">Yeni</string>
+    <string name="visit_ranked_badge">Sıralandı</string>
+    <string name="visit_too_close">Ayırt etmek zor</string>
+    <string name="visit_log_title">Ziyaret Kaydet</string>
+    <string name="visit_edit_title">Ziyareti Düzenle</string>
+    <string name="visit_how_was_it">Nasıldı?</string>
+    <string name="visit_skip_ranking">Sıralama yapmadan yalnızca ziyareti kaydet</string>
+    <string name="visit_dishes_label">Favori yemekler veya içecekler (virgülle ayrılmış)</string>
+    <string name="visit_dishes_hint">örn. Cortado, Antep Fıstıklı Kruvasan</string>
+    <string name="visit_tags_label">Etiketler</string>
+    <string name="visit_private_note_label">Özel not (yalnızca bu cihazda kalır)</string>
+    <string name="visit_photos_count">Fotoğraflar (%1$d/5)</string>
+    <string name="visit_add_photo">Fotoğraf ekle</string>
+    <string name="cd_visit_photo">Seçilen ziyaret fotoğrafı</string>
+
+    <!-- Map & Onboarding -->
+    <string name="map_location_permission_hint">Konum izni kapalı — konuma izin verin veya bir şehir etiketine dokunun.</string>
+    <string name="cd_center_location">Tam konumuma ortala</string>
+    <string name="cd_toggle_want">Denemek İstiyorum durumunu değiştir</string>
+    <string name="cd_dismiss_area">Bölge sonuçlarını kapat</string>
+
+    <!-- Place Detail -->
+    <string name="place_unavailable_title">Mekân kullanılamıyor</string>
+    <string name="place_unavailable_msg">Bu mekân yerel olarak bulunamadı.</string>
+    <string name="place_personal_score_suffix">%1$s · Kişisel Puan</string>
+    <string name="cd_edit_visit">Ziyareti düzenle</string>
+    <string name="cd_delete_visit">Ziyareti sil</string>
+    <string name="visit_ordered_dishes">Sipariş edilenler: %1$s</string>
+    <string name="cd_private_note">Özel not</string>
+    <string name="visit_private_note_local">Özel not · yalnızca bu cihazda</string>
+    <string name="place_community_highlights">Topluluk notları &amp; öne çıkan seçimler</string>
+    <string name="cd_cancel_reply">Yanıtı iptal et</string>
+    <string name="cd_post_comment">Yorum gönder</string>
+    <string name="report_reason_inaccurate">Hatalı mekân bilgisi</string>
+    <string name="report_reason_wrong_pin">Yanlış harita pini</string>
+    <string name="report_reason_closed">Kapanmış mekân</string>
+    <string name="report_reason_spam">Spam veya sahte yorum</string>
+    <string name="report_reason_inappropriate">Uygunsuz içerik</string>
+    <string name="details_optional_label">Detaylar (isteğe bağlı)</string>
+    <string name="save_to_collection_title">Koleksiyona Kaydet</string>
+    <string name="no_collections_prompt">Henüz koleksiyon yok. Aşağıdan ilk koleksiyonunuzu oluşturun.</string>
+    <string name="create_favorites_in_city">\"%1$s Favorileri\" oluştur</string>
+    <string name="favorites_in_city_title">%1$s Favorileri</string>
+    <string name="favorites_in_city_desc">Tekrar gitmeye değer mekânlar</string>
+    <string name="delete_visit_title">Ziyaret silinsin mi?</string>
+    <string name="delete_visit_msg">Bu işlem bu mekân için ziyaret kaydınızı, özel notunuzu ve sıralamanızı kaldırır.</string>
+    <string name="delete_comment_title">Yorum silinsin mi?</string>
+    <string name="delete_comment_msg">Bu işlem yorumunuzu bu mekândan kalıcı olarak kaldırır.</string>
+    <string name="delete_place_title">%1$s silinsin mi?</string>
+    <string name="delete_place_msg">Bu işlem özel mekânınızı, fotoğraflarını, ziyaret kayıtlarını ve yorumlarını bu cihazdan kalıcı olarak siler.</string>
+    <string name="cd_close">Kapat</string>
+    <string name="cd_like_comment">Yorumu beğen</string>
+    <string name="cd_delete_comment">Yorumu sil</string>
+
+    <!-- Profile & Search -->
+    <string name="cd_edit_profile">Profili düzenle</string>
+    <string name="cd_profile_photo_tap">Profil fotoğrafı (kırpmak/değiştirmek için dokunun)</string>
+    <string name="cd_choose_profile_photo">Profil fotoğrafı seç</string>
+    <string name="profile_new_post">Yeni gönderi</string>
+    <string name="profile_taste_title">Damak Profili</string>
+    <string name="profile_avg_score">Ort. %1$s</string>
+    <plurals name="profile_category_visits">
+        <item quantity="one">%1$d ziyaret</item>
+        <item quantity="other">%1$d ziyaret</item>
+    </plurals>
+    <string name="profile_share_taste_card">Damak Kartını Paylaş</string>
+    <string name="profile_posts_empty_title">Henüz gönderi yok</string>
+    <string name="profile_posts_empty_msg">Profilinizde yayınlamak için galeri fotoğraflarıyla bir mekân paylaşın veya ilk ziyaretinizi kaydedin.</string>
+    <string name="profile_posts_empty_btn">Mekân Yayınla</string>
+    <string name="profile_reposts_empty_title">Henüz yeniden paylaşım yok</string>
+    <string name="profile_reposts_empty_msg">Burada sergilemek için Keşfet\'teki herhangi bir deneyimde yeniden paylaş düğmesine dokunun.</string>
+    <string name="profile_reposts_empty_btn">Akışı Keşfet</string>
+    <string name="profile_favorites_empty_title">Henüz favori yok</string>
+    <string name="profile_favorites_empty_msg">Tüm zamanların favorilerini burada toplamak için Keşfet\'te fotoğraflara çift dokunun veya Superstar verin.</string>
+    <string name="profile_favorites_empty_btn">Mekânları Keşfet</string>
+    <string name="profile_choose_resize_photo">Fotoğraf Seç &amp; Boyutlandır</string>
+    <string name="profile_change_resize_photo">Fotoğrafı Değiştir &amp; Boyutlandır</string>
+    <string name="profile_field_name">Ad</string>
+    <string name="profile_field_handle">Kullanıcı Adı</string>
+    <string name="profile_field_bio">Biyografi</string>
+    <string name="cd_clear_search">Aramayı temizle</string>
+    <string name="search_enable_gps_sort">En yakına göre sıralamak için cihaz GPS\'ini açın.</string>
+    <string name="cd_remove_want_to_try">Denemek İstediklerimden kaldır</string>
+    <string name="cd_save_want_to_try">Denemek İstediklerime kaydet</string>
+
+    <!-- Settings Sub-pages & Telemetry -->
+    <string name="notif_nearby_sub">%1$s çevresindeki popüler kafeleri &amp; restoranları keşfedin</string>
+    <string name="notif_social_sub">Tepkiler, Superstar\'lar veya yorumlar geldiğinde bildirim alın</string>
+    <string name="notif_weekly_sub">Kaydettiğiniz &amp; ziyaret ettiğiniz mekânların Pazar özeti</string>
+    <string name="cloud_status_synced">Eşitlendi</string>
+    <string name="cloud_status_local_first">Yerel öncelikli</string>
+    <string name="cloud_provider_local">Yerel Cihaz Depolaması (Room + DataStore)</string>
+    <string name="cloud_provider_supabase">Supabase PostgreSQL (RLS + Outbox Sync)</string>
+    <plurals name="cloud_sync_summary">
+        <item quantity="one">%1$d öğe izleniyor (%2$d giden kutusu · %3$d özel, %4$d ziyaret, %5$d yorum, %6$d tepki) · Takip edilen %7$d</item>
+        <item quantity="other">%1$d öğe izleniyor (%2$d giden kutusu · %3$d özel, %4$d ziyaret, %5$d yorum, %6$d tepki) · Takip edilen %7$d</item>
+    </plurals>
+    <plurals name="cloud_telemetry_summary">
+        <item quantity="one">Telemetri: %1$d SQL işlemi (%2$d yavaş) · Bugün OSM %3$d · Hatalar: %4$d</item>
+        <item quantity="other">Telemetri: %1$d SQL işlemi (%2$d yavaş) · Bugün OSM %3$d · Hatalar: %4$d</item>
+    </plurals>
+    <string name="settings_export_chooser">starnook Arşivini Kaydet</string>
+    <string name="settings_faq_q1">starnook sıralaması nasıl çalışır?</string>
+    <string name="settings_faq_a1">Abartılmış 5 yıldızlı tahminler yerine starnook, gönderilerdeki hızlı 1–5★ ve Superstar tepkilerinin yanı sıra, ziyaret kaydederken dürüst bir 0–10 kişisel puan hesaplamak için mekânları bire bir karşılaştırmanıza olanak tanır.</string>
+    <string name="settings_faq_q2">Giriş yapmak için neden doğrulama koduna ihtiyacım var?</string>
+    <string name="settings_faq_a2">Google veya E-posta hesabınızı doğrulamak, kullanıcı adlarının gerçek kişilere ait olmasını sağlar ve sahte hesapları önler.</string>
+    <string name="settings_faq_q3">Bir mekân nasıl hem Kafe hem de Restoran olabilir?</string>
+    <string name="settings_faq_a3">Mekân eklerken birden fazla mekân türü seçebilirsiniz (örneğin Kafe + Restoran + Brunch); böylece eşleşen her filtrede doğru şekilde görünür.</string>
+    <string name="settings_faq_q4">Fas mekân listeleri &amp; canlı mekânlar nereden geliyor?</string>
+    <string name="settings_faq_a4">Şehir rehberleri; OpenStreetMap canlı koordinatlarını (Rabat, Kazablanka, Marakeş, Tanca, Fes, Agadir), yerel topluluk ipuçlarını ve seçkin fotoğrafları bir araya getirir.</string>
+    <string name="settings_report_issue_btn">Sorun veya Hatalı Mekân Bildir</string>
+    <string name="settings_terms_title">starnook Kullanım Koşulları</string>
+    <string name="settings_terms_body">1. Özgün Katkılar: Yalnızca gerçek deneyimleri, doğru mekân türlerini ve paylaşma hakkına sahip olduğunuz fotoğrafları yayınlayın.\n\n2. Saygılı Topluluk: Taciz, nefret söylemi, spam tanıtımlar ve kimliğe bürünme yasaktır.\n\n3. Hesap Sahipliği: Doğrulanmış telefon/e-posta kimlik bilgilerinizi güvende tutmaktan siz sorumlusunuz.\n\n4. Harita &amp; Açık Veriler: Coğrafi koordinatlar ve harita döşemeleri OpenStreetMap (ODbL) ve OpenFreeMap koşulları kapsamında sağlanır.</string>
+    <string name="settings_privacy_policy_title">starnook Gizlilik Politikası</string>
+    <string name="settings_privacy_policy_body">• Yerel Öncelikli Depolama: Profiliniz, kayıtlı listeleriniz, ziyaret sıralamalarınız, özel notlarınız ve içe aktarılan fotoğraflarınız cihazınızda yerel olarak saklanır.\n\n• Konum Erişimi: Yalnızca Harita sekmesini görüntülediğinizde veya ortaladığınızda istenir; reklam ağlarıyla asla satılmaz veya paylaşılmaz.\n\n• Ağ İstekleri: Harita döşemeleri OpenFreeMap\'ten alınır ve seçkin mekân görselleri HTTPS üzerinden güvenli bir şekilde yüklenir.\n\n• Kontrol Sizde: Ayarlar → Gizlilik ve veriler altından tüm kişisel verilerinizi istediğiniz zaman dışa aktarın veya kalıcı olarak silin.</string>
+    <string name="settings_report_target_label">Mekân adı veya öğe</string>
+
+    <!-- Domain Enums & Visit Quick Tags -->
+    <string name="cat_cafe">Kafe</string>
+    <string name="cat_restaurant">Restoran</string>
+    <string name="cat_bakery">Fırın</string>
+    <string name="cat_dessert">Tatlı &amp; Dondurma</string>
+    <string name="cat_brunch">Brunch</string>
+    <string name="cat_street_food">Sokak Lezzetleri</string>
+    <string name="cat_rooftop">Teras &amp; Lounge</string>
+    <string name="cat_cafe_plural">Kafeler</string>
+    <string name="cat_restaurant_plural">Restoranlar</string>
+    <string name="cat_bakery_plural">Fırınlar</string>
+    <string name="cat_dessert_plural">Tatlılar</string>
+    <string name="cat_brunch_plural">Brunch Mekânları</string>
+    <string name="cat_street_food_plural">Sokak Lezzetleri</string>
+    <string name="cat_rooftop_plural">Teraslar</string>
+    <string name="price_budget">Bütçe dostu</string>
+    <string name="price_moderate">Orta</string>
+    <string name="price_upscale">Lüks</string>
+    <string name="price_fine_dining">Özel gün</string>
+    <string name="tier_loved">Bayıldım</string>
+    <string name="tier_loved_sub">Her zaman memnuniyetle tekrar giderim</string>
+    <string name="tier_good">Güzeldi</string>
+    <string name="tier_good_sub">Hatırlamaya değer sağlam bir mekân</string>
+    <string name="tier_not_for_me">Bana göre değildi</string>
+    <string name="tier_not_for_me_sub">Tarzım değil, not etmekte fayda var</string>
+    <string name="source_curated_badge">Seçkin · OSM</string>
+    <string name="source_curated_attr">Mekân meta verileri OpenStreetMap (ODbL) kaynaklıdır</string>
+    <string name="source_osm_badge">OpenStreetMap</string>
+    <string name="source_osm_attr">Veriler © OpenStreetMap katkıda bulunanlar (ODbL)</string>
+    <string name="source_user_badge">Sizin eklediğiniz</string>
+    <string name="source_user_attr">Bu cihazda oluşturuldu</string>
+    <string name="provider_phone">Telefon</string>
+    <string name="provider_guest">Misafir</string>
+    <string name="tag_cozy">Samimi</string>
+    <string name="tag_great_coffee">Harika Kahve</string>
+    <string name="tag_good_for_work">Çalışmaya Uygun</string>
+    <string name="tag_date_night">Romantik Akşam</string>
+    <string name="tag_great_value">Fiyat/Performans</string>
+    <string name="tag_fast_service">Hızlı Servis</string>
+    <string name="tag_quiet">Sakin</string>
+    <string name="tag_must_order">Mutlaka Denenmeli</string>
+    <string name="profile_signed_in_via">%1$s ile giriş yapıldı</string>
+    <string name="place_match_home_city">Yaşadığınız %2$s şehrinde %1$s</string>
+    <string name="place_match_interest">%1$s ilginizle eşleşiyor</string>
+    <string name="theme_dark_desc">Saf siyah tuval &amp; nötr antrasit yüzeyler</string>
+    <string name="theme_light_desc">Saf beyaz minimalist tuval</string>
+</resources>

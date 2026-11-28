@@ -45,7 +45,7 @@
 
 ## ✨ Inside StarNook
 
-> Designed with gallery-grade restraint on a pure OLED dark canvas and crisp light theme — with full **English**, **العربية (RTL)**, and **Français** localization.
+> Designed with gallery-grade restraint on a pure OLED dark canvas and crisp light theme — with full **8-language localization**: **English**, **العربية (RTL)**, **Français**, **Español**, **Deutsch**, **Português**, **Italiano**, and **Türkçe**.
 
 <div align="center">
 <table>
@@ -81,7 +81,7 @@ Most food apps drown great places in inflated 5-star noise, ad-heavy lists, and 
 | **⚖️ Pairwise Personal Ranking (0–10)** | Instead of guessing arbitrary star ratings, log a visit into a sentiment tier (*Loved it*, *It was good*, *Wasn't for me*) and compare head-to-head to compute an honest, calibrated **0–10 personal score**. |
 | **🗺️ Open Interactive Maps & Heatmap** | Powered by **MapLibre GL** + **OpenFreeMap** + **OpenStreetMap** — browse clustered neighborhood pins, toggle live activity heatmaps, and pull live spots around any Moroccan city with zero paid map API bills. |
 | **⚡ Offline-First + Bi-Directional Cloud Sync** | Instant local reads via **Room (WAL)** and **DataStore**, paired with a durable transactional **Sync Outbox**, compressed **Supabase Storage** photo uploads (`starnook-photos`), and **keyset-paginated Pull Sync** with batched `IN(...)` comment loading (**zero N+1 queries**). |
-| **🌍 Native Trilingual UX (`EN` · `AR` · `FR`)** | **533 strings + 14 CLDR plural rules** localized across English, Arabic (full RTL layout & Arabic plural forms), and French — switch languages live in Settings without restarting. |
+| **🌍 Native 8-Language UX (`EN` · `AR` · `FR` · `ES` · `DE` · `PT` · `IT` · `TR`)** | **515 translatable strings + 14 CLDR plural rules** localized across 8 global languages — including full Arabic RTL layout & plurals — switch languages live in Settings without restarting. |
 | **🔒 Privacy-First & Zero-Trust Security** | Personal visit `private_note` entries stay **strictly on-device** (never synced to cloud), tokens are encrypted in **Android Keystore (AES-256-GCM)**, PostgreSQL enforces strict **Row-Level Security (RLS)**, and diagnostics automatically redact PII & tokens. |
 | **🎨 Tactile Social Interactions** | Double-tap heart bursts, drag-to-pick emoji reactions, 1–5★ + radiant **Superstar** ratings, threaded comments with atomic likes, custom collections, and one-tap **JSON Backup & Restore**. |
 
@@ -91,7 +91,7 @@ Most food apps drown great places in inflated 5-star noise, ad-heavy lists, and 
 
 ```mermaid
 flowchart LR
-    UI["Jetpack Compose UI\nMaterial 3 · EN / AR (RTL) / FR"] --> VM["StarNookViewModel\nStateFlow · Indexed O(1) Lookups"]
+    UI["Jetpack Compose UI\nMaterial 3 · 8 Languages (incl. AR RTL)"] --> VM["StarNookViewModel\nStateFlow · Indexed O(1) Lookups"]
     VM --> REPO["StarNookRepository\nAtomic Transactions · Rate Limiter"]
     REPO --> ROOM[("Room SQLite (WAL)\nPlaces · Visits · Outbox · Comments")]
     REPO --> PREFS[("DataStore + Keystore\nPreferences · AES-256-GCM JWT")]
@@ -121,14 +121,14 @@ flowchart LR
 
 ---
 
-## ✅ Engineering & Quality Scorecard (v3.0.0)
+## ✅ Engineering & Quality Scorecard (v3.3.0)
 
 | Check | Status | Details |
 | :--- | :---: | :--- |
-| **Unit, Room Concurrency & MockWebServer Tests** | ![44/44](https://img.shields.io/badge/44%2F44_Passing-10B981?style=flat-square) | Migrations v1→v6, concurrent ranking, Storage upload, keyset Pull Sync, 10k-row scale benchmark |
+| **Unit, Room Concurrency & MockWebServer Tests** | ![45/45](https://img.shields.io/badge/45%2F45_Passing-10B981?style=flat-square) | Migrations v1→v6, concurrent ranking, Storage upload, keyset Pull Sync, 10k-row scale benchmark |
 | **Android Emulator End-to-End UI Tests** | ![5/5](https://img.shields.io/badge/5%2F5_Passing-10B981?style=flat-square) | Verified on Android 16 (API 36) against live Supabase (`error_events.json = []`) |
-| **Android Lint (Code / Resources / Manifest)** | ![0 Warnings](https://img.shields.io/badge/0_Code%2FRes_Warnings-10B981?style=flat-square) | 0 errors, 0 hints, 0 unused resources, full CLDR plural parity |
-| **Release Build & Signature** | ![v3.0.0](https://img.shields.io/badge/Signed_v3.0.0_APK-0C4137?style=flat-square) | R8-minified, resource-optimized, verified with `apksigner` (APK Signature Scheme v2) |
+| **Android Lint (Code / Resources / Manifest)** | ![0 Warnings](https://img.shields.io/badge/0_Code%2FRes_Warnings-10B981?style=flat-square) | 0 errors, 0 hints, 0 unused resources, full CLDR plural parity across all 8 locales |
+| **Release Build & Signature** | ![v3.3.0](https://img.shields.io/badge/Signed_v3.3.0_APK-0C4137?style=flat-square) | R8-minified, resource-optimized, verified with `apksigner` (APK Signature Scheme v2) |
 
 ---
 

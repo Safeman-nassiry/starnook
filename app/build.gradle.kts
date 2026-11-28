@@ -39,8 +39,8 @@ android {
         applicationId = "com.starnook.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "3.2.0"
+        versionCode = 6
+        versionName = "3.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -51,7 +51,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "ar", "fr")
+        localeFilters += listOf("en", "ar", "fr", "es", "de", "pt", "it", "tr")
     }
 
     bundle {

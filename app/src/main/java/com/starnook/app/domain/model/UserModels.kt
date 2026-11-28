@@ -15,6 +15,11 @@ enum class AppLanguage(val languageTag: String?, val nativeLabel: String) {
     ARABIC("ar", "العربية"),
     FRENCH("fr", "Français"),
     ENGLISH("en", "English"),
+    SPANISH("es", "Español"),
+    GERMAN("de", "Deutsch"),
+    PORTUGUESE("pt", "Português"),
+    ITALIAN("it", "Italiano"),
+    TURKISH("tr", "Türkçe"),
 }
 
 @Serializable

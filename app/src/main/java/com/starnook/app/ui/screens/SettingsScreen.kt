@@ -511,6 +511,11 @@ fun SettingsScreen(
                                     AppLanguage.ENGLISH -> "International"
                                     AppLanguage.ARABIC -> "Arabic · RTL"
                                     AppLanguage.FRENCH -> "French"
+                                    AppLanguage.SPANISH -> "Spanish"
+                                    AppLanguage.GERMAN -> "German"
+                                    AppLanguage.PORTUGUESE -> "Portuguese"
+                                    AppLanguage.ITALIAN -> "Italian"
+                                    AppLanguage.TURKISH -> "Turkish"
                                 }
                                 SettingsRadioRow(
                                     title = title,
