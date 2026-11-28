@@ -1,12 +1,12 @@
 package com.starnook.app.ui.screens
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.pm.PackageManager
-import android.location.LocationManager
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -28,21 +28,28 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.GpsFixed
+import androidx.compose.material.icons.outlined.LocationOff
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,38 +59,58 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.starnook.app.R
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.ThemeMode
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.components.PersonalScoreBadge
 import com.starnook.app.ui.components.PlaceArtworkBanner
+import com.starnook.app.ui.i18n.localizedCategoryLabel
+import com.starnook.app.ui.location.LocationHelper
+import com.starnook.app.ui.location.rememberLifecycleAwareMapView
+import com.starnook.app.ui.theme.BrandBrunswick
+import com.starnook.app.ui.theme.BrandEmerald
+import com.starnook.app.ui.theme.BrandPolar
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.HeatmapLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Point
 import kotlin.math.hypot
 
 private const val PLACES_SOURCE_ID = "starnook-places-source"
+private const val HEATMAP_SOURCE_ID = "starnook-heatmap-source"
+private const val HEATMAP_LAYER_ID = "starnook-heatmap-layer"
+private const val CLUSTERS_LAYER_ID = "starnook-clusters-layer"
+private const val CLUSTER_COUNT_LAYER_ID = "starnook-cluster-count-layer"
 private const val PLACES_LAYER_ID = "starnook-places-layer"
+private const val USER_LOCATION_SOURCE_ID = "starnook-user-location-source"
+private const val USER_LOCATION_HALO_LAYER_ID = "starnook-user-location-halo-layer"
+private const val USER_LOCATION_DOT_LAYER_ID = "starnook-user-location-dot-layer"
 
-private enum class MapFilter(val label: String) {
-    ALL("All"),
-    WANT_TO_TRY("Want to Try"),
-    VISITED("Visited"),
+private enum class MapFilter(val labelRes: Int) {
+    ALL(R.string.map_filter_all),
+    WANT_TO_TRY(R.string.map_filter_want),
+    VISITED(R.string.map_filter_visited),
 }
 
 @Composable
@@ -91,9 +118,11 @@ fun MapScreen(
     state: StarNookUiState,
     onOpenPlace: (String) -> Unit,
     onToggleSave: (String) -> Unit,
+    onSyncLiveCity: (cityName: String, autoOnlyIfSparse: Boolean) -> Unit = { _, _ -> },
+    onSyncLiveArea: (lat: Double, lng: Double, cityHint: String) -> Unit = { _, _, _ -> },
+    onDismissSyncMessage: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val darkTheme = when (state.preferences.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
@@ -103,60 +132,116 @@ fun MapScreen(
     var mapFilter by remember { mutableStateOf(MapFilter.ALL) }
     var selectedCity by remember { mutableStateOf(state.preferences.homeCity) }
     var selectedPlaceId by remember { mutableStateOf<String?>(null) }
+    var showHeatmap by remember(state.preferences.labsMapHeatmapPreview) {
+        mutableStateOf(state.preferences.labsMapHeatmapPreview)
+    }
     var mapLoadFailed by remember { mutableStateOf(false) }
     var retryCounter by remember { mutableIntStateOf(0) }
     var locationDeniedHint by remember { mutableStateOf(false) }
+    var showLocationRationale by remember { mutableStateOf(false) }
+    var gpsDisabledHint by remember { mutableStateOf(false) }
+    var retryLocationOnResume by remember { mutableStateOf(false) }
+    var locatingInProgress by remember { mutableStateOf(false) }
+    var userLocation by remember { mutableStateOf<LatLng?>(null) }
+
+    var cameraMovedByUser by remember { mutableStateOf(false) }
+    var currentVisibleBounds by remember { mutableStateOf<LatLngBounds?>(null) }
+    var currentCameraCenter by remember { mutableStateOf<LatLng?>(null) }
+    var searchedAreaBounds by remember { mutableStateOf<LatLngBounds?>(null) }
+    var showAreaTray by remember { mutableStateOf(false) }
 
     val visitedPlaceIds = remember(state.visits) { state.visits.map { it.placeId }.toSet() }
-    val filteredPlaces = remember(state.places, mapFilter, state.savedPlaceIds, visitedPlaceIds) {
+    val commentsCountByPlaceId = remember(state.comments) {
+        state.comments.groupingBy { it.placeId }.eachCount()
+    }
+    val filteredPlaces = remember(state.places, mapFilter, state.savedPlaceIds, visitedPlaceIds, state.preferences.hiddenPlaceIds) {
+        val visible = state.places.filter { it.id !in state.preferences.hiddenPlaceIds }
         when (mapFilter) {
-            MapFilter.ALL -> state.places
-            MapFilter.WANT_TO_TRY -> state.places.filter { it.id in state.savedPlaceIds }
-            MapFilter.VISITED -> state.places.filter { it.id in visitedPlaceIds }
+            MapFilter.ALL -> visible
+            MapFilter.WANT_TO_TRY -> visible.filter { it.id in state.savedPlaceIds }
+            MapFilter.VISITED -> visible.filter { it.id in visitedPlaceIds }
         }
+    }
+
+    val areaPlaces = remember(filteredPlaces, searchedAreaBounds, userLocation, currentCameraCenter) {
+        val bounds = searchedAreaBounds ?: return@remember emptyList()
+        val referencePoint = userLocation ?: currentCameraCenter ?: bounds.center
+        filteredPlaces
+            .filter { place ->
+                bounds.contains(LatLng(place.latitude, place.longitude))
+            }
+            .sortedBy { place ->
+                LocationHelper.distanceKm(
+                    referencePoint.latitude,
+                    referencePoint.longitude,
+                    place.latitude,
+                    place.longitude,
+                )
+            }
     }
 
     var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
     var loadedStyle by remember { mutableStateOf<Style?>(null) }
 
+    fun triggerLocateUser(centerCamera: Boolean) {
+        if (!LocationHelper.hasAnyLocationPermission(context)) return
+        if (!LocationHelper.isDeviceLocationEnabled(context)) {
+            gpsDisabledHint = true
+            return
+        }
+        gpsDisabledHint = false
+        locatingInProgress = true
+
+        LocationHelper.fetchCachedOrLiveLocation(
+            context = context,
+            onCached = { cached ->
+                val latLng = LatLng(cached.latitude, cached.longitude)
+                userLocation = latLng
+                loadedStyle?.let { syncUserLocationLayer(it, latLng) }
+                if (centerCamera) {
+                    mapInstance?.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15.2))
+                }
+            },
+            onLive = { fresh ->
+                locatingInProgress = false
+                val latLng = LatLng(fresh.latitude, fresh.longitude)
+                userLocation = latLng
+                loadedStyle?.let { syncUserLocationLayer(it, latLng) }
+                if (centerCamera) {
+                    mapInstance?.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15.6))
+                }
+            },
+            onGpsDisabled = {
+                locatingInProgress = false
+                gpsDisabledHint = true
+            },
+            onTimeout = {
+                locatingInProgress = false
+            },
+        )
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (granted) {
             locationDeniedHint = false
-            centerOnApproximateLocation(context, mapInstance)
+            triggerLocateUser(centerCamera = true)
         } else {
             locationDeniedHint = true
         }
     }
 
-    val mapView = remember {
-        MapView(context).apply { onCreate(null) }
-    }
-
-    DisposableEffect(lifecycleOwner, mapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                Lifecycle.Event.ON_STOP -> mapView.onStop()
-                Lifecycle.Event.ON_DESTROY -> mapView.onDestroy()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
+    val mapView = rememberLifecycleAwareMapView(context) {
+        if (retryLocationOnResume) {
+            retryLocationOnResume = false
+            triggerLocateUser(centerCamera = true)
         }
     }
 
-    // Load or reload MapLibre style when theme or retry changes
-    val styleUrl = if (darkTheme) {
-        "https://tiles.openfreemap.org/styles/dark"
-    } else {
-        "https://tiles.openfreemap.org/styles/bright"
-    }
+    val styleUrl = LocationHelper.openFreeMapStyleUrl(darkTheme)
 
     LaunchedEffect(styleUrl, retryCounter) {
         mapLoadFailed = false
@@ -167,20 +252,65 @@ fun MapScreen(
             mapInstance = map
             map.uiSettings.isLogoEnabled = false
             map.uiSettings.isAttributionEnabled = false
-            val cityPreset = SeedDataLoader.moroccoCities.firstOrNull {
-                it.name.equals(selectedCity, ignoreCase = true)
-            } ?: SeedDataLoader.moroccoCities.first()
+            val initialTarget = userLocation ?: run {
+                val cityPreset = SeedDataLoader.moroccoCities.firstOrNull {
+                    it.name.equals(selectedCity, ignoreCase = true)
+                } ?: SeedDataLoader.moroccoCities.first()
+                LatLng(cityPreset.latitude, cityPreset.longitude)
+            }
             map.moveCamera(
                 CameraUpdateFactory.newLatLngZoom(
-                    LatLng(cityPreset.latitude, cityPreset.longitude),
-                    12.5,
+                    initialTarget,
+                    if (userLocation != null) 15.2 else 12.5,
                 ),
             )
             map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                 loadedStyle = style
-                syncPlacesLayer(style, filteredPlaces, state.savedPlaceIds, visitedPlaceIds)
+                syncPlacesLayers(
+                    style = style,
+                    places = filteredPlaces,
+                    savedIds = state.savedPlaceIds,
+                    visitedIds = visitedPlaceIds,
+                    selectedPlaceId = selectedPlaceId,
+                    commentsCountByPlaceId = commentsCountByPlaceId,
+                    showHeatmap = showHeatmap,
+                )
+                syncUserLocationLayer(style, userLocation)
+                currentVisibleBounds = map.projection.visibleRegion.latLngBounds
+                currentCameraCenter = map.cameraPosition.target
+                if (LocationHelper.hasAnyLocationPermission(context)) {
+                    triggerLocateUser(centerCamera = userLocation == null)
+                }
             }
+
+            map.addOnCameraMoveStartedListener { reason ->
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
+                    cameraMovedByUser = true
+                }
+            }
+            map.addOnCameraIdleListener {
+                currentVisibleBounds = map.projection.visibleRegion.latLngBounds
+                currentCameraCenter = map.cameraPosition.target
+            }
+
             map.addOnMapClickListener { clickedLatLng ->
+                val screenPoint = map.projection.toScreenLocation(clickedLatLng)
+                val pinHit = map.queryRenderedFeatures(screenPoint, PLACES_LAYER_ID)
+                    .firstOrNull()
+                    ?.getStringProperty("id")
+                if (pinHit != null) {
+                    selectedPlaceId = pinHit
+                    return@addOnMapClickListener true
+                }
+
+                val clusterHit = map.queryRenderedFeatures(screenPoint, CLUSTERS_LAYER_ID).firstOrNull()
+                if (clusterHit != null) {
+                    val nextZoom = (map.cameraPosition.zoom + 2.2).coerceAtMost(17.5)
+                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(clickedLatLng, nextZoom))
+                    selectedPlaceId = null
+                    return@addOnMapClickListener true
+                }
+
                 val nearest = findNearestPlace(clickedLatLng, filteredPlaces)
                 if (nearest != null) {
                     selectedPlaceId = nearest.id
@@ -193,15 +323,32 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(loadedStyle, filteredPlaces, state.savedPlaceIds, visitedPlaceIds) {
+    LaunchedEffect(
+        loadedStyle,
+        filteredPlaces,
+        state.savedPlaceIds,
+        visitedPlaceIds,
+        selectedPlaceId,
+        commentsCountByPlaceId,
+        showHeatmap,
+        userLocation,
+    ) {
         loadedStyle?.let { style ->
-            syncPlacesLayer(style, filteredPlaces, state.savedPlaceIds, visitedPlaceIds)
+            syncPlacesLayers(
+                style = style,
+                places = filteredPlaces,
+                savedIds = state.savedPlaceIds,
+                visitedIds = visitedPlaceIds,
+                selectedPlaceId = selectedPlaceId,
+                commentsCountByPlaceId = commentsCountByPlaceId,
+                showHeatmap = showHeatmap,
+            )
+            syncUserLocationLayer(style, userLocation)
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (mapLoadFailed) {
-            // Graceful offline fallback list
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -222,15 +369,15 @@ fun MapScreen(
                         Icon(Icons.Outlined.CloudOff, contentDescription = null)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Map tiles unavailable offline", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.map_offline_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Browse your filtered places below or retry when connected.",
+                                stringResource(R.string.map_offline_msg),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         TextButton(onClick = { retryCounter++ }) {
-                            Text("Retry")
+                            Text(stringResource(R.string.map_retry))
                         }
                     }
                 }
@@ -253,7 +400,7 @@ fun MapScreen(
                             ) {
                                 PlaceArtworkBanner(
                                     place = place,
-                                    userPhotoPath = null,
+                                    userPhotoPath = place.photoPaths.firstOrNull(),
                                     modifier = Modifier
                                         .size(52.dp)
                                         .clip(RoundedCornerShape(10.dp)),
@@ -262,7 +409,7 @@ fun MapScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(place.name, style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        "${place.category.displayName} · ${place.locationLabel()}",
+                                        "${place.localizedCategoryLabel()} · ${place.locationLabel()}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -279,13 +426,21 @@ fun MapScreen(
             )
         }
 
-        // Top filter & city chips overlay
+        // Top filter & city chips + Search this area pill + live location banners
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .padding(top = 10.dp),
         ) {
+            val mapChipColors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                labelColor = MaterialTheme.colorScheme.onSurface,
+                iconColor = MaterialTheme.colorScheme.onSurface,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+            )
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -297,7 +452,58 @@ fun MapScreen(
                             mapFilter = filter
                             selectedPlaceId = null
                         },
-                        label = { Text(filter.label) },
+                        colors = mapChipColors,
+                        label = { Text(stringResource(filter.labelRes)) },
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = showHeatmap,
+                        onClick = { showHeatmap = !showHeatmap },
+                        colors = mapChipColors,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Whatshot,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                        label = { Text(stringResource(R.string.map_heatmap)) },
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = state.isSyncingLivePlaces,
+                        enabled = !state.isSyncingLivePlaces,
+                        colors = mapChipColors,
+                        onClick = {
+                            val center = mapInstance?.cameraPosition?.target
+                                ?: SeedDataLoader.moroccoCities.firstOrNull {
+                                    it.name.equals(selectedCity, ignoreCase = true)
+                                }?.let { LatLng(it.latitude, it.longitude) }
+                                ?: LatLng(34.0209, -6.8416)
+                            onSyncLiveArea(center.latitude, center.longitude, selectedCity)
+                        },
+                        leadingIcon = {
+                            if (state.isSyncingLivePlaces) {
+                                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.Sync,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        },
+                        label = {
+                            Text(
+                                if (state.isSyncingLivePlaces) {
+                                    stringResource(R.string.syncing_live_spots)
+                                } else {
+                                    stringResource(R.string.sync_live_spots)
+                                },
+                            )
+                        },
                     )
                 }
             }
@@ -309,21 +515,128 @@ fun MapScreen(
                 items(SeedDataLoader.moroccoCities) { city ->
                     FilterChip(
                         selected = selectedCity.equals(city.name, ignoreCase = true),
+                        colors = mapChipColors,
                         onClick = {
                             selectedCity = city.name
+                            selectedPlaceId = null
+                            cameraMovedByUser = false
+                            showAreaTray = false
+                            searchedAreaBounds = null
                             mapInstance?.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
                                     LatLng(city.latitude, city.longitude),
                                     12.5,
                                 ),
                             )
+                            onSyncLiveCity(city.name, true)
                         },
                         label = { Text(city.name) },
                     )
                 }
             }
 
-            if (locationDeniedHint) {
+            val syncMsg = state.liveSyncMessage
+            if (!syncMsg.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onDismissSyncMessage() },
+                ) {
+                    Text(
+                        text = syncMsg,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = !mapLoadFailed && cameraMovedByUser && currentVisibleBounds != null,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 4.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                    tonalElevation = 5.dp,
+                    shadowElevation = 4.dp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable {
+                            searchedAreaBounds = mapInstance?.projection?.visibleRegion?.latLngBounds
+                                ?: currentVisibleBounds
+                            showAreaTray = true
+                            cameraMovedByUser = false
+                            selectedPlaceId = null
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = BrandEmerald,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.map_search_area),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
+            if (gpsDisabledHint) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                    tonalElevation = 4.dp,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.LocationOff,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.map_gps_off_title), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stringResource(R.string.map_gps_off_msg),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                retryLocationOnResume = true
+                                context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(stringResource(R.string.map_enable))
+                        }
+                    }
+                }
+            } else if (locationDeniedHint) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
@@ -336,19 +649,19 @@ fun MapScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Location off — pick any city chip above to explore.",
+                            text = stringResource(R.string.map_location_permission_hint),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
                         TextButton(onClick = { locationDeniedHint = false }) {
-                            Text("OK")
+                            Text(stringResource(R.string.action_ok))
                         }
                     }
                 }
             }
         }
 
-        // Bottom overlay: OSM Attribution + Location FAB + Selected Place preview card
+        // Bottom overlay: OSM Attribution + Location FAB + Selected Place OR Area Results Carousel
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -361,33 +674,62 @@ fun MapScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                ) {
-                    Text(
-                        text = "© OpenStreetMap contributors · OpenFreeMap",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (userLocation != null) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outline),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.GpsFixed,
+                                    contentDescription = null,
+                                    tint = BrandEmerald,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = stringResource(R.string.map_live_pin),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    ) {
+                        Text(
+                            text = "© OpenStreetMap contributors · OpenFreeMap",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
                 }
 
                 if (!mapLoadFailed) {
                     SmallFloatingActionButton(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = if (userLocation != null) BrandEmerald else MaterialTheme.colorScheme.onSurface,
                         onClick = {
-                            val granted = ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.ACCESS_COARSE_LOCATION,
-                            ) == PackageManager.PERMISSION_GRANTED
-                            if (granted) {
-                                centerOnApproximateLocation(context, mapInstance)
+                            if (LocationHelper.hasAnyLocationPermission(context)) {
+                                triggerLocateUser(centerCamera = true)
                             } else {
-                                permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                showLocationRationale = true
                             }
                         },
                     ) {
-                        Icon(Icons.Outlined.MyLocation, contentDescription = "Center on approximate location")
+                        Icon(
+                            imageVector = if (locatingInProgress) Icons.Outlined.GpsFixed else Icons.Outlined.MyLocation,
+                            contentDescription = stringResource(R.string.cd_center_location),
+                        )
                     }
                 }
             }
@@ -395,6 +737,11 @@ fun MapScreen(
             val selectedPlace = selectedPlaceId?.let { state.placesById[it] }
             if (selectedPlace != null) {
                 val placeState = state.stateFor(selectedPlace)
+                val distLabel = userLocation?.let { loc ->
+                    LocationHelper.formatDistanceLabel(
+                        LocationHelper.distanceKm(loc.latitude, loc.longitude, selectedPlace.latitude, selectedPlace.longitude),
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -418,10 +765,16 @@ fun MapScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(selectedPlace.name, style = MaterialTheme.typography.titleMedium)
+                            val selectedCategoryLabel = selectedPlace.localizedCategoryLabel()
                             Text(
-                                "${selectedPlace.category.displayName} · ${selectedPlace.locationLabel()}",
+                                text = buildString {
+                                    append("$selectedCategoryLabel · ${selectedPlace.locationLabel()}")
+                                    if (distLabel != null) append(" · $distLabel")
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Spacer(Modifier.height(4.dp))
                             Row(
@@ -430,9 +783,15 @@ fun MapScreen(
                             ) {
                                 placeState.latestVisit?.personalScore?.let {
                                     PersonalScoreBadge(score = it, tier = placeState.latestVisit.tier)
+                                } ?: selectedPlace.communityRating?.let { rating ->
+                                    Text(
+                                        text = "★ $rating" + (selectedPlace.communityReviewCount?.let { " ($it)" } ?: ""),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
                                 }
                                 Text(
-                                    "Tap to open details",
+                                    stringResource(R.string.map_tap_details),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
@@ -441,48 +800,347 @@ fun MapScreen(
                         IconButton(onClick = { onToggleSave(selectedPlace.id) }) {
                             Icon(
                                 imageVector = if (placeState.isWantToTry) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
-                                contentDescription = "Toggle Want to Try",
+                                contentDescription = stringResource(R.string.cd_toggle_want),
                                 tint = if (placeState.isWantToTry) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                    }
+                }
+            } else if (showAreaTray && searchedAreaBounds != null) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                    tonalElevation = 4.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = if (areaPlaces.isEmpty()) {
+                                    stringResource(R.string.map_no_spots_area)
+                                } else {
+                                    pluralStringResource(R.plurals.map_spots_in_area, areaPlaces.size, areaPlaces.size)
+                                },
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            IconButton(
+                                onClick = {
+                                    showAreaTray = false
+                                    searchedAreaBounds = null
+                                },
+                                modifier = Modifier.size(28.dp),
+                            ) {
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_dismiss_area), modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        if (areaPlaces.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(areaPlaces.take(15), key = { it.id }) { place ->
+                                    val pState = state.stateFor(place)
+                                    val refPoint = userLocation ?: currentCameraCenter
+                                    val distText = refPoint?.let { ref ->
+                                        LocationHelper.formatDistanceLabel(
+                                            LocationHelper.distanceKm(ref.latitude, ref.longitude, place.latitude, place.longitude),
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                        modifier = Modifier
+                                            .width(225.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .clickable {
+                                                selectedPlaceId = place.id
+                                                mapInstance?.animateCamera(
+                                                    CameraUpdateFactory.newLatLngZoom(
+                                                        LatLng(place.latitude, place.longitude),
+                                                        15.2,
+                                                    ),
+                                                )
+                                            },
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            PlaceArtworkBanner(
+                                                place = place,
+                                                userPhotoPath = pState.primaryPhotoPath,
+                                                modifier = Modifier
+                                                    .size(54.dp)
+                                                    .clip(RoundedCornerShape(10.dp)),
+                                            )
+                                            Spacer(Modifier.width(10.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = place.name,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = place.localizedCategoryLabel(),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = buildString {
+                                                        place.communityRating?.let { append("★ $it") }
+                                                        if (distText != null) {
+                                                            if (isNotEmpty()) append(" · ")
+                                                            append(distText)
+                                                        }
+                                                    },
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = BrandBrunswick,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
+
+    if (showLocationRationale) {
+        AlertDialog(
+            onDismissRequest = { showLocationRationale = false },
+            title = { Text(stringResource(R.string.perm_location_title)) },
+            text = { Text(stringResource(R.string.perm_location_msg)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLocationRationale = false
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            ),
+                        )
+                    },
+                ) {
+                    Text(stringResource(R.string.perm_location_allow))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLocationRationale = false }) {
+                    Text(stringResource(R.string.perm_location_later))
+                }
+            },
+        )
+    }
 }
 
-private fun syncPlacesLayer(
+private fun syncPlacesLayers(
     style: Style,
     places: List<Place>,
     savedIds: Set<String>,
     visitedIds: Set<String>,
+    selectedPlaceId: String?,
+    commentsCountByPlaceId: Map<String, Int>,
+    showHeatmap: Boolean,
 ) {
-    val featuresJson = places.joinToString(separator = ",") { place ->
+    val features = places.map { place ->
         val pinColor = when {
-            place.id in visitedIds -> "#3E6B52"
-            place.id in savedIds -> "#C85A32"
-            else -> "#D98A2B"
+            place.id == selectedPlaceId -> "#06D6A0"
+            place.id in visitedIds -> "#06D6A0"
+            place.id in savedIds -> "#0C4137"
+            else -> "#FFC94D"
         }
-        """{"type":"Feature","geometry":{"type":"Point","coordinates":[${place.longitude},${place.latitude}]},"properties":{"id":"${place.id}","color":"$pinColor"}}"""
-    }
-    val geoJson = """{"type":"FeatureCollection","features":[$featuresJson]}"""
+        val selectedFlag = if (place.id == selectedPlaceId) 1 else 0
+        val ratingWeight = (place.communityRating ?: 3.6) / 5.0
+        val activityBoost = (if (place.id in visitedIds) 0.35 else 0.0) +
+            (if (place.id in savedIds) 0.2 else 0.0) +
+            ((commentsCountByPlaceId[place.id] ?: 0) * 0.05)
+        val heatWeight = (ratingWeight + activityBoost).coerceIn(0.2, 2.0)
 
-    val existingSource = style.getSourceAs<GeoJsonSource>(PLACES_SOURCE_ID)
-    if (existingSource != null) {
-        existingSource.setGeoJson(geoJson)
+        Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).apply {
+            addStringProperty("id", place.id)
+            addStringProperty("color", pinColor)
+            addNumberProperty("selected", selectedFlag)
+            addNumberProperty("weight", heatWeight)
+        }
+    }
+    val featureCollection = FeatureCollection.fromFeatures(features)
+
+    // 1. Unclustered source for HeatmapLayer
+    val existingHeatSource = style.getSourceAs<GeoJsonSource>(HEATMAP_SOURCE_ID)
+    if (existingHeatSource != null) {
+        existingHeatSource.setGeoJson(featureCollection)
     } else {
-        style.addSource(GeoJsonSource(PLACES_SOURCE_ID, geoJson))
+        style.addSource(GeoJsonSource(HEATMAP_SOURCE_ID, featureCollection))
+    }
+
+    val existingHeatLayer = style.getLayerAs<HeatmapLayer>(HEATMAP_LAYER_ID)
+    val heatVisibility = if (showHeatmap) Property.VISIBLE else Property.NONE
+    if (existingHeatLayer == null) {
+        val heatLayer = HeatmapLayer(HEATMAP_LAYER_ID, HEATMAP_SOURCE_ID).withProperties(
+            PropertyFactory.heatmapWeight(Expression.get("weight")),
+            PropertyFactory.heatmapIntensity(
+                Expression.interpolate(
+                    Expression.linear(),
+                    Expression.zoom(),
+                    Expression.stop(9, 0.8f),
+                    Expression.stop(15, 1.8f),
+                ),
+            ),
+            PropertyFactory.heatmapRadius(
+                Expression.interpolate(
+                    Expression.linear(),
+                    Expression.zoom(),
+                    Expression.stop(9, 18f),
+                    Expression.stop(15, 34f),
+                ),
+            ),
+            PropertyFactory.heatmapOpacity(0.75f),
+            PropertyFactory.heatmapColor(
+                Expression.interpolate(
+                    Expression.linear(),
+                    Expression.heatmapDensity(),
+                    Expression.stop(0.0, Expression.rgba(6, 214, 160, 0.0)),
+                    Expression.stop(0.25, Expression.rgba(6, 214, 160, 0.48)),
+                    Expression.stop(0.55, Expression.rgba(255, 201, 77, 0.72)),
+                    Expression.stop(0.85, Expression.rgba(255, 122, 69, 0.85)),
+                    Expression.stop(1.0, Expression.rgba(230, 57, 70, 0.95)),
+                ),
+            ),
+            PropertyFactory.visibility(heatVisibility),
+        )
+        style.addLayer(heatLayer)
+    } else {
+        existingHeatLayer.setProperties(PropertyFactory.visibility(heatVisibility))
+    }
+
+    // 2. Clustered source + layers for pins & clusters
+    val existingPlacesSource = style.getSourceAs<GeoJsonSource>(PLACES_SOURCE_ID)
+    if (existingPlacesSource != null) {
+        existingPlacesSource.setGeoJson(featureCollection)
+    } else {
+        val clusterOptions = GeoJsonOptions()
+            .withCluster(true)
+            .withClusterRadius(48)
+            .withClusterMaxZoom(14)
+        style.addSource(GeoJsonSource(PLACES_SOURCE_ID, featureCollection, clusterOptions))
+    }
+
+    if (style.getLayer(CLUSTERS_LAYER_ID) == null) {
+        val clustersLayer = CircleLayer(CLUSTERS_LAYER_ID, PLACES_SOURCE_ID)
+            .withFilter(Expression.has("point_count"))
+            .withProperties(
+                PropertyFactory.circleColor(
+                    Expression.step(
+                        Expression.get("point_count"),
+                        Expression.rgb(6, 214, 160),
+                        Expression.stop(10, Expression.rgb(19, 94, 79)),
+                        Expression.stop(25, Expression.rgb(12, 65, 55)),
+                    ),
+                ),
+                PropertyFactory.circleRadius(
+                    Expression.step(
+                        Expression.get("point_count"),
+                        17f,
+                        Expression.stop(10, 21f),
+                        Expression.stop(25, 25f),
+                    ),
+                ),
+                PropertyFactory.circleStrokeWidth(2.5f),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+            )
+        style.addLayer(clustersLayer)
+    }
+
+    if (style.getLayer(CLUSTER_COUNT_LAYER_ID) == null) {
+        val countLayer = SymbolLayer(CLUSTER_COUNT_LAYER_ID, PLACES_SOURCE_ID)
+            .withFilter(Expression.has("point_count"))
+            .withProperties(
+                PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+                PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+                PropertyFactory.textSize(14f),
+                PropertyFactory.textColor("#FFFFFF"),
+                PropertyFactory.textHaloColor("#0C4137"),
+                PropertyFactory.textHaloWidth(1.2f),
+                PropertyFactory.textIgnorePlacement(true),
+                PropertyFactory.textAllowOverlap(true),
+            )
+        style.addLayer(countLayer)
     }
 
     if (style.getLayer(PLACES_LAYER_ID) == null) {
-        val layer = CircleLayer(PLACES_LAYER_ID, PLACES_SOURCE_ID).withProperties(
-            PropertyFactory.circleRadius(8f),
-            PropertyFactory.circleColor(Expression.get("color")),
-            PropertyFactory.circleStrokeWidth(2f),
-            PropertyFactory.circleStrokeColor("#FFFFFF"),
+        val unclusteredLayer = CircleLayer(PLACES_LAYER_ID, PLACES_SOURCE_ID)
+            .withFilter(Expression.not(Expression.has("point_count")))
+            .withProperties(
+                PropertyFactory.circleRadius(
+                    Expression.switchCase(
+                        Expression.eq(Expression.get("selected"), 1),
+                        Expression.literal(12f),
+                        Expression.literal(8.5f),
+                    ),
+                ),
+                PropertyFactory.circleColor(Expression.get("color")),
+                PropertyFactory.circleStrokeWidth(
+                    Expression.switchCase(
+                        Expression.eq(Expression.get("selected"), 1),
+                        Expression.literal(3.5f),
+                        Expression.literal(2f),
+                    ),
+                ),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+            )
+        style.addLayer(unclusteredLayer)
+    }
+}
+
+private fun syncUserLocationLayer(
+    style: Style,
+    userLocation: LatLng?,
+) {
+    val geoJson = if (userLocation == null) {
+        """{"type":"FeatureCollection","features":[]}"""
+    } else {
+        """{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[${userLocation.longitude},${userLocation.latitude}]}}]}"""
+    }
+
+    val existingSource = style.getSourceAs<GeoJsonSource>(USER_LOCATION_SOURCE_ID)
+    if (existingSource != null) {
+        existingSource.setGeoJson(geoJson)
+    } else {
+        style.addSource(GeoJsonSource(USER_LOCATION_SOURCE_ID, geoJson))
+    }
+
+    if (style.getLayer(USER_LOCATION_HALO_LAYER_ID) == null) {
+        val haloLayer = CircleLayer(USER_LOCATION_HALO_LAYER_ID, USER_LOCATION_SOURCE_ID).withProperties(
+            PropertyFactory.circleRadius(22f),
+            PropertyFactory.circleColor("#06D6A0"),
+            PropertyFactory.circleOpacity(0.28f),
         )
-        style.addLayer(layer)
+        style.addLayer(haloLayer)
+    }
+
+    if (style.getLayer(USER_LOCATION_DOT_LAYER_ID) == null) {
+        val dotLayer = CircleLayer(USER_LOCATION_DOT_LAYER_ID, USER_LOCATION_SOURCE_ID).withProperties(
+            PropertyFactory.circleRadius(8.5f),
+            PropertyFactory.circleColor("#06D6A0"),
+            PropertyFactory.circleStrokeWidth(3f),
+            PropertyFactory.circleStrokeColor("#E6FBF6"),
+        )
+        style.addLayer(dotLayer)
     }
 }
 
@@ -493,18 +1151,4 @@ private fun findNearestPlace(clicked: LatLng, places: List<Place>): Place? {
         .filter { it.second <= thresholdDegrees }
         .minByOrNull { it.second }
         ?.first
-}
-
-@SuppressLint("MissingPermission")
-private fun centerOnApproximateLocation(context: Context, map: MapLibreMap?) {
-    if (map == null) return
-    val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
-    val loc = runCatching {
-        lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-            ?: lm.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER)
-    }.getOrNull() ?: return
-
-    map.animateCamera(
-        CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 13.0),
-    )
 }

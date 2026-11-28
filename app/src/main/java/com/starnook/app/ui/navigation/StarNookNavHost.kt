@@ -29,16 +29,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -47,8 +49,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.starnook.app.R
+import com.starnook.app.data.auth.AuthGateway
+import com.starnook.app.notifications.StarNookNotificationManager
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.StarNookViewModel
+import com.starnook.app.ui.components.AuthPromptSheet
 import com.starnook.app.ui.screens.AddCustomPlaceScreen
 import com.starnook.app.ui.screens.CollectionDetailScreen
 import com.starnook.app.ui.screens.DiscoverScreen
@@ -60,6 +66,7 @@ import com.starnook.app.ui.screens.PlaceDetailScreen
 import com.starnook.app.ui.screens.ProfileScreen
 import com.starnook.app.ui.screens.SearchScreen
 import com.starnook.app.ui.screens.SettingsScreen
+import com.starnook.app.ui.theme.BrandEmerald
 
 private object Routes {
     const val ONBOARDING = "onboarding"
@@ -68,12 +75,14 @@ private object Routes {
     const val LISTS = "lists"
     const val PROFILE = "profile"
     const val SEARCH = "search"
-    const val ADD_PLACE = "add_place"
+    const val ADD_PLACE = "add_place?placeId={placeId}"
     const val SETTINGS = "settings"
     const val PLACE_DETAIL = "place/{placeId}"
     const val LOG_VISIT = "log_visit/{placeId}?visitId={visitId}"
     const val COLLECTION_DETAIL = "collection/{collectionId}"
 
+    fun addPlace(placeId: String? = null) =
+        if (placeId == null) "add_place" else "add_place?placeId=$placeId"
     fun placeDetail(placeId: String) = "place/$placeId"
     fun logVisit(placeId: String, visitId: String? = null) =
         if (visitId == null) "log_visit/$placeId" else "log_visit/$placeId?visitId=$visitId"
@@ -91,7 +100,24 @@ private data class TopDestination(
 fun StarNookAppShell(
     state: StarNookUiState,
     viewModel: StarNookViewModel,
+    authGateway: AuthGateway,
+    notificationManager: StarNookNotificationManager,
+    pendingDeepLinkPlaceId: String? = null,
+    onConsumeDeepLink: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    var authPromptReason by remember { mutableStateOf<String?>(null) }
+    var pendingAuthAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun requireAuth(reason: String, action: () -> Unit) {
+        if (state.preferences.isSignedIn) {
+            action()
+        } else {
+            authPromptReason = reason
+            pendingAuthAction = action
+        }
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -112,231 +138,505 @@ fun StarNookAppShell(
         }
 
         val navController = rememberNavController()
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDest = navBackStackEntry?.destination
+        val navBackStackEntry by navController.currentBackStackEntryAsState()
+        val currentDest = navBackStackEntry?.destination
 
-    val topDestinations = listOf(
-        TopDestination(Routes.DISCOVER, "Discover", Icons.Rounded.Explore, Icons.Outlined.Explore),
-        TopDestination(Routes.MAP, "Map", Icons.Rounded.Map, Icons.Outlined.Map),
-        TopDestination(Routes.LISTS, "Lists", Icons.Rounded.Bookmarks, Icons.Outlined.Bookmarks),
-        TopDestination(Routes.PROFILE, "Profile", Icons.Rounded.Person, Icons.Outlined.Person),
-    )
-
-    val showBottomBar = topDestinations.any { dest ->
-        currentDest?.hierarchy?.any { it.route == dest.route } == true
-    }
-
-    fun navigateTopTab(route: String) {
-        navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
-
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                StarNookBottomBar(
-                    destinations = topDestinations,
-                    isSelected = { dest ->
-                        currentDest?.hierarchy?.any { it.route == dest.route } == true
-                    },
-                    onSelect = { dest -> navigateTopTab(dest.route) },
-                )
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Routes.DISCOVER,
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            composable(Routes.DISCOVER) {
-                DiscoverScreen(
-                    state = state,
-                    onOpenSearch = { navController.navigate(Routes.SEARCH) },
-                    onOpenAddPlace = { navController.navigate(Routes.ADD_PLACE) },
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                    onToggleSave = viewModel::toggleWantToTry,
-                    onSelectCategory = viewModel::selectCategoryFilter,
-                    onSelectCity = viewModel::selectCityFilter,
-                    onSelectPrice = viewModel::selectPriceFilter,
-                    onClearFilters = viewModel::clearFilters,
-                )
-            }
-
-            composable(Routes.MAP) {
-                MapScreen(
-                    state = state,
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                    onToggleSave = viewModel::toggleWantToTry,
-                )
-            }
-
-            composable(Routes.LISTS) {
-                ListsScreen(
-                    state = state,
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                    onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
-                    onToggleWantToTry = viewModel::toggleWantToTry,
-                    onLogVisit = { placeId -> navController.navigate(Routes.logVisit(placeId)) },
-                    onMoveRankedVisit = viewModel::moveRankedVisit,
-                    onCreateCollection = viewModel::createCollection,
-                    onOpenCollection = { navController.navigate(Routes.collectionDetail(it)) },
-                )
-            }
-
-            composable(Routes.PROFILE) {
-                ProfileScreen(
-                    state = state,
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
-                    onImportAvatar = viewModel::importPhoto,
-                    onUpdateProfile = viewModel::updateProfile,
-                )
-            }
-
-            composable(Routes.SEARCH) {
-                SearchScreen(
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onQueryChange = viewModel::updateSearchQuery,
-                    onSelectCategory = viewModel::selectCategoryFilter,
-                    onSelectCity = viewModel::selectCityFilter,
-                    onSelectPrice = viewModel::selectPriceFilter,
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                    onToggleSave = viewModel::toggleWantToTry,
-                    onOpenAddCustomPlace = { navController.navigate(Routes.ADD_PLACE) },
-                )
-            }
-
-            composable(Routes.ADD_PLACE) {
-                AddCustomPlaceScreen(
-                    defaultCity = state.preferences.homeCity,
-                    onBack = { navController.popBackStack() },
-                    onImportPhoto = viewModel::importPhoto,
-                    onCreatePlace = { name, cat, city, neighborhood, address, price, cuisines, desc, lat, lng, photos ->
-                        viewModel.addCustomPlace(
-                            name = name,
-                            category = cat,
-                            city = city,
-                            neighborhood = neighborhood,
-                            address = address,
-                            priceTier = price,
-                            cuisines = cuisines,
-                            description = desc,
-                            latitude = lat,
-                            longitude = lng,
-                            photoPaths = photos,
-                        ) { created ->
-                            navController.popBackStack()
-                            navController.navigate(Routes.placeDetail(created.id))
-                        }
-                    },
-                )
-            }
-
-            composable(
-                route = Routes.PLACE_DETAIL,
-                arguments = listOf(navArgument("placeId") { type = NavType.StringType }),
-            ) { entry ->
-                val placeId = entry.arguments?.getString("placeId").orEmpty()
-                PlaceDetailScreen(
-                    placeId = placeId,
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onToggleWantToTry = viewModel::toggleWantToTry,
-                    onLogOrEditVisit = { pId, vId -> navController.navigate(Routes.logVisit(pId, vId)) },
-                    onDeleteVisit = viewModel::deleteVisit,
-                    onToggleCollectionMembership = viewModel::toggleCollectionMembership,
-                    onCreateCollection = viewModel::createCollection,
-                    onAddComment = viewModel::addComment,
-                    onDeleteComment = viewModel::deleteComment,
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                )
-            }
-
-            composable(
-                route = Routes.LOG_VISIT,
-                arguments = listOf(
-                    navArgument("placeId") { type = NavType.StringType },
-                    navArgument("visitId") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    },
-                ),
-            ) { entry ->
-                val placeId = entry.arguments?.getString("placeId").orEmpty()
-                val visitId = entry.arguments?.getString("visitId")
-                LogVisitScreen(
-                    placeId = placeId,
-                    existingVisitId = visitId,
-                    state = state,
-                    onImportPhoto = viewModel::importPhoto,
-                    onSave = { exId, pId, date, tier, idx, dishes, tags, note, photos, companions ->
-                        viewModel.saveVisit(
-                            existingVisitId = exId,
-                            placeId = pId,
-                            visitedAtEpochMs = date,
-                            tier = tier,
-                            insertionIndexInTier = idx,
-                            favoriteDishes = dishes,
-                            tags = tags,
-                            privateNote = note,
-                            photoPaths = photos,
-                            companions = companions,
-                        ) {
-                            navController.popBackStack()
-                        }
-                    },
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable(
-                route = Routes.COLLECTION_DETAIL,
-                arguments = listOf(navArgument("collectionId") { type = NavType.StringType }),
-            ) { entry ->
-                val collectionId = entry.arguments?.getString("collectionId").orEmpty()
-                CollectionDetailScreen(
-                    collectionId = collectionId,
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
-                    onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
-                    onRemoveFromCollection = viewModel::toggleCollectionMembership,
-                    onRenameCollection = viewModel::renameCollection,
-                    onDeleteCollection = { id ->
-                        viewModel.deleteCollection(id) {
-                            navController.popBackStack()
-                        }
-                    },
-                )
-            }
-
-            composable(Routes.SETTINGS) {
-                SettingsScreen(
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onSetThemeMode = viewModel::setThemeMode,
-                    onExportBackupJson = viewModel::exportBackupJson,
-                    onImportBackupJson = viewModel::importBackupJson,
-                    onDeleteAllData = { onDone ->
-                        viewModel.deleteAllUserData {
-                            onDone()
-                        }
-                    },
-                )
+        LaunchedEffect(pendingDeepLinkPlaceId, state.placesById) {
+            val targetId = pendingDeepLinkPlaceId
+            if (!targetId.isNullOrBlank() && state.placesById.containsKey(targetId)) {
+                navController.navigate(Routes.placeDetail(targetId)) {
+                    launchSingleTop = true
+                }
+                onConsumeDeepLink()
             }
         }
-    }
+
+        val topDestinations = listOf(
+            TopDestination(Routes.DISCOVER, stringResource(R.string.nav_discover), Icons.Rounded.Explore, Icons.Outlined.Explore),
+            TopDestination(Routes.MAP, stringResource(R.string.nav_map), Icons.Rounded.Map, Icons.Outlined.Map),
+            TopDestination(Routes.LISTS, stringResource(R.string.nav_lists), Icons.Rounded.Bookmarks, Icons.Outlined.Bookmarks),
+            TopDestination(Routes.PROFILE, stringResource(R.string.nav_profile), Icons.Rounded.Person, Icons.Outlined.Person),
+        )
+
+        val showBottomBar = topDestinations.any { dest ->
+            currentDest?.hierarchy?.any { it.route == dest.route } == true
+        }
+
+        fun navigateTopTab(route: String) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
+        Scaffold(
+            bottomBar = {
+                if (showBottomBar) {
+                    StarNookBottomBar(
+                        destinations = topDestinations,
+                        isSelected = { dest ->
+                            currentDest?.hierarchy?.any { it.route == dest.route } == true
+                        },
+                        onSelect = { dest -> navigateTopTab(dest.route) },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = Routes.DISCOVER,
+                modifier = Modifier.padding(innerPadding),
+            ) {
+                composable(Routes.DISCOVER) {
+                    DiscoverScreen(
+                        state = state,
+                        onOpenSearch = { navController.navigate(Routes.SEARCH) },
+                        onOpenAddPlace = {
+                            requireAuth(context.getString(R.string.auth_reason_publish)) {
+                                navController.navigate(Routes.addPlace())
+                            }
+                        },
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onOpenSignIn = {
+                            authPromptReason = context.getString(R.string.auth_reason_connect)
+                            pendingAuthAction = null
+                        },
+                        onToggleSave = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_save)) {
+                                viewModel.toggleWantToTry(placeId)
+                            }
+                        },
+                        onToggleFavorite = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_favorite)) {
+                                viewModel.toggleFavorite(placeId)
+                            }
+                        },
+                        onSelectReaction = { placeId, emoji ->
+                            requireAuth(context.getString(R.string.auth_reason_react)) {
+                                viewModel.setReactionEmoji(placeId, emoji)
+                            }
+                        },
+                        onSelectStarRating = { placeId, stars, isSuperstar ->
+                            requireAuth(context.getString(R.string.auth_reason_rate)) {
+                                viewModel.setStarRating(placeId, stars, isSuperstar)
+                                if (isSuperstar && state.preferences.notifyReactionsAndComments) {
+                                    val spotName = state.placesById[placeId]?.name ?: context.getString(R.string.spot_fallback_name)
+                                    notificationManager.sendSocialActivityNotification(
+                                        title = context.getString(R.string.notif_social_superstar_title),
+                                        body = context.getString(R.string.notif_social_superstar_body, spotName),
+                                        enabled = true,
+                                    )
+                                }
+                            }
+                        },
+                        onToggleRepost = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_repost)) {
+                                viewModel.toggleRepost(placeId)
+                            }
+                        },
+                        onSelectCategory = viewModel::selectCategoryFilter,
+                        onSelectCity = viewModel::selectCityFilter,
+                        onSelectPrice = viewModel::selectPriceFilter,
+                        onClearFilters = viewModel::clearFilters,
+                        onToggleFollow = viewModel::toggleFollowHandle,
+                        onRefreshFeed = { city ->
+                            viewModel.syncLivePlacesForCity(city, autoOnlyIfSparse = false)
+                        },
+                        onAddComment = { placeId, body, parentCommentId ->
+                            requireAuth(context.getString(R.string.auth_reason_comment)) {
+                                viewModel.addComment(placeId, body, parentCommentId)
+                                if (state.preferences.notifyReactionsAndComments) {
+                                    val spotName = state.placesById[placeId]?.name ?: context.getString(R.string.spot_fallback_name)
+                                    notificationManager.sendSocialActivityNotification(
+                                        title = context.getString(R.string.notif_social_comment_title),
+                                        body = context.getString(R.string.notif_social_comment_body, spotName),
+                                        enabled = true,
+                                    )
+                                }
+                            }
+                        },
+                        onToggleCommentLike = viewModel::toggleCommentLike,
+                        onToggleCollectionMembership = { cId, pId ->
+                            requireAuth(context.getString(R.string.auth_reason_collections)) {
+                                viewModel.toggleCollectionMembership(cId, pId)
+                            }
+                        },
+                        onHidePlace = viewModel::hidePlace,
+                        onBlockHandle = viewModel::blockHandle,
+                        onReportPost = { targetName, reason, details ->
+                            viewModel.submitViolationReport(targetName, reason, details) {}
+                        },
+                    )
+                }
+
+                composable(Routes.MAP) {
+                    MapScreen(
+                        state = state,
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onToggleSave = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_map_save)) {
+                                viewModel.toggleWantToTry(placeId)
+                            }
+                        },
+                        onSyncLiveCity = { city, autoIfSparse ->
+                            viewModel.syncLivePlacesForCity(city, autoIfSparse)
+                        },
+                        onSyncLiveArea = { lat, lng, city ->
+                            viewModel.syncLivePlacesForArea(lat, lng, city)
+                        },
+                        onDismissSyncMessage = viewModel::clearLiveSyncMessage,
+                    )
+                }
+
+                composable(Routes.LISTS) {
+                    ListsScreen(
+                        state = state,
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
+                        onToggleWantToTry = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_want_list)) {
+                                viewModel.toggleWantToTry(placeId)
+                            }
+                        },
+                        onLogVisit = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_log_visit)) {
+                                navController.navigate(Routes.logVisit(placeId))
+                            }
+                        },
+                        onMoveRankedVisit = viewModel::moveRankedVisit,
+                        onCreateCollection = { title, desc, color ->
+                            requireAuth(context.getString(R.string.auth_reason_create_collections)) {
+                                viewModel.createCollection(title, desc, color)
+                            }
+                        },
+                        onOpenCollection = { navController.navigate(Routes.collectionDetail(it)) },
+                    )
+                }
+
+                composable(Routes.PROFILE) {
+                    ProfileScreen(
+                        state = state,
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
+                        onOpenAddPlace = {
+                            requireAuth(context.getString(R.string.auth_reason_publish)) {
+                                navController.navigate(Routes.addPlace())
+                            }
+                        },
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onOpenSignIn = {
+                            authPromptReason = context.getString(R.string.auth_reason_sign_in_providers)
+                            pendingAuthAction = null
+                        },
+                        onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
+                        onCropAndSaveAvatar = viewModel::importCroppedAvatar,
+                        onUpdateProfile = viewModel::updateProfile,
+                    )
+                }
+
+                composable(Routes.SEARCH) {
+                    SearchScreen(
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onQueryChange = viewModel::updateSearchQuery,
+                        onSelectCategory = viewModel::selectCategoryFilter,
+                        onSelectCity = viewModel::selectCityFilter,
+                        onSelectPrice = viewModel::selectPriceFilter,
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onToggleSave = { placeId ->
+                            requireAuth(context.getString(R.string.auth_reason_save)) {
+                                viewModel.toggleWantToTry(placeId)
+                            }
+                        },
+                        onOpenAddCustomPlace = {
+                            requireAuth(context.getString(R.string.auth_reason_publish)) {
+                                navController.navigate(Routes.addPlace())
+                            }
+                        },
+                        onSearchLiveOnline = viewModel::searchLivePlacesOnline,
+                        onDismissSyncMessage = viewModel::clearLiveSyncMessage,
+                    )
+                }
+
+                composable(
+                    route = Routes.ADD_PLACE,
+                    arguments = listOf(
+                        navArgument("placeId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) { entry ->
+                    val editPlaceId = entry.arguments?.getString("placeId")
+                    val existingPlace = editPlaceId?.let { state.placesById[it] }
+                    AddCustomPlaceScreen(
+                        defaultCity = state.preferences.homeCity,
+                        themeMode = state.preferences.themeMode,
+                        existingPlace = existingPlace,
+                        onBack = { navController.popBackStack() },
+                        onImportPhoto = viewModel::importPhoto,
+                        onSavePlace = { name, cats, city, neighborhood, address, price, cuisines, desc, lat, lng, photos ->
+                            if (existingPlace != null) {
+                                viewModel.updateCustomPlace(
+                                    placeId = existingPlace.id,
+                                    name = name,
+                                    categories = cats,
+                                    city = city,
+                                    neighborhood = neighborhood,
+                                    address = address,
+                                    priceTier = price,
+                                    cuisines = cuisines,
+                                    description = desc,
+                                    latitude = lat,
+                                    longitude = lng,
+                                    photoPaths = photos,
+                                ) {
+                                    navController.popBackStack()
+                                }
+                            } else {
+                                viewModel.addCustomPlace(
+                                    name = name,
+                                    categories = cats,
+                                    city = city,
+                                    neighborhood = neighborhood,
+                                    address = address,
+                                    priceTier = price,
+                                    cuisines = cuisines,
+                                    description = desc,
+                                    latitude = lat,
+                                    longitude = lng,
+                                    photoPaths = photos,
+                                ) { created ->
+                                    if (state.preferences.notifyNearbySpots) {
+                                        notificationManager.sendNearbySpotNotification(
+                                            placeName = created.name,
+                                            areaLabel = created.city,
+                                            enabled = true,
+                                        )
+                                    }
+                                    navController.popBackStack()
+                                    navController.navigate(Routes.placeDetail(created.id))
+                                }
+                            }
+                        },
+                    )
+                }
+
+                composable(
+                    route = Routes.PLACE_DETAIL,
+                    arguments = listOf(navArgument("placeId") { type = NavType.StringType }),
+                ) { entry ->
+                    val placeId = entry.arguments?.getString("placeId").orEmpty()
+                    LaunchedEffect(placeId) {
+                        viewModel.refreshPlaceCommentsFromCloud(placeId)
+                    }
+                    PlaceDetailScreen(
+                        placeId = placeId,
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onToggleWantToTry = { id ->
+                            requireAuth(context.getString(R.string.auth_reason_save)) {
+                                viewModel.toggleWantToTry(id)
+                            }
+                        },
+                        onLogOrEditVisit = { pId, vId ->
+                            requireAuth(context.getString(R.string.auth_reason_log_visit)) {
+                                navController.navigate(Routes.logVisit(pId, vId))
+                            }
+                        },
+                        onDeleteVisit = viewModel::deleteVisit,
+                        onToggleCollectionMembership = { cId, pId ->
+                            requireAuth(context.getString(R.string.auth_reason_collections)) {
+                                viewModel.toggleCollectionMembership(cId, pId)
+                            }
+                        },
+                        onCreateCollection = { t, d, hex ->
+                            requireAuth(context.getString(R.string.auth_reason_create_collections)) {
+                                viewModel.createCollection(t, d, hex)
+                            }
+                        },
+                        onAddComment = { pId, body, parentCommentId ->
+                            requireAuth(context.getString(R.string.auth_reason_comment)) {
+                                viewModel.addComment(pId, body, parentCommentId)
+                                if (state.preferences.notifyReactionsAndComments) {
+                                    val spotName = state.placesById[pId]?.name ?: context.getString(R.string.spot_fallback_name)
+                                    notificationManager.sendSocialActivityNotification(
+                                        title = context.getString(R.string.notif_social_comment_title),
+                                        body = context.getString(R.string.notif_social_comment_body, spotName),
+                                        enabled = true,
+                                    )
+                                }
+                            }
+                        },
+                        onDeleteComment = viewModel::deleteComment,
+                        onToggleCommentLike = viewModel::toggleCommentLike,
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onEditCustomPlace = { id ->
+                            requireAuth(context.getString(R.string.auth_reason_edit_place)) {
+                                navController.navigate(Routes.addPlace(id))
+                            }
+                        },
+                        onDeleteCustomPlace = { id ->
+                            viewModel.deleteCustomPlace(id) {
+                                navController.popBackStack()
+                            }
+                        },
+                        onReportPlace = viewModel::submitViolationReport,
+                    )
+                }
+
+                composable(
+                    route = Routes.LOG_VISIT,
+                    arguments = listOf(
+                        navArgument("placeId") { type = NavType.StringType },
+                        navArgument("visitId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) { entry ->
+                    val placeId = entry.arguments?.getString("placeId").orEmpty()
+                    val visitId = entry.arguments?.getString("visitId")
+                    LogVisitScreen(
+                        placeId = placeId,
+                        existingVisitId = visitId,
+                        state = state,
+                        onImportPhoto = viewModel::importPhoto,
+                        onSave = { exId, pId, date, tier, idx, dishes, tags, note, photos, companions ->
+                            viewModel.saveVisit(
+                                existingVisitId = exId,
+                                placeId = pId,
+                                visitedAtEpochMs = date,
+                                tier = tier,
+                                insertionIndexInTier = idx,
+                                favoriteDishes = dishes,
+                                tags = tags,
+                                privateNote = note,
+                                photoPaths = photos,
+                                companions = companions,
+                            ) {
+                                navController.popBackStack()
+                            }
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = Routes.COLLECTION_DETAIL,
+                    arguments = listOf(navArgument("collectionId") { type = NavType.StringType }),
+                ) { entry ->
+                    val collectionId = entry.arguments?.getString("collectionId").orEmpty()
+                    CollectionDetailScreen(
+                        collectionId = collectionId,
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onGoToDiscover = { navigateTopTab(Routes.DISCOVER) },
+                        onRemoveFromCollection = viewModel::toggleCollectionMembership,
+                        onRenameCollection = viewModel::renameCollection,
+                        onDeleteCollection = { id ->
+                            viewModel.deleteCollection(id) {
+                                navController.popBackStack()
+                            }
+                        },
+                    )
+                }
+
+                composable(Routes.SETTINGS) {
+                    SettingsScreen(
+                        state = state,
+                        notificationManager = notificationManager,
+                        onBack = { navController.popBackStack() },
+                        onOpenSignIn = {
+                            authPromptReason = "Link or switch your verified starnook account"
+                            pendingAuthAction = null
+                        },
+                        onSignOut = viewModel::signOut,
+                        onSetThemeMode = viewModel::setThemeMode,
+                        onSetAppLanguage = viewModel::setAppLanguage,
+                        onUpdateSettingsPreferences = { isPrivate, showTaste, nearby, reactions, weekly, homeCity, cats ->
+                            viewModel.updateSettingsPreferences(
+                                isPrivateAccount = isPrivate,
+                                showTasteScoreOnProfile = showTaste,
+                                notifyNearbySpots = nearby,
+                                notifyReactionsAndComments = reactions,
+                                notifyWeeklyRecap = weekly,
+                                homeCity = homeCity,
+                                preferredCategories = cats,
+                            )
+                        },
+                        onSetTwoFactorEnabled = viewModel::setTwoFactorEnabled,
+                        onUpdateLabsSettings = viewModel::updateLabsSettings,
+                        onSubmitViolationReport = viewModel::submitViolationReport,
+                        onClearImageCache = viewModel::clearImageCache,
+                        onExportBackupJson = viewModel::exportBackupJson,
+                        onImportBackupJson = viewModel::importBackupJson,
+                        onDeleteAllData = { onDone ->
+                            viewModel.deleteAllUserData {
+                                onDone()
+                            }
+                        },
+                        onUnblockHandle = viewModel::unblockHandle,
+                        onRestoreHiddenPlaces = viewModel::restoreHiddenPlaces,
+                    )
+                }
+            }
+        }
+
+        val reason = authPromptReason
+        if (reason != null) {
+            AuthPromptSheet(
+                actionReason = reason,
+                linkedAccounts = state.preferences.linkedAccounts,
+                defaultHomeCity = state.preferences.homeCity,
+                authGateway = authGateway,
+                onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
+                onCropAndSaveAvatar = viewModel::importCroppedAvatar,
+                onSwitchAccount = { account ->
+                    val queued = pendingAuthAction
+                    authPromptReason = null
+                    pendingAuthAction = null
+                    viewModel.switchAccount(account) {
+                        queued?.invoke()
+                    }
+                },
+                onDismiss = {
+                    authPromptReason = null
+                    pendingAuthAction = null
+                },
+                onCompleteVerifiedSignIn = { provider, name, handle, identifier, avatarPath, homeCity, categories, verifiedAt, isBackendVerified ->
+                    val queued = pendingAuthAction
+                    authPromptReason = null
+                    pendingAuthAction = null
+                    viewModel.signIn(
+                        provider = provider,
+                        displayName = name,
+                        handle = handle,
+                        identifier = identifier,
+                        avatarPath = avatarPath,
+                        homeCity = homeCity,
+                        preferredCategories = categories,
+                        verifiedAtEpochMs = verifiedAt,
+                        isBackendVerified = isBackendVerified,
+                    ) {
+                        queued?.invoke()
+                    }
+                },
+            )
+        }
     }
 }
 
+/**
+ * Sleek Instagram-style bottom bar: icons ONLY (no visible text labels),
+ * preserving contentDescription semantics for accessibility and UI tests.
+ */
 @Composable
 private fun StarNookBottomBar(
     destinations: List<TopDestination>,
@@ -350,13 +650,13 @@ private fun StarNookBottomBar(
         Column {
             HorizontalDivider(
                 thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(60.dp)
+                    .height(54.dp)
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
@@ -375,7 +675,7 @@ private fun StarNookBottomBar(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                             ) { onSelect(dest) }
-                            .padding(vertical = 6.dp),
+                            .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -383,24 +683,14 @@ private fun StarNookBottomBar(
                             imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
                             contentDescription = dest.label,
                             tint = tint,
-                            modifier = Modifier.size(25.dp),
+                            modifier = Modifier.size(27.dp),
                         )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = dest.label,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            ),
-                            color = tint,
-                            maxLines = 1,
-                        )
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(4.dp))
                         if (selected) {
                             Box(
                                 modifier = Modifier
                                     .size(4.dp)
-                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                    .background(BrandEmerald, CircleShape),
                             )
                         } else {
                             Spacer(Modifier.height(4.dp))

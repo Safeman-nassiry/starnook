@@ -25,6 +25,19 @@ class StarNookConverters {
     fun toPlaceCategory(value: String): PlaceCategory = PlaceCategory.valueOf(value)
 
     @TypeConverter
+    fun fromPlaceCategoryList(list: List<PlaceCategory>): String =
+        json.encodeToString(list.map { it.name })
+
+    @TypeConverter
+    fun toPlaceCategoryList(value: String): List<PlaceCategory> =
+        if (value.isBlank()) {
+            emptyList()
+        } else {
+            json.decodeFromString<List<String>>(value)
+                .mapNotNull { runCatching { PlaceCategory.valueOf(it) }.getOrNull() }
+        }
+
+    @TypeConverter
     fun fromPriceTier(value: PriceTier): String = value.name
 
     @TypeConverter

@@ -3,7 +3,7 @@
 -renamesourcefileattribute SourceFile
 
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -18,3 +18,26 @@
 -keepclasseswithmembers class com.starnook.app.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Room Database Entities & DAOs
+-keep class com.starnook.app.data.local.** { *; }
+-dontwarn androidx.room.**
+
+# MapLibre Native SDK & Annotations
+-keep class org.maplibre.** { *; }
+-dontwarn org.maplibre.**
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}
+
+# Coil 3 & OkHttp
+-dontwarn coil3.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+
+# WorkManager & ExifInterface
+-keepnames class * extends androidx.work.ListenableWorker
+-keepclassmembers class * extends androidx.work.WorkerParameters { *; }
+-dontwarn androidx.work.**
+-keep class com.starnook.app.core.** { *; }
+-keep class com.starnook.app.data.repository.VerifiedBackupEnvelope { *; }

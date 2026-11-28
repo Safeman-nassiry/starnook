@@ -1,22 +1,121 @@
 package com.starnook.app
 
 import android.content.Context
+import com.starnook.app.core.AndroidKeystoreTokenStorage
+import com.starnook.app.core.CostAndQuotaGuard
+import com.starnook.app.core.ErrorTracker
+import com.starnook.app.core.SessionTokenStorage
+import com.starnook.app.core.SlidingWindowRateLimiter
+import com.starnook.app.data.auth.AuthGateway
+import com.starnook.app.data.auth.SandboxAuthVerificationManager
+import com.starnook.app.data.auth.SupabaseAuthGateway
 import com.starnook.app.data.local.ImageStorageManager
 import com.starnook.app.data.local.PreferencesStore
 import com.starnook.app.data.local.StarNookDatabase
+import com.starnook.app.data.remote.LivePlaceDiscoveryService
 import com.starnook.app.data.repository.StarNookRepository
+import com.starnook.app.data.sync.CloudSyncGateway
+import com.starnook.app.data.sync.LocalOnlySyncGateway
+import com.starnook.app.data.sync.SupabaseCloudSyncGateway
+import com.starnook.app.notifications.StarNookNotificationManager
+import okhttp3.Cache
+import okhttp3.OkHttpClient
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 class StarNookAppContainer(context: Context) {
     private val appContext = context.applicationContext
-    val database: StarNookDatabase by lazy { StarNookDatabase.build(appContext) }
+
+    val rateLimiter: SlidingWindowRateLimiter by lazy { SlidingWindowRateLimiter() }
+    val quotaGuard: CostAndQuotaGuard by lazy { CostAndQuotaGuard() }
+    val errorTracker: ErrorTracker by lazy { ErrorTracker(appContext) }
+    val sessionTokenStorage: SessionTokenStorage by lazy { AndroidKeystoreTokenStorage(appContext) }
+
+    val sharedHttpClient: OkHttpClient by lazy {
+        val httpCacheDir = File(appContext.cacheDir, "http_cache")
+        OkHttpClient.Builder()
+            .cache(Cache(httpCacheDir, 15L * 1024L * 1024L))
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(12, TimeUnit.SECONDS)
+            .callTimeout(18, TimeUnit.SECONDS)
+            .build()
+    }
+
+    val database: StarNookDatabase by lazy {
+        StarNookDatabase.build(appContext) {
+            // Query callback notifies telemetry of query execution; lightweight counter increment
+            quotaGuard.recordSqlQueryDuration(1L)
+        }
+    }
+
     val preferencesStore: PreferencesStore by lazy { PreferencesStore(appContext) }
-    val imageStorageManager: ImageStorageManager by lazy { ImageStorageManager(appContext) }
+
+    val imageStorageManager: ImageStorageManager by lazy {
+        ImageStorageManager(
+            context = appContext,
+            rateLimiter = rateLimiter,
+            quotaGuard = quotaGuard,
+            errorTracker = errorTracker,
+        )
+    }
+
+    val notificationManager: StarNookNotificationManager by lazy { StarNookNotificationManager(appContext) }
+
+    val liveDiscoveryService: LivePlaceDiscoveryService by lazy {
+        LivePlaceDiscoveryService(
+            httpClient = sharedHttpClient,
+            rateLimiter = rateLimiter,
+            quotaGuard = quotaGuard,
+            errorTracker = errorTracker,
+        )
+    }
+
+    private val isSupabaseConfigured: Boolean
+        get() = BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_ANON_KEY.isNotBlank()
+
+    val cloudSyncGateway: CloudSyncGateway by lazy {
+        if (isSupabaseConfigured) {
+            SupabaseCloudSyncGateway(
+                supabaseUrl = BuildConfig.SUPABASE_URL,
+                supabaseAnonKey = BuildConfig.SUPABASE_ANON_KEY,
+                tokenStorage = sessionTokenStorage,
+                httpClient = sharedHttpClient,
+                quotaGuard = quotaGuard,
+                errorTracker = errorTracker,
+            )
+        } else {
+            LocalOnlySyncGateway()
+        }
+    }
+
+    val authGateway: AuthGateway by lazy {
+        if (isSupabaseConfigured) {
+            SupabaseAuthGateway(
+                supabaseUrl = BuildConfig.SUPABASE_URL,
+                supabaseAnonKey = BuildConfig.SUPABASE_ANON_KEY,
+                tokenStorage = sessionTokenStorage,
+                httpClient = sharedHttpClient,
+                rateLimiter = rateLimiter,
+                quotaGuard = quotaGuard,
+                errorTracker = errorTracker,
+            )
+        } else {
+            SandboxAuthVerificationManager(
+                allowSandbox = BuildConfig.ALLOW_SANDBOX_AUTH,
+                rateLimiter = rateLimiter,
+            )
+        }
+    }
+
     val repository: StarNookRepository by lazy {
         StarNookRepository(
             context = appContext,
             database = database,
             preferencesStore = preferencesStore,
             imageStorage = imageStorageManager,
+            liveDiscoveryService = liveDiscoveryService,
+            rateLimiter = rateLimiter,
+            errorTracker = errorTracker,
         )
     }
 }

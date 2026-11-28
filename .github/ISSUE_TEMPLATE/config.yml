@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Landing Page & Privacy Docs
+    url: https://safeman-nassiry.github.io/starnook/
+    about: Preview StarNook screens, privacy policy, and data deletion documentation.
+  - name: Latest Signed Release (APK)
+    url: https://github.com/Safeman-nassiry/starnook/releases/latest
+    about: Download the latest signed Android Release APK directly.

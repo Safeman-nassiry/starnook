@@ -91,4 +91,18 @@ data class PlaceComment(
     val authorHandle: String,
     val body: String,
     val createdAtEpochMs: Long,
+    val parentCommentId: String? = null,
+    val likeCount: Int = 0,
+    val isLikedByMe: Boolean = false,
+)
+
+@Serializable
+data class PostInteraction(
+    val placeId: String,
+    val isFavorited: Boolean = false,
+    val reactionEmoji: String? = null,
+    val starRating: Int? = null,
+    val isSuperstar: Boolean = false,
+    val isReposted: Boolean = false,
+    val updatedAtEpochMs: Long = 0L,
 )

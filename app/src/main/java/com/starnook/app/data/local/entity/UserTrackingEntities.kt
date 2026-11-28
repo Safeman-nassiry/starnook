@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import com.starnook.app.domain.model.CollectionMembership
 import com.starnook.app.domain.model.PlaceCollection
 import com.starnook.app.domain.model.PlaceComment
+import com.starnook.app.domain.model.PostInteraction
 import com.starnook.app.domain.model.RankingTier
 import com.starnook.app.domain.model.SavedPlace
 import com.starnook.app.domain.model.Visit
@@ -177,7 +178,11 @@ data class CollectionMembershipEntity(
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index(value = ["placeId", "createdAtEpochMs"])],
+    indices = [
+        Index(value = ["placeId", "createdAtEpochMs"]),
+        Index(value = ["parentCommentId"]),
+        Index(value = ["authorHandle"]),
+    ],
 )
 data class PlaceCommentEntity(
     @PrimaryKey val id: String,
@@ -186,6 +191,9 @@ data class PlaceCommentEntity(
     val authorHandle: String,
     val body: String,
     val createdAtEpochMs: Long,
+    val parentCommentId: String? = null,
+    val likeCount: Int = 0,
+    val isLikedByMe: Boolean = false,
 ) {
     fun toDomain() = PlaceComment(
         id = id,
@@ -194,6 +202,9 @@ data class PlaceCommentEntity(
         authorHandle = authorHandle,
         body = body,
         createdAtEpochMs = createdAtEpochMs,
+        parentCommentId = parentCommentId,
+        likeCount = likeCount,
+        isLikedByMe = isLikedByMe,
     )
 
     companion object {
@@ -204,6 +215,57 @@ data class PlaceCommentEntity(
             authorHandle = comment.authorHandle,
             body = comment.body,
             createdAtEpochMs = comment.createdAtEpochMs,
+            parentCommentId = comment.parentCommentId,
+            likeCount = comment.likeCount,
+            isLikedByMe = comment.isLikedByMe,
+        )
+    }
+}
+
+@Entity(
+    tableName = "post_interactions",
+    foreignKeys = [
+        ForeignKey(
+            entity = PlaceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["placeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["updatedAtEpochMs"]),
+        Index(value = ["isReposted"]),
+        Index(value = ["isFavorited"]),
+    ],
+)
+data class PostInteractionEntity(
+    @PrimaryKey val placeId: String,
+    val isFavorited: Boolean,
+    val reactionEmoji: String?,
+    val starRating: Int?,
+    val isSuperstar: Boolean,
+    val isReposted: Boolean,
+    val updatedAtEpochMs: Long,
+) {
+    fun toDomain() = PostInteraction(
+        placeId = placeId,
+        isFavorited = isFavorited,
+        reactionEmoji = reactionEmoji,
+        starRating = starRating,
+        isSuperstar = isSuperstar,
+        isReposted = isReposted,
+        updatedAtEpochMs = updatedAtEpochMs,
+    )
+
+    companion object {
+        fun fromDomain(interaction: PostInteraction) = PostInteractionEntity(
+            placeId = interaction.placeId,
+            isFavorited = interaction.isFavorited,
+            reactionEmoji = interaction.reactionEmoji,
+            starRating = interaction.starRating,
+            isSuperstar = interaction.isSuperstar,
+            isReposted = interaction.isReposted,
+            updatedAtEpochMs = interaction.updatedAtEpochMs,
         )
     }
 }

@@ -10,16 +10,77 @@ enum class ThemeMode {
 }
 
 @Serializable
+enum class AppLanguage(val languageTag: String?, val nativeLabel: String) {
+    SYSTEM(null, "System"),
+    ARABIC("ar", "العربية"),
+    FRENCH("fr", "Français"),
+    ENGLISH("en", "English"),
+}
+
+@Serializable
+enum class AuthProvider(val displayName: String) {
+    GUEST("Guest"),
+    GOOGLE("Google"),
+    GMAIL("Gmail"),
+    FACEBOOK("Facebook"),
+    PHONE("Phone"),
+}
+
+@Serializable
+data class LinkedAccount(
+    val provider: AuthProvider,
+    val identifier: String,
+    val displayName: String,
+    val handle: String,
+    val avatarPath: String? = null,
+    val isVerified: Boolean = true,
+    val linkedAtEpochMs: Long = 0L,
+)
+
+@Serializable
+data class ViolationReport(
+    val id: String,
+    val targetName: String,
+    val reason: String,
+    val details: String,
+    val createdAtEpochMs: Long,
+    val status: String = "Under review",
+)
+
+@Serializable
 data class UserPreferences(
     val onboardingCompleted: Boolean = false,
+    val authProvider: AuthProvider = AuthProvider.GUEST,
+    val authIdentifier: String? = null,
+    val isVerified: Boolean = false,
+    val verifiedAtEpochMs: Long? = null,
+    val twoFactorEnabled: Boolean = false,
+    val linkedAccounts: List<LinkedAccount> = emptyList(),
     val displayName: String = "Food Explorer",
     val handle: String = "@explorer",
     val bio: String = "Collecting favorite cafés, bakeries, and hidden tables.",
-    val homeCity: String = "Casablanca",
+    val homeCity: String = "Rabat",
     val avatarPath: String? = null,
     val preferredCategories: Set<PlaceCategory> = emptySet(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-)
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val isPrivateAccount: Boolean = false,
+    val showTasteScoreOnProfile: Boolean = true,
+    val notifyNearbySpots: Boolean = true,
+    val notifyReactionsAndComments: Boolean = true,
+    val notifyWeeklyRecap: Boolean = false,
+    val labsSmartTasteInsights: Boolean = true,
+    val labsMapHeatmapPreview: Boolean = false,
+    val labsSparkleEffects: Boolean = true,
+    val followedHandles: Set<String> = emptySet(),
+    val blockedHandles: Set<String> = emptySet(),
+    val hiddenPlaceIds: Set<String> = emptySet(),
+    val reports: List<ViolationReport> = emptyList(),
+    val communitySeedVersion: Int = 0,
+) {
+    val isSignedIn: Boolean
+        get() = authProvider != AuthProvider.GUEST
+}
 
 data class CategoryBreakdownItem(
     val category: PlaceCategory,
@@ -46,7 +107,7 @@ data class TasteProfileSummary(
 
 @Serializable
 data class StarNookBackupPayload(
-    val schemaVersion: Int = 2,
+    val schemaVersion: Int = 3,
     val exportedAtEpochMs: Long,
     val preferences: UserPreferences,
     val customPlaces: List<Place>,
@@ -55,4 +116,5 @@ data class StarNookBackupPayload(
     val collections: List<PlaceCollection>,
     val collectionMemberships: List<CollectionMembership>,
     val comments: List<PlaceComment> = emptyList(),
+    val postInteractions: List<PostInteraction> = emptyList(),
 )

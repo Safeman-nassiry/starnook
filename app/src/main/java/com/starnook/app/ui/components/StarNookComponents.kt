@@ -47,8 +47,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,15 +61,57 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.starnook.app.R
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PlaceWithUserState
 import com.starnook.app.domain.model.RankingTier
+import com.starnook.app.ui.feed.FeaturedExperienceFeed
+import com.starnook.app.ui.i18n.localizedCategoryLabel
 import com.starnook.app.ui.theme.ScoreMutedLight
 import com.starnook.app.ui.theme.ScoreSaffronLight
 import com.starnook.app.ui.theme.ScoreSageLight
 import java.io.File
 import java.util.Locale
+
+@Composable
+fun StarNookBrandWordmark(
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onBackground,
+) {
+    Image(
+        painter = painterResource(id = R.drawable.ic_starnook_wordmark),
+        contentDescription = "starnook",
+        colorFilter = ColorFilter.tint(tint),
+        contentScale = ContentScale.Fit,
+        modifier = modifier.height(25.dp),
+    )
+}
+
+fun isRemoteImageUrl(path: String?): Boolean =
+    !path.isNullOrBlank() && (path.startsWith("https://", ignoreCase = true) || path.startsWith("http://", ignoreCase = true))
+
+@Composable
+fun rememberStarnookImageRequest(path: String): ImageRequest {
+    val context = LocalContext.current
+    return androidx.compose.runtime.remember(path) {
+        val builder = ImageRequest.Builder(context)
+            .data(if (isRemoteImageUrl(path)) path else File(path))
+            .crossfade(true)
+        if (isRemoteImageUrl(path)) {
+            builder.httpHeaders(
+                NetworkHeaders.Builder()
+                    .set("User-Agent", "starnook/1.0 (Android)")
+                    .build(),
+            )
+        }
+        builder.build()
+    }
+}
 
 fun PlaceCategory.iconVector(): ImageVector = when (this) {
     PlaceCategory.CAFE -> Icons.Outlined.Coffee
@@ -88,9 +135,10 @@ fun PersonalScoreBadge(
         else -> ScoreMutedLight
     }
     val formatted = String.format(Locale.US, "%.1f", score)
+    val scoreDesc = stringResource(R.string.cd_personal_score, formatted)
     Surface(
         modifier = modifier.semantics {
-            contentDescription = "Personal score $formatted out of 10"
+            contentDescription = scoreDesc
         },
         shape = RoundedCornerShape(50),
         color = badgeColor,
@@ -124,9 +172,22 @@ fun PlaceArtworkBanner(
         ),
         contentAlignment = Alignment.Center,
     ) {
-        if (!userPhotoPath.isNullOrBlank() && File(userPhotoPath).exists()) {
+        val hasLocal = !userPhotoPath.isNullOrBlank() && !isRemoteImageUrl(userPhotoPath) && File(userPhotoPath).exists()
+        val hasRemote = isRemoteImageUrl(userPhotoPath)
+        val bundledRes = FeaturedExperienceFeed.fallbackDrawableFor(place)
+        if (hasLocal || hasRemote) {
+            val fallbackPainter = bundledRes?.let { painterResource(id = it) }
             AsyncImage(
-                model = File(userPhotoPath),
+                model = rememberStarnookImageRequest(userPhotoPath!!),
+                contentDescription = place.name,
+                contentScale = ContentScale.Crop,
+                placeholder = fallbackPainter,
+                error = fallbackPainter,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (bundledRes != null) {
+            Image(
+                painter = painterResource(id = bundledRes),
                 contentDescription = place.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -218,7 +279,7 @@ fun PlaceDiscoveryCard(
                             color = Color.Black.copy(alpha = 0.42f),
                         ) {
                             Text(
-                                text = place.category.displayName,
+                                text = place.communityRating?.let { "★ $it" } ?: place.localizedCategoryLabel(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -308,9 +369,9 @@ fun EmptyStateView(
     icon: ImageVector,
     title: String,
     message: String,
+    modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -383,7 +444,7 @@ fun ConfirmDestructiveDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

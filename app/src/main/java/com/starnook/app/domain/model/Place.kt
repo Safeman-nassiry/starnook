@@ -37,6 +37,7 @@ data class Place(
     val id: String,
     val name: String,
     val category: PlaceCategory,
+    val categories: List<PlaceCategory> = emptyList(),
     val cuisines: List<String>,
     val tags: List<String>,
     val countryCode: String,
@@ -56,7 +57,16 @@ data class Place(
     val sourceExternalId: String? = null,
     val createdAtEpochMs: Long = 0L,
     val photoPaths: List<String> = emptyList(),
+    val communityRating: Double? = null,
+    val communityReviewCount: Int? = null,
+    val ratingSource: String? = null,
 ) {
+    fun allCategories(): List<PlaceCategory> =
+        if (categories.isNotEmpty()) categories else listOf(category)
+
+    fun categoryLabel(): String =
+        allCategories().joinToString(" · ") { it.displayName }
+
     fun locationLabel(): String =
         if (neighborhood.isBlank() || neighborhood.equals(city, ignoreCase = true)) {
             city

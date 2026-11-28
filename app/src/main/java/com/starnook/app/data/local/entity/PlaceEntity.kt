@@ -14,12 +14,17 @@ import com.starnook.app.domain.model.PriceTier
         Index(value = ["city"]),
         Index(value = ["category"]),
         Index(value = ["name"]),
+        Index(value = ["source"]),
+        Index(value = ["communityRating"]),
+        Index(value = ["createdAtEpochMs"]),
+        Index(value = ["city", "category"]),
     ],
 )
 data class PlaceEntity(
     @PrimaryKey val id: String,
     val name: String,
     val category: PlaceCategory,
+    val categories: List<PlaceCategory> = emptyList(),
     val cuisines: List<String>,
     val tags: List<String>,
     val countryCode: String,
@@ -39,11 +44,15 @@ data class PlaceEntity(
     val sourceExternalId: String?,
     val createdAtEpochMs: Long,
     val photoPaths: List<String> = emptyList(),
+    val communityRating: Double? = null,
+    val communityReviewCount: Int? = null,
+    val ratingSource: String? = null,
 ) {
     fun toDomain(): Place = Place(
         id = id,
         name = name,
         category = category,
+        categories = if (categories.isNotEmpty()) categories else listOf(category),
         cuisines = cuisines,
         tags = tags,
         countryCode = countryCode,
@@ -63,6 +72,9 @@ data class PlaceEntity(
         sourceExternalId = sourceExternalId,
         createdAtEpochMs = createdAtEpochMs,
         photoPaths = photoPaths,
+        communityRating = communityRating,
+        communityReviewCount = communityReviewCount,
+        ratingSource = ratingSource,
     )
 
     companion object {
@@ -70,6 +82,7 @@ data class PlaceEntity(
             id = place.id,
             name = place.name,
             category = place.category,
+            categories = place.allCategories(),
             cuisines = place.cuisines,
             tags = place.tags,
             countryCode = place.countryCode,
@@ -89,6 +102,9 @@ data class PlaceEntity(
             sourceExternalId = place.sourceExternalId,
             createdAtEpochMs = place.createdAtEpochMs,
             photoPaths = place.photoPaths,
+            communityRating = place.communityRating,
+            communityReviewCount = place.communityReviewCount,
+            ratingSource = place.ratingSource,
         )
     }
 }

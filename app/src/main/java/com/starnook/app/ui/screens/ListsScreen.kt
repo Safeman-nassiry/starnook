@@ -56,15 +56,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.starnook.app.R
 import com.starnook.app.domain.model.PlaceCollection
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.components.ConfirmDestructiveDialog
 import com.starnook.app.ui.components.EmptyStateView
 import com.starnook.app.ui.components.PersonalScoreBadge
 import com.starnook.app.ui.components.PlaceArtworkBanner
+import com.starnook.app.ui.i18n.localizedCategoryLabel
+import com.starnook.app.ui.i18n.localizedName
 
 @Composable
 fun ListsScreen(
@@ -91,13 +96,13 @@ fun ListsScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text("Your Lists", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.your_lists), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(10.dp))
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     val tabs = listOf(
-                        "Visited (${state.rankedVisits.size})",
-                        "Want to Try (${wantToTryPlaces.size})",
-                        "Collections (${state.collections.size})",
+                        stringResource(R.string.lists_visited_tab, state.rankedVisits.size),
+                        stringResource(R.string.lists_want_tab, wantToTryPlaces.size),
+                        stringResource(R.string.lists_collections_tab, state.collections.size),
                     )
                     tabs.forEachIndexed { index, label ->
                         SegmentedButton(
@@ -122,9 +127,9 @@ fun ListsScreen(
                     if (state.rankedVisits.isEmpty()) {
                         EmptyStateView(
                             icon = Icons.Outlined.RestaurantMenu,
-                            title = "No ranked visits yet",
-                            message = "Log places you've been and compare them head-to-head to build your personal leaderboard.",
-                            actionLabel = "Explore places",
+                            title = stringResource(R.string.lists_empty_ranked_title),
+                            message = stringResource(R.string.lists_empty_ranked_msg),
+                            actionLabel = stringResource(R.string.lists_explore_places),
                             onAction = onGoToDiscover,
                         )
                     } else {
@@ -169,7 +174,7 @@ fun ListsScreen(
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                             Text(
-                                                text = "${place.category.displayName} · ${place.city}",
+                                                text = "${place.localizedCategoryLabel()} · ${place.city}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -194,7 +199,7 @@ fun ListsScreen(
                                                 ) {
                                                     Icon(
                                                         Icons.Outlined.ArrowUpward,
-                                                        contentDescription = "Move up",
+                                                        contentDescription = stringResource(R.string.cd_move_up),
                                                         modifier = Modifier.size(18.dp),
                                                     )
                                                 }
@@ -204,7 +209,7 @@ fun ListsScreen(
                                                 ) {
                                                     Icon(
                                                         Icons.Outlined.ArrowDownward,
-                                                        contentDescription = "Move down",
+                                                        contentDescription = stringResource(R.string.cd_move_down),
                                                         modifier = Modifier.size(18.dp),
                                                     )
                                                 }
@@ -221,9 +226,9 @@ fun ListsScreen(
                     if (wantToTryPlaces.isEmpty()) {
                         EmptyStateView(
                             icon = Icons.Outlined.BookmarkBorder,
-                            title = "Your Want to Try list is empty",
-                            message = "Bookmark cafés, bakeries, and restaurants you hear about so you never forget them.",
-                            actionLabel = "Discover spots",
+                            title = stringResource(R.string.lists_empty_want_title),
+                            message = stringResource(R.string.lists_empty_want_msg),
+                            actionLabel = stringResource(R.string.lists_discover_spots),
                             onAction = onGoToDiscover,
                         )
                     } else {
@@ -256,7 +261,7 @@ fun ListsScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(place.name, style = MaterialTheme.typography.titleSmall)
                                             Text(
-                                                "${place.category.displayName} · ${place.locationLabel()}",
+                                                "${place.localizedCategoryLabel()} · ${place.locationLabel()}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -266,10 +271,10 @@ fun ListsScreen(
                                                     onClick = { onLogVisit(place.id) },
                                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                                 ) {
-                                                    Text("Mark Visited", style = MaterialTheme.typography.labelMedium)
+                                                    Text(stringResource(R.string.lists_mark_visited), style = MaterialTheme.typography.labelMedium)
                                                 }
                                                 TextButton(onClick = { onToggleWantToTry(place.id) }) {
-                                                    Text("Remove", style = MaterialTheme.typography.labelMedium)
+                                                    Text(stringResource(R.string.lists_remove), style = MaterialTheme.typography.labelMedium)
                                                 }
                                             }
                                         }
@@ -284,9 +289,9 @@ fun ListsScreen(
                     if (state.collections.isEmpty()) {
                         EmptyStateView(
                             icon = Icons.Outlined.CollectionsBookmark,
-                            title = "Create your first collection",
-                            message = "Group spots by vibe, neighborhood, or trip—like \"Casablanca Espresso\" or \"Weekend Brunch\".",
-                            actionLabel = "New Collection",
+                            title = stringResource(R.string.lists_empty_collections_title),
+                            message = stringResource(R.string.lists_empty_collections_msg),
+                            actionLabel = stringResource(R.string.lists_new_collection),
                             onAction = { showCreateDialog = true },
                         )
                     } else {
@@ -335,7 +340,7 @@ fun ListsScreen(
                                                 )
                                             }
                                             Text(
-                                                "$memberCount place(s)",
+                                                pluralStringResource(R.plurals.collection_place_count, memberCount, memberCount),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                             )
@@ -356,7 +361,7 @@ fun ListsScreen(
                     .align(Alignment.BottomEnd)
                     .padding(16.dp),
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Create collection")
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.cd_create_collection))
             }
         }
     }
@@ -365,8 +370,8 @@ fun ListsScreen(
         CollectionEditorDialog(
             initialTitle = "",
             initialDescription = "",
-            dialogTitle = "New Collection",
-            confirmLabel = "Create",
+            dialogTitle = stringResource(R.string.lists_new_collection),
+            confirmLabel = stringResource(R.string.lists_create_btn),
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, desc ->
                 onCreateCollection(title, desc, 0xFFC85A32)
@@ -391,9 +396,9 @@ fun CollectionDetailScreen(
     if (collection == null) {
         EmptyStateView(
             icon = Icons.Outlined.CollectionsBookmark,
-            title = "Collection not found",
-            message = "This collection may have been deleted.",
-            actionLabel = "Go back",
+            title = stringResource(R.string.collection_not_found_title),
+            message = stringResource(R.string.collection_not_found_msg),
+            actionLabel = stringResource(R.string.action_go_back),
             onAction = onBack,
             modifier = Modifier.fillMaxSize(),
         )
@@ -423,7 +428,7 @@ fun CollectionDetailScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(collection.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -435,35 +440,36 @@ fun CollectionDetailScreen(
                     )
                 }
             }
+            val shareCollectionLabel = stringResource(R.string.cd_share_collection)
             IconButton(
                 onClick = {
                     val lines = memberPlaces.mapIndexed { idx, p ->
                         "${idx + 1}. ${p.name} (${p.neighborhood}, ${p.city})"
                     }.joinToString("\n")
-                    val text = "${collection.title}\n${collection.description}\n\n$lines\n\nCurated on StarNook"
+                    val text = "${collection.title}\n${collection.description}\n\n$lines\n\nstarnook"
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, text)
                     }
-                    context.startActivity(Intent.createChooser(intent, "Share collection"))
+                    context.startActivity(Intent.createChooser(intent, shareCollectionLabel))
                 },
             ) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share collection")
+                Icon(Icons.Outlined.Share, contentDescription = shareCollectionLabel)
             }
             IconButton(onClick = { showRenameDialog = true }) {
-                Icon(Icons.Outlined.Edit, contentDescription = "Edit collection")
+                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.cd_edit_collection))
             }
             IconButton(onClick = { showDeleteConfirm = true }) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete collection", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_collection), tint = MaterialTheme.colorScheme.error)
             }
         }
 
         if (memberPlaces.isEmpty()) {
             EmptyStateView(
                 icon = Icons.Outlined.Explore,
-                title = "No places in this collection yet",
-                message = "Open any place and tap \"Add to Collection\" to build this list.",
-                actionLabel = "Browse places",
+                title = stringResource(R.string.collection_empty_title),
+                message = stringResource(R.string.collection_empty_msg),
+                actionLabel = stringResource(R.string.collection_browse_places),
                 onAction = onGoToDiscover,
             )
         } else {
@@ -497,7 +503,7 @@ fun CollectionDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(place.name, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "${place.category.displayName} · ${place.locationLabel()}",
+                                    "${place.category.localizedName()} · ${place.locationLabel()}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -506,7 +512,7 @@ fun CollectionDetailScreen(
                                 PersonalScoreBadge(score = it, tier = placeState.latestVisit.tier)
                             }
                             IconButton(onClick = { onRemoveFromCollection(collectionId, place.id) }) {
-                                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove from collection")
+                                Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.cd_remove_from_collection))
                             }
                         }
                     }
@@ -519,8 +525,8 @@ fun CollectionDetailScreen(
         CollectionEditorDialog(
             initialTitle = collection.title,
             initialDescription = collection.description,
-            dialogTitle = "Edit Collection",
-            confirmLabel = "Save",
+            dialogTitle = stringResource(R.string.collection_edit_title),
+            confirmLabel = stringResource(R.string.action_save),
             onDismiss = { showRenameDialog = false },
             onConfirm = { newTitle, newDesc ->
                 onRenameCollection(collection, newTitle, newDesc)
@@ -531,9 +537,9 @@ fun CollectionDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDestructiveDialog(
-            title = "Delete collection?",
-            message = "Places themselves remain in your tracker, only this collection list is removed.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.collection_delete_title),
+            message = stringResource(R.string.collection_delete_msg),
+            confirmLabel = stringResource(R.string.action_delete),
             onConfirm = {
                 showDeleteConfirm = false
                 onDeleteCollection(collectionId)
@@ -562,13 +568,13 @@ private fun CollectionEditorDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Collection name") },
+                    label = { Text(stringResource(R.string.collection_name_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description (optional)") },
+                    label = { Text(stringResource(R.string.collection_desc_label)) },
                     minLines = 2,
                 )
             }
@@ -582,7 +588,7 @@ private fun CollectionEditorDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

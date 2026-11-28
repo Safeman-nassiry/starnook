@@ -27,8 +27,12 @@ local.properties
 # Keystores and signing secrets — NEVER commit
 *.jks
 *.keystore
+*.p12
+release-key*
 keystore.properties
 signing.properties
+app/google-services.json
+google-services.json
 .env
 .env.*
 secrets*

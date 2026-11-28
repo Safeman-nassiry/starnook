@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>starnook — Visual Café &amp; Restaurant Discovery</title>
+  <meta name="description" content="starnook — The visual-first café and restaurant discovery app built on honest community star ratings, personal taste ranking, and open interactive maps." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="starnook — Discover, Rank &amp; Share Standout Cafés &amp; Restaurants" />
+  <meta property="og:description" content="Open-source Android app combining editorial photography, pairwise personal taste ranking, MapLibre open maps, and Supabase cloud sync in EN / AR / FR." />
+  <meta property="og:image" content="https://safeman-nassiry.github.io/starnook/assets/github/social-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://safeman-nassiry.github.io/starnook/assets/github/social-preview.jpg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='14 14 80 80'%3E%3Crect x='14' y='14' width='80' height='80' rx='20' fill='%230C4137'/%3E%3Cpath fill='%2306D6A0' fill-opacity='0.22' d='M0,72 Q54,54 108,72 L108,108 L0,108 Z'/%3E%3Cpath fill='%23E6FBF6' d='M34,76 L34,48 C34,36.95 42.95,28 54,28 C65.05,28 74,36.95 74,48 L74,76 C74,78.21 72.21,80 70,80 L38,80 C35.79,80 34,78.21 34,76 Z'/%3E%3Cpath fill='%230C4137' d='M41,76 L41,49 C41,41.82 46.82,36 54,36 C61.18,36 67,41.82 67,49 L67,76 Z'/%3E%3Cpath fill='%2306D6A0' d='M54,43 L56.8,51.2 L65,54 L56.8,56.8 L54,65 L51.2,56.8 L43,54 L51.2,51.2 Z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Preloader Curtain -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-brand">
+      <svg width="34" height="34" viewBox="14 14 80 80" style="border-radius: 9px;">
+        <path fill="#0C4137" d="M0,0h108v108h-108z"/>
+        <path fill="#06D6A0" fill-opacity="0.22" d="M0,72 Q54,54 108,72 L108,108 L0,108 Z"/>
+        <path fill="#E6FBF6" d="M34,76 L34,48 C34,36.95 42.95,28 54,28 C65.05,28 74,36.95 74,48 L74,76 C74,78.21 72.21,80 70,80 L38,80 C35.79,80 34,78.21 34,76 Z"/>
+        <path fill="#0C4137" d="M41,76 L41,49 C41,41.82 46.82,36 54,36 C61.18,36 67,41.82 67,49 L67,76 Z"/>
+        <path fill="#06D6A0" d="M54,43 L56.8,51.2 L65,54 L56.8,56.8 L54,65 L51.2,56.8 L43,54 L51.2,51.2 Z"/>
+      </svg>
+      <span>starnook</span>
+    </div>
+    <div class="preloader-bar"><div class="preloader-fill"></div></div>
+  </div>
+
+  <!-- Custom Floating Cursor Badge -->
+  <div id="cursorBadge" class="custom-cursor" aria-hidden="true">VIEW</div>
+
+  <!-- Sticky Editorial Header with Exact Unmodified App Launcher Icon -->
+  <header class="site-header">
+    <div class="wrap header-grid">
+      <div class="header-start">
+        <button id="menuOpen" class="menu-trigger" type="button" aria-label="Menu">☰</button>
+        <nav class="header-nav">
+          <a href="#showcase" data-i18n="navShowcase">App Screens</a>
+          <a href="#partners" data-i18n="navPartners">For Cafés</a>
+          <a href="#cities" data-i18n="navCities">Cities</a>
+          <a href="#legal" data-i18n="navLegal">Privacy</a>
+        </nav>
+      </div>
+
+      <a class="header-center" href="#top">
+        <span class="logo-emblem" aria-label="starnook app icon">
+          <!-- Exact Android Adaptive Launcher Icon (ic_launcher_background + ic_launcher_foreground) -->
+          <svg viewBox="14 14 80 80" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#0C4137" d="M0,0h108v108h-108z"/>
+            <path fill="#06D6A0" fill-opacity="0.22" d="M0,72 Q54,54 108,72 L108,108 L0,108 Z"/>
+            <path fill="#E6FBF6" d="M34,76 L34,48 C34,36.95 42.95,28 54,28 C65.05,28 74,36.95 74,48 L74,76 C74,78.21 72.21,80 70,80 L38,80 C35.79,80 34,78.21 34,76 Z"/>
+            <path fill="#0C4137" d="M41,76 L41,49 C41,41.82 46.82,36 54,36 C61.18,36 67,41.82 67,49 L67,76 Z"/>
+            <path fill="#06D6A0" d="M54,43 L56.8,51.2 L65,54 L56.8,56.8 L54,65 L51.2,56.8 L43,54 L51.2,51.2 Z"/>
+          </svg>
+        </span>
+        <span class="brand-stack">
+          <span class="brand-name">starnook</span>
+          <span class="brand-sub" data-i18n="brandSub">CAFÉ &amp; DINING STANDARD</span>
+        </span>
+      </a>
+
+      <div class="header-end">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar">AR</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle Light/Dark theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel" class="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Screen Blurred Overlay Navigation -->
+  <div id="menuOverlay" class="menu-overlay" aria-hidden="true">
+    <button id="menuClose" class="menu-close" type="button" aria-label="Close">✕</button>
+    <a href="#showcase" data-i18n="navShowcase">App Screens</a>
+    <a href="#partners" data-i18n="navPartners">For Cafés</a>
+    <a href="#cities" data-i18n="navCities">Cities</a>
+    <a href="#legal" data-i18n="navLegal">Privacy</a>
+  </div>
+
+  <main id="top">
+    <!-- Kinetic Motion-Typography Editorial Hero -->
+    <section class="hero-editorial">
+      <div class="wrap">
+        <div class="hero-kicker">
+          <span class="kicker-live">
+            <span class="pulse-dot"></span>
+            <span data-i18n="kickerLeft">OPEN SOURCE · GLOBAL CAFÉ &amp; DINING STANDARD</span>
+          </span>
+          <span data-i18n="kickerRight">WORLDWIDE · 2026</span>
+        </div>
+
+        <h1 id="heroDisplay" class="hero-display">
+          <span id="heroRow1" class="display-row">
+            <span class="word-mask"><span class="display-word" data-i18n="row1WordA">TASTE</span></span>
+            <span class="inline-capsule" aria-hidden="true">
+              <img src="assets/hero-cafe.jpg" alt="Specialty Café Table" />
+              <img src="assets/marrakech.jpg" alt="Sunlit Courtyard Roastery" />
+              <img src="assets/casablanca.jpg" alt="Artisan Pastry & Matcha" />
+            </span>
+            <span class="word-mask"><span class="display-word" data-i18n="row1WordB">WITHOUT</span></span>
+          </span>
+          <span id="heroRow2" class="display-row">
+            <span class="inline-capsule inline-capsule--delay" aria-hidden="true">
+              <img src="assets/tangier.jpg" alt="Rooftop Café Terrace" />
+              <img src="assets/rabat.jpg" alt="Morning Espresso & Brunch" />
+              <img src="assets/fes.jpg" alt="Evening Dining Atmosphere" />
+            </span>
+            <span class="word-mask"><span class="display-word display-word--accent" data-i18n="row2Word">COMPROMISE</span></span>
+          </span>
+        </h1>
+
+        <div class="hero-manifesto-grid">
+          <p class="hero-manifesto" data-i18n="heroManifesto">
+            We didn't build another cluttered directory — we built a global visual standard that puts remarkable cafés and restaurants in the spotlight. Real photography, honest community star ratings, and live open maps for any neighborhood around the world.
+          </p>
+          <div class="hero-actions">
+            <a class="c-btn c-btn--primary" href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener">
+              <span>Download APK v3.0.0</span>
+              <span class="c-btn__circle" aria-hidden="true">
+                <span class="c-btn__arrow c-btn__arrow--main">↓</span>
+                <span class="c-btn__arrow c-btn__arrow--clone">↓</span>
+              </span>
+            </a>
+            <a class="c-btn" href="https://github.com/Safeman-nassiry/starnook" target="_blank" rel="noopener">
+              <span>GitHub</span>
+              <span class="c-btn__circle" aria-hidden="true">
+                <span class="c-btn__arrow c-btn__arrow--main">↗</span>
+                <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
+              </span>
+            </a>
+            <a class="c-btn" href="#showcase">
+              <span data-i18n="ctaDownload">Explore Screens</span>
+              <span class="c-btn__circle" aria-hidden="true">
+                <span class="c-btn__arrow c-btn__arrow--main">↗</span>
+                <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Café Scene + Dual Live Simulator Mockup Stage -->
+    <section class="stage-section">
+      <div class="wrap">
+        <div class="stage-frame clip-reveal" data-cursor="true">
+          <img class="stage-bg" src="assets/rabat.jpg" alt="Specialty Café Table" />
+          <div class="stage-scrim"></div>
+          <div class="stage-inner">
+            <div>
+              <div class="stage-copy-badge">
+                <span class="pulse-dot"></span>
+                <span data-i18n="stageBadge">REAL ANDROID SIMULATOR CAPTURES</span>
+              </div>
+              <h2 class="stage-title" data-i18n="stageTitle">Visual Speed Meets Honest Quality Scoring</h2>
+              <p class="stage-sub" data-i18n="stageSub">
+                Designed with gallery-grade restraint: a stories shelf for Top Rated spots, live neighborhood heatmaps anywhere in the world, and deep place cards.
+              </p>
+            </div>
+
+            <div class="stage-phones">
+              <div class="stage-phone">
+                <img src="assets/screens/discover.png" alt="starnook Discover live screen" />
+              </div>
+              <div class="stage-phone stage-phone--alt">
+                <img src="assets/screens/detail.png" alt="starnook Place Detail live screen" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Sharp Square-Bullet Capability Strip -->
+        <div class="pillars-strip">
+          <div class="pillar-item">
+            <span class="sq-bullet" aria-hidden="true"></span>
+            <div>
+              <strong data-i18n="pillar1Title">Honest 1–5 Star Credibility</strong>
+              <span data-i18n="pillar1Desc">Clean ratings and pairwise ranking surface standout cafés and dining rooms in every district.</span>
+            </div>
+          </div>
+          <div class="pillar-item">
+            <span class="sq-bullet" aria-hidden="true"></span>
+            <div>
+              <strong data-i18n="pillar2Title">Global Open Maps &amp; Heatmap</strong>
+              <span data-i18n="pillar2Desc">Works across cities and neighborhoods worldwide powered by OpenStreetMap &amp; MapLibre.</span>
+            </div>
+          </div>
+          <div class="pillar-item">
+            <span class="sq-bullet" aria-hidden="true"></span>
+            <div>
+              <strong data-i18n="pillar3Title">Native Café Promotions</strong>
+              <span data-i18n="pillar3Desc">Sponsored discovery placements connect cafés and restaurants directly with local guests.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GSAP ScrollTrigger Pinned Horizontal Simulator Gallery -->
+    <section id="showcase" class="h-showcase">
+      <div class="wrap h-head">
+        <div>
+          <span class="h-overline" data-i18n="featuredOverline">INTERACTIVE TOUR</span>
+          <h2 class="h-title" data-i18n="featuredTitle">INSIDE STARNOOK</h2>
+        </div>
+        <span class="h-hint" data-i18n="scrollHint">Scroll to browse live simulator screens →</span>
+      </div>
+
+      <div id="screensViewport" class="h-viewport">
+        <div id="screensTrack" class="h-track"></div>
+      </div>
+    </section>
+
+    <!-- 50/50 Ledger Framed by Architectural Print Cropmarks -->
+    <section id="partners" class="outro-section">
+      <div id="cities" class="wrap">
+        <div class="cropbox">
+          <span class="cropmark cropmark--tl" aria-hidden="true"></span>
+          <span class="cropmark cropmark--tr" aria-hidden="true"></span>
+          <span class="cropmark cropmark--bl" aria-hidden="true"></span>
+          <span class="cropmark cropmark--br" aria-hidden="true"></span>
+
+          <div class="outro-grid">
+            <div>
+              <h2 class="outro-col-title" data-i18n="citiesTitle">GLOBAL NEIGHBORHOODS</h2>
+              <div id="citiesRoster" class="cities-roster"></div>
+            </div>
+            <div>
+              <h2 class="outro-col-title" data-i18n="partnersTitle">CAFÉ &amp; RESTAURANT PARTNERS</h2>
+              <div id="partnersLedger" class="ledger-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Monumental Scrolling Marquee + Footer -->
+  <footer id="legal" class="site-footer">
+    <div class="marquee-wrap" aria-hidden="true">
+      <div id="marqueeTrack" class="marquee-track"></div>
+    </div>
+
+    <div class="wrap footer-body">
+      <div class="footer-contact">
+        <h3 data-i18n="footerTitle">Ready to explore or showcase your café?</h3>
+        <p data-i18n="footerSub">Open-source today under MIT, engineered to meet Google Play safety, signing, and privacy requirements worldwide.</p>
+        <div class="footer-btns">
+          <a class="c-btn c-btn--primary" href="privacy.html">
+            <span data-i18n="btnPrivacy">Privacy Policy</span>
+            <span class="c-btn__circle" aria-hidden="true">
+              <span class="c-btn__arrow c-btn__arrow--main">↗</span>
+              <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
+            </span>
+          </a>
+          <a class="c-btn" href="delete-account.html">
+            <span data-i18n="btnDelete">Delete Account Data</span>
+            <span class="c-btn__circle" aria-hidden="true">
+              <span class="c-btn__arrow c-btn__arrow--main">↗</span>
+              <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
+            </span>
+          </a>
+          <a class="c-btn" href="#top">
+            <span data-i18n="btnTop">Back to Top</span>
+            <span class="c-btn__circle" aria-hidden="true">
+              <span class="c-btn__arrow c-btn__arrow--main">↑</span>
+              <span class="c-btn__arrow c-btn__arrow--clone">↑</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-stack">
+        <a href="https://github.com/Safeman-nassiry/starnook" target="_blank" rel="noopener">GitHub Repository ↗</a>
+        <a href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener">Download v3.0.0 APK ↗</a>
+        <a href="privacy.html" data-i18n="btnPrivacy">Privacy Policy</a>
+        <a href="delete-account.html" data-i18n="btnDelete">Delete Account Data</a>
+      </div>
+    </div>
+
+    <div class="wrap footer-colophon">
+      <span data-i18n="colophonLeft">© 2026 starnook — Open Source (MIT License)</span>
+      <span data-i18n="colophonRight">Global Open Data: MapLibre &amp; OpenStreetMap</span>
+    </div>
+  </footer>
+</body>
+</html>

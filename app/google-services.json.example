@@ -1,0 +1,23 @@
+{
+  "_comment": "Replace with your own Firebase Android google-services.json downloaded from console.firebase.google.com and save as app/google-services.json (gitignored).",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "your-starnook-project",
+    "storage_bucket": "your-starnook-project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "android_client_info": {
+          "package_name": "com.starnook.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "REPLACE_WITH_FIREBASE_API_KEY"
+        }
+      ]
+    }
+  ]
+}

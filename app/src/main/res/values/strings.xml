@@ -1,4 +1,642 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">StarNook</string>
+    <string name="app_name">starnook</string>
+
+    <!-- Navigation -->
+    <string name="nav_discover">Discover</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_lists">Lists</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Discover & Auth -->
+    <string name="sign_in">Sign in</string>
+    <string name="search_places">Search places</string>
+    <string name="add_experience_place">Add experience or place</string>
+    <string name="filter_reset">Reset</string>
+    <string name="auth_reason_publish">Sign in to publish a place or experience</string>
+    <string name="auth_reason_save">Sign in to save places to your lists</string>
+    <string name="auth_reason_favorite">Sign in to favorite posts</string>
+    <string name="auth_reason_react">Sign in to react to experiences</string>
+    <string name="auth_reason_rate">Sign in to rate places &amp; award Superstars</string>
+    <string name="auth_reason_repost">Sign in to repost to your profile</string>
+    <string name="auth_reason_comment">Sign in to leave a comment</string>
+    <string name="auth_reason_edit_place">Sign in to edit your place</string>
+
+    <!-- Map -->
+    <string name="map_filter_all">All</string>
+    <string name="map_filter_want">Want to Try</string>
+    <string name="map_filter_visited">Visited</string>
+    <string name="map_heatmap">Heatmap</string>
+    <string name="map_search_area">Search this area</string>
+    <plurals name="map_spots_in_area">
+        <item quantity="one">%1$d spot in this area</item>
+        <item quantity="other">%1$d spots in this area</item>
+    </plurals>
+    <string name="map_no_spots_area">No places in this map view</string>
+    <string name="map_tap_details">Tap to open details</string>
+    <string name="map_live_pin">Your live pin active</string>
+    <string name="map_offline_title">Map tiles unavailable offline</string>
+    <string name="map_offline_msg">Browse your filtered places below or retry when connected.</string>
+    <string name="map_retry">Retry</string>
+    <string name="map_gps_off_title">Device Location is turned off</string>
+    <string name="map_gps_off_msg">Turn on GPS/Location in settings so starnook can pinpoint your exact spot.</string>
+    <string name="map_enable">Enable</string>
+
+    <!-- Search -->
+    <string name="search_hint">Name, neighborhood, cuisine, city…</string>
+    <string name="sort_featured">Featured</string>
+    <string name="sort_near_me">Near Me</string>
+    <string name="sort_top_rated">Top Rated</string>
+    <string name="search_empty_title">No matching places found</string>
+    <string name="search_empty_msg">Try another keyword or add this spot to your starnook catalog.</string>
+    <string name="search_add_custom">Add custom place</string>
+    <string name="search_missing_spot">Missing a spot? Add it yourself</string>
+
+    <!-- Place Detail Actions -->
+    <string name="place_directions">Directions</string>
+    <string name="place_call">Call</string>
+    <string name="place_website">Website</string>
+    <string name="place_report">Report</string>
+    <string name="place_mark_visited">Mark Visited &amp; Rank</string>
+    <string name="place_log_another">Log Another Visit</string>
+    <string name="place_saved">Saved</string>
+    <string name="place_want_to_try">Want to Try</string>
+    <string name="place_add_collection">Add to Collection</string>
+    <plurals name="place_in_collections">
+        <item quantity="one">In %1$d Collection</item>
+        <item quantity="other">In %1$d Collections</item>
+    </plurals>
+    <string name="place_edit">Edit Place</string>
+    <string name="place_photos">Photos</string>
+    <string name="place_taste_match_badge">Taste Match</string>
+    <string name="place_your_visits">Your Visits (%1$d)</string>
+    <string name="place_reviews_tips">Reviews &amp; Tips (%1$d)</string>
+    <string name="place_comment_hint">Add a comment or tip about this place…</string>
+    <string name="place_more_around">More around %1$s</string>
+    <string name="report_place_title">Report %1$s</string>
+    <string name="report_submitted_msg">Report submitted to review center</string>
+
+    <!-- Add / Edit Place -->
+    <string name="add_place_title">Add a Place</string>
+    <string name="edit_place_title">Edit Place</string>
+    <string name="place_photos_count">Place Photos (%1$d/5)</string>
+    <string name="place_photos_hint">Capture a fresh photo or choose from your gallery</string>
+    <string name="camera_label">Camera</string>
+    <string name="gallery_label">Gallery</string>
+    <string name="place_name_label">Place name *</string>
+    <string name="place_name_error">Please enter a place name</string>
+    <string name="place_types_label">Place Type(s)</string>
+    <string name="place_types_hint">Select all that apply (e.g. Café &amp; Restaurant)</string>
+    <string name="city_label">City</string>
+    <string name="exact_map_pin_label">Exact Map Pin</string>
+    <string name="pick_on_map">Pick on Map</string>
+    <string name="use_my_gps">Use My GPS</string>
+    <string name="locating_label">Locating…</string>
+    <string name="save_place">Save Place</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="move_map_pin_hint">Move map or tap to place pin</string>
+    <string name="confirm_pin_location">Confirm Pin Location</string>
+    <string name="confirm_label">Confirm</string>
+
+    <!-- Lists & Profile -->
+    <string name="your_lists">Your Lists</string>
+    <string name="lists_visited_tab">Visited (%1$d)</string>
+    <string name="lists_want_tab">Want to Try (%1$d)</string>
+    <string name="lists_collections_tab">Collections (%1$d)</string>
+    <string name="profile_posts_tab">Posts</string>
+    <string name="profile_reposts_tab">Reposts</string>
+    <string name="profile_favorites_tab">Favorites</string>
+    <string name="profile_edit">Edit Profile</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_section_account">Your account</string>
+    <string name="settings_section_how_you_use">How you use starnook</string>
+    <string name="settings_section_app_media">Your app and media</string>
+    <string name="settings_feed_preferences">Feed preferences</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_privacy_data">Privacy and data</string>
+    <string name="settings_reports_center">Reports and violations center</string>
+    <string name="settings_labs">starnook Labs</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_help_center">Help center</string>
+    <string name="settings_terms">Terms of service</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_about">About starnook</string>
+    <string name="settings_theme">Dark mode</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_desc">Choose the display language for starnook</string>
+    <string name="settings_theme_desc">Choose how starnook looks on this device</string>
+    <string name="settings_preferences">Preferences</string>
+    <string name="settings_login">Login</string>
+    <string name="settings_add_account">Add account</string>
+    <string name="settings_log_out">Log out</string>
+    <string name="settings_support">More info and support</string>
+    <string name="settings_labs_short">Labs</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Off (White Light)</string>
+    <string name="theme_dark">On (Dark Mode)</string>
+    <string name="language_system_desc">Matches your device system language</string>
+    <string name="theme_system_desc">Matches your device display settings</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Start Exploring</string>
+    <string name="onboarding_slide1_badge">Curated cafés &amp; social tables</string>
+    <string name="onboarding_slide1_title">Discover places worth gathering at</string>
+    <string name="onboarding_slide1_body">Explore real cafés, brunch tables, and neighborhood restaurants across Morocco — curated by people who actually go.</string>
+    <string name="onboarding_slide2_title">Rank visits your own way</string>
+    <string name="onboarding_slide2_body">Compare newly visited spots head-to-head to build an honest personal score—never inflated 5-star ratings.</string>
+    <string name="onboarding_slide3_title">Collect &amp; remember every detail</string>
+    <string name="onboarding_slide3_body">Save Want to Try spots, track favorite dishes, write private notes, and organize curated lists.</string>
+    <string name="onboarding_setup_title">Personalize your nook</string>
+    <string name="onboarding_setup_body">All data stays privately on your device. You can change any of this later.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_nearby_title">Nearby &amp; Trending Spots</string>
+    <string name="notif_channel_nearby_desc">Popular cafés &amp; restaurants in your chosen city</string>
+    <string name="notif_channel_social_title">Reactions &amp; Reviews</string>
+    <string name="notif_channel_social_desc">Activity updates on your reviews, Superstars &amp; posts</string>
+    <string name="notif_channel_weekly_title">Weekly Taste Recap</string>
+    <string name="notif_channel_weekly_desc">Weekly summary of your visited and saved spots</string>
+    <string name="notif_permission_title">System Notifications</string>
+    <string name="notif_permission_granted">Allowed on this device</string>
+    <string name="notif_permission_denied">Disabled — enable to receive alerts</string>
+    <string name="notif_allow_btn">Allow</string>
+    <string name="notif_test_nearby">Send Nearby Spot Preview</string>
+    <string name="notif_test_weekly">Send Weekly Recap Preview</string>
+    <string name="notif_sent_feedback">Notification sent to your status bar</string>
+    <string name="notif_blocked_feedback">Enable notifications permission first</string>
+    <string name="notif_nearby_title">Fresh spot in %1$s</string>
+    <string name="notif_nearby_body">Check out %1$s on your starnook map today.</string>
+    <string name="notif_weekly_title">Your %1$s Weekly Taste Recap</string>
+    <plurals name="notif_weekly_body">
+        <item quantity="one">You have %1$d visited spot and %2$d saved on Want to Try.</item>
+        <item quantity="other">You have %1$d visited spots and %2$d saved on Want to Try.</item>
+    </plurals>
+    <string name="notif_social_superstar_title">Superstar Awarded</string>
+    <string name="notif_social_superstar_body">You awarded %1$s a glowing Superstar!</string>
+    <string name="notif_social_comment_title">Review Posted</string>
+    <string name="notif_social_comment_body">Your tip on %1$s is now live on your profile.</string>
+
+    <!-- Live Discovery & Social Graph -->
+    <string name="feed_for_you">For You</string>
+    <string name="feed_following">Following</string>
+    <string name="follow_action">Follow</string>
+    <string name="following_state">Following</string>
+    <string name="follow_suggestions_title">Guides &amp; Explorers to Follow</string>
+    <string name="following_empty_msg">Follow guides and food explorers to build your personal feed.</string>
+    <string name="reply_action">Reply</string>
+    <string name="replying_to_banner">Replying to %1$s</string>
+    <string name="sync_live_spots">Sync Live Spots</string>
+    <string name="syncing_live_spots">Syncing live spots…</string>
+    <string name="search_online_osm">Search live on OpenStreetMap</string>
+    <string name="cloud_sync_section">Cloud Sync Status</string>
+
+    <!-- v2 X + Pinterest Experience & Complete Settings Localization -->
+    <string name="pin_save">Save</string>
+    <string name="pin_saved">Saved</string>
+    <string name="share_place">Share place</string>
+    <string name="quick_save_saved">Saved to Want to Try</string>
+    <string name="quick_save_add_board">Add to board</string>
+    <string name="choose_board_title">Pin to a board</string>
+    <string name="no_boards_hint">Create boards in Lists to organize saved places.</string>
+    <string name="comments_sheet_title">Reviews &amp; Replies</string>
+    <string name="search_trending_title">Trending in Morocco</string>
+    <string name="search_recent_title">Recent searches</string>
+    <string name="search_clear_recent">Clear</string>
+    <string name="search_view_boards">Boards</string>
+    <string name="search_view_list">List</string>
+    <string name="profile_following_stat">Following</string>
+    <string name="top_rated_spotlight_title">Top Rated Spots</string>
+    <string name="settings_no_matches">No matching settings found</string>
+    <string name="settings_sign_in_title">Sign in to starnook</string>
+    <string name="settings_sign_in_sub">Verify phone, Gmail, Google, or Facebook</string>
+    <string name="settings_notif_sub">Push alerts, comments &amp; weekly recaps</string>
+    <plurals name="settings_feed_sub">
+        <item quantity="one">%1$s · %2$d topic</item>
+        <item quantity="other">%1$s · %2$d topics</item>
+    </plurals>
+    <string name="settings_privacy_sub">Profile visibility, cloud sync, archive &amp; deletion</string>
+    <string name="settings_labs_sub">Preview upcoming v2 starnook experiments</string>
+    <string name="settings_add_account_empty">Connect Phone, Gmail, Google, or Facebook</string>
+    <plurals name="settings_add_account_count">
+        <item quantity="one">%1$d verified account linked</item>
+        <item quantity="other">%1$d verified accounts linked</item>
+    </plurals>
+    <string name="settings_security_2fa_on">2-step verification enabled · Active session</string>
+    <string name="settings_security_2fa_off">Verification status &amp; device security</string>
+    <string name="settings_logout_signed">Sign out of %1$s</string>
+    <string name="settings_logout_guest">Currently browsing as Guest</string>
+    <string name="settings_logout_done">Logged out to Guest mode</string>
+    <string name="settings_logout_already">You are already in Guest mode</string>
+    <string name="settings_reports_sub">Report inaccurate listings or policy issues</string>
+    <string name="settings_help_sub">Guides on rankings, verification &amp; city maps</string>
+    <string name="settings_terms_sub">Community rules &amp; acceptable use</string>
+    <string name="settings_privacy_policy_sub">How starnook handles your personal data</string>
+    <string name="settings_about_sub">starnook v%1$s · OpenStreetMap &amp; attributions</string>
+    <string name="settings_feed_saved">Feed preferences updated</string>
+    <string name="settings_privacy_visibility">Profile Visibility</string>
+    <string name="settings_private_profile_title">Private Profile</string>
+    <string name="settings_private_profile_sub">Hide activity counters from public taste cards</string>
+    <string name="settings_show_taste_title">Show Taste Profile Card</string>
+    <string name="settings_show_taste_sub">Display category breakdown and personal average on profile</string>
+    <string name="settings_permissions_header">Permissions Summary</string>
+    <string name="settings_permissions_body">• Location: Requested only when centering the Map or sorting Near Me.\n• Photos: Picked photos and cropped avatars stay in private app storage.\n• Activity: Your saved boards, visits, and private notes remain on-device.</string>
+    <string name="settings_data_controls">Data &amp; Storage Controls</string>
+    <string name="settings_clear_cache_title">Clear Cached Photos</string>
+    <string name="settings_clear_cache_sub">Remove imported local image copies to free storage</string>
+    <string name="settings_cache_cleared">Image cache cleared</string>
+    <string name="settings_export_title">Download My Activity Archive</string>
+    <string name="settings_export_sub">Export places, boards, visits, and reactions as JSON</string>
+    <string name="settings_restore_title">Restore Activity Archive</string>
+    <string name="settings_restore_sub">Import a saved starnook JSON archive</string>
+    <string name="settings_restore_ok">Personal archive restored</string>
+    <string name="settings_restore_err">Invalid or unreadable archive file</string>
+    <string name="settings_delete_title">Delete Account Data</string>
+    <string name="settings_delete_sub">Permanently erase all posts, favorites, boards, and visits</string>
+    <string name="settings_delete_confirm_title">Delete all account data?</string>
+    <string name="settings_delete_confirm_msg">This permanently removes your posts, reposts, favorites, visits, notes, boards, and saved places from this device.</string>
+    <string name="settings_delete_confirm_btn">Delete Everything</string>
+    <string name="settings_delete_done">All account data erased</string>
+    <string name="settings_reports_title">Community Safety &amp; Place Accuracy</string>
+    <string name="settings_reports_desc">Report closed venues, inaccurate locations, spam comments, or policy violations across Morocco.</string>
+    <string name="settings_reports_btn">Submit a Report</string>
+    <string name="settings_reports_mine">Your Submitted Reports (%1$d)</string>
+    <string name="settings_reports_empty_title">No active violations or reports</string>
+    <string name="settings_reports_empty_sub">Any reports you submit appear here with their current review status.</string>
+    <string name="settings_reports_sent">Report submitted</string>
+    <string name="settings_labs_insights_title">Smart Taste Match Insights</string>
+    <string name="settings_labs_insights_sub">Surface personalized match reasons based on your top-ranked spots</string>
+    <string name="settings_labs_heatmap_title">Map Density Preview</string>
+    <string name="settings_labs_heatmap_sub">Highlight high-activity culinary districts on the map</string>
+    <string name="settings_labs_sparkles_title">Radiant Superstar Sparkles</string>
+    <string name="settings_labs_sparkles_sub">Animate golden sparkle rays when you award a Superstar</string>
+    <string name="settings_sec_verified">Account Verified</string>
+    <string name="settings_sec_guest">Guest / Unverified Session</string>
+    <string name="settings_sec_guest_sub">Sign in &amp; verify with OTP to protect your profile</string>
+    <string name="settings_sec_verify_btn">Verify &amp; Sign In Now</string>
+    <string name="settings_sec_protection">Protection</string>
+    <string name="settings_sec_2fa_title">Require 2-Step Verification</string>
+    <string name="settings_sec_2fa_sub">Always require OTP code verification when adding or switching accounts</string>
+    <string name="settings_sec_linked">Linked Accounts (%1$d)</string>
+    <string name="settings_sec_linked_empty_title">No linked accounts yet</string>
+    <string name="settings_sec_linked_empty_sub">Tap Add account in Login settings to verify a Phone, Gmail, Google, or Facebook account.</string>
+    <string name="settings_about_summary">Version %1$s (Build %2$d)\n\nVisual-first culinary discovery &amp; personal ranking across Morocco — pairing Pinterest-style visual boards with X-style conversational place threads.\n\n• Place coordinates &amp; live search: © OpenStreetMap contributors (ODbL) &amp; Photon.\n• Vector map rendering: MapLibre &amp; OpenFreeMap.\n• Photography: User-contributed &amp; Wikimedia Commons.</string>
+
+    <!-- Play Store UGC Safety & Permission Rationales -->
+    <string name="post_more_options">More options</string>
+    <string name="ugc_hide_post">Hide this spot</string>
+    <string name="ugc_block_user">Block %1$s</string>
+    <string name="ugc_report_post">Report post or spot</string>
+    <string name="ugc_hidden_feedback">Spot hidden from your feed</string>
+    <string name="ugc_blocked_feedback">Blocked %1$s · their posts &amp; comments are hidden</string>
+    <string name="ugc_blocked_section">Blocked Users &amp; Hidden Content</string>
+    <plurals name="ugc_blocked_users_count">
+        <item quantity="one">%1$d blocked user · %2$d hidden</item>
+        <item quantity="other">%1$d blocked users · %2$d hidden</item>
+    </plurals>
+    <string name="ugc_unblock">Unblock</string>
+    <string name="ugc_restore_hidden">Restore hidden spots</string>
+    <string name="ugc_empty_safety">No blocked users or hidden spots</string>
+    <string name="perm_location_title">Share your location?</string>
+    <string name="perm_location_msg">starnook uses your GPS only when you tap Locate or Near Me to center the map on your current neighborhood and measure distance to nearby cafés and restaurants.</string>
+    <string name="perm_location_allow">Continue</string>
+    <string name="perm_location_later">Not now</string>
+
+    <!-- Complete UI Localization -->
+    <string name="action_ok">OK</string>
+    <string name="action_go_back">Go back</string>
+    <string name="spot_fallback_name">this spot</string>
+    <string name="auth_reason_connect">Connect an account to save, favorite, react &amp; publish</string>
+    <string name="auth_reason_collections">Sign in to organize collections</string>
+    <string name="auth_reason_map_save">Sign in to save places from the map</string>
+    <string name="auth_reason_want_list">Sign in to update your Want to Try list</string>
+    <string name="auth_reason_log_visit">Sign in to log and rank visits</string>
+    <string name="auth_reason_create_collections">Sign in to create custom collections</string>
+    <string name="auth_reason_sign_in_providers">Sign in with Google, Gmail, Facebook, or Phone</string>
+
+    <!-- Auth Prompt Sheet -->
+    <string name="auth_welcome_title">Welcome to starnook</string>
+    <string name="auth_switch_account">Switch verified account</string>
+    <string name="auth_verified_cd">Verified</string>
+    <string name="auth_use_account">Use</string>
+    <string name="auth_connect_intro">Connect &amp; verify your phone, Gmail, Google, or Facebook account first — then pick your username, account name, and photo.</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_continue_gmail">Continue with Gmail</string>
+    <string name="auth_continue_facebook">Continue with Facebook</string>
+    <string name="auth_continue_phone">Continue with Phone Number</string>
+    <string name="auth_verify_with">Verify with %1$s</string>
+    <string name="auth_step_1">Step 1 of 3 · Contact verification required</string>
+    <string name="auth_phone_label">Mobile number (%1$s)</string>
+    <string name="auth_gmail_label">Gmail address</string>
+    <string name="auth_google_label">Google email</string>
+    <string name="auth_facebook_label">Facebook email or handle</string>
+    <string name="auth_account_label">Account</string>
+    <string name="auth_rate_limited_wait">Too many attempts. Try again in %1$ds.</string>
+    <string name="auth_invalid_contact">Invalid contact details</string>
+    <string name="auth_sending">Sending…</string>
+    <string name="auth_send_code">Send Verification Code</string>
+    <string name="auth_continue_offline">Continue with Local Profile (Offline)</string>
+    <string name="auth_enter_code_title">Enter verification code</string>
+    <string name="auth_step_2">Step 2 of 3 · Confirm you own %1$s</string>
+    <string name="auth_sandbox_title">Sandbox OTP (no SMS/SMTP backend linked yet)</string>
+    <string name="auth_sandbox_code">Use test verification code: %1$s</string>
+    <string name="auth_code_label">6-digit verification code</string>
+    <string name="auth_resend_in">Resend in %1$ds</string>
+    <string name="auth_didnt_receive">Didn\'t receive a code?</string>
+    <string name="auth_wait_resend">Please wait %1$ds before resending.</string>
+    <string name="auth_resend_code">Resend code</string>
+    <string name="auth_session_expired">Verification session expired. Request a new code.</string>
+    <plurals name="auth_invalid_code_attempts">
+        <item quantity="one">Incorrect code (%1$d attempt left)</item>
+        <item quantity="other">Incorrect code (%1$d attempts left)</item>
+    </plurals>
+    <string name="auth_code_expired">Code expired — tap Resend code</string>
+    <string name="auth_too_many_attempts">Too many failed attempts — tap Resend code</string>
+    <string name="auth_verify_continue">Verify &amp; Continue</string>
+    <string name="auth_setup_title">Set up your starnook profile</string>
+    <string name="auth_step_3">Step 3 of 3 · Verified via %1$s (%2$s)</string>
+    <string name="auth_selected_avatar_cd">Selected avatar</string>
+    <string name="auth_choose_photo">Choose Profile Photo</string>
+    <string name="auth_change_photo">Change Photo</string>
+    <string name="auth_account_name_label">Account Name *</string>
+    <string name="auth_account_name_hint">e.g. Salma Benali</string>
+    <string name="auth_username_label">Username *</string>
+    <string name="auth_username_hint">salma.rabat</string>
+    <string name="onboarding_home_city">Home city</string>
+    <string name="auth_love_discovering">What do you love discovering?</string>
+    <string name="auth_name_min_err">Enter your account name (at least 2 characters)</string>
+    <string name="auth_username_min_err">Choose a username of at least 3 characters</string>
+    <string name="auth_create_account">Create Verified Account</string>
+
+    <!-- Avatar Crop Dialog -->
+    <string name="avatar_adjust_title">Adjust Profile Photo</string>
+    <string name="avatar_adjust_desc">Pinch, drag, or use the slider to resize and frame your avatar.</string>
+    <string name="avatar_crop_preview_cd">Avatar crop preview</string>
+    <string name="avatar_zoom_label">Zoom %1$sx</string>
+    <string name="avatar_rotate">Rotate</string>
+    <string name="avatar_reset">Reset</string>
+    <string name="avatar_saving">Saving…</string>
+    <string name="avatar_save_photo">Save Photo</string>
+
+    <!-- Feed Cards & Discover -->
+    <string name="cd_superstar">Superstar</string>
+    <string name="superstar_label">Superstar</string>
+    <string name="superstar_hold_hint">Hold the star to choose 1–5★ or Superstar ✨</string>
+    <string name="cd_favorite_hold">Favorite (hold for reactions)</string>
+    <string name="cd_comments">Comments</string>
+    <string name="cd_repost">Repost</string>
+    <string name="cd_star_hold">Star rating (hold for 1 to 5 or Superstar)</string>
+    <string name="cd_remove_saved">Remove from Saved</string>
+    <plurals name="post_likes_count">
+        <item quantity="one">%1$d like</item>
+        <item quantity="other">%1$d likes</item>
+    </plurals>
+    <string name="post_you_reacted">You reacted %1$s</string>
+    <string name="post_superstar_awarded">Superstar awarded ✨</string>
+    <string name="post_reposted">Reposted</string>
+    <string name="cd_personal_score">Personal score %1$s out of 10</string>
+    <string name="discover_no_match_title">No posts match these filters</string>
+    <string name="discover_no_match_msg">Reset your filters or share a new place experience.</string>
+    <string name="discover_share_place">Share a place</string>
+    <plurals name="discover_load_more">
+        <item quantity="one">Load more spots (%1$d remaining)</item>
+        <item quantity="other">Load more spots (%1$d remaining)</item>
+    </plurals>
+
+    <!-- Add Custom Place -->
+    <string name="pin_origin_city">City center preset</string>
+    <string name="pin_origin_map">Pinned on map</string>
+    <string name="pin_origin_gps">Verified GPS pin</string>
+    <string name="cd_place_photo">Place photo</string>
+    <string name="cd_remove_photo">Remove photo</string>
+    <string name="add_place_other_city">Or enter another city</string>
+    <string name="add_place_gps_off">Device GPS is off — enable location or pick on the map.</string>
+    <string name="add_place_pin_set">Exact pin set on the map.</string>
+    <string name="add_place_map_offline">Map tiles unavailable offline.\nUse GPS or city preset coordinates.</string>
+    <string name="add_place_neighborhood">Neighborhood / Area</string>
+    <string name="add_place_street">Street address (optional)</string>
+    <string name="add_place_price_range">Price range</string>
+    <string name="add_place_cuisines">Cuisines or specialties (comma-separated)</string>
+    <string name="add_place_note">Short note about this spot (optional)</string>
+    <string name="cd_selected_pin">Selected pin location</string>
+    <string name="cd_close_map_picker">Close map picker</string>
+    <string name="cd_snap_gps">Snap pin to my GPS</string>
+
+    <!-- Lists & Collections -->
+    <string name="lists_empty_ranked_title">No ranked visits yet</string>
+    <string name="lists_empty_ranked_msg">Log places you\'ve been and compare them head-to-head to build your personal leaderboard.</string>
+    <string name="lists_explore_places">Explore places</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="lists_empty_want_title">Your Want to Try list is empty</string>
+    <string name="lists_empty_want_msg">Bookmark cafés, bakeries, and restaurants you hear about so you never forget them.</string>
+    <string name="lists_discover_spots">Discover spots</string>
+    <string name="lists_mark_visited">Mark Visited</string>
+    <string name="lists_remove">Remove</string>
+    <string name="lists_empty_collections_title">Create your first collection</string>
+    <string name="lists_empty_collections_msg">Group spots by vibe, neighborhood, or trip—like \"Casablanca Espresso\" or \"Weekend Brunch\".</string>
+    <string name="lists_new_collection">New Collection</string>
+    <plurals name="collection_place_count">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <string name="cd_create_collection">Create collection</string>
+    <string name="lists_create_btn">Create</string>
+    <string name="collection_not_found_title">Collection not found</string>
+    <string name="collection_not_found_msg">This collection may have been deleted.</string>
+    <string name="cd_share_collection">Share collection</string>
+    <string name="cd_edit_collection">Edit collection</string>
+    <string name="cd_delete_collection">Delete collection</string>
+    <string name="cd_remove_from_collection">Remove from collection</string>
+    <string name="collection_empty_title">No places in this collection yet</string>
+    <string name="collection_empty_msg">Open any place and tap \"Add to Collection\" to build this list.</string>
+    <string name="collection_browse_places">Browse places</string>
+    <string name="collection_edit_title">Edit Collection</string>
+    <string name="collection_delete_title">Delete collection?</string>
+    <string name="collection_delete_msg">Places themselves remain in your tracker, only this collection list is removed.</string>
+    <string name="collection_name_label">Collection name</string>
+    <string name="collection_desc_label">Description (optional)</string>
+
+    <!-- Log Visit -->
+    <plurals name="visit_steps_left">
+        <item quantity="one">%1$s · ~%2$d step left</item>
+        <item quantity="other">%1$s · ~%2$d steps left</item>
+    </plurals>
+    <string name="visit_rank_question">Which did you enjoy more?</string>
+    <string name="visit_rank_desc">Comparing with places you already ranked builds your honest 0–10 Personal Score.</string>
+    <string name="visit_new_badge">New</string>
+    <string name="visit_ranked_badge">Ranked</string>
+    <string name="visit_too_close">Too close to call</string>
+    <string name="visit_log_title">Log Visit</string>
+    <string name="visit_edit_title">Edit Visit</string>
+    <string name="visit_how_was_it">How was it?</string>
+    <string name="visit_skip_ranking">Just log visit without ranking</string>
+    <string name="visit_dishes_label">Favorite dishes or drinks (comma-separated)</string>
+    <string name="visit_dishes_hint">e.g., Cortado, Pistachio Croissant</string>
+    <string name="visit_tags_label">Tags</string>
+    <string name="visit_private_note_label">Private note (stays only on this device)</string>
+    <string name="visit_photos_count">Photos (%1$d/5)</string>
+    <string name="visit_add_photo">Add photo</string>
+    <string name="cd_visit_photo">Selected visit photo</string>
+
+    <!-- Map & Onboarding -->
+    <string name="map_location_permission_hint">Location permission off — allow location or tap a city chip.</string>
+    <string name="cd_center_location">Center on my exact location</string>
+    <string name="cd_toggle_want">Toggle Want to Try</string>
+    <string name="cd_dismiss_area">Dismiss area results</string>
+    <string name="onboarding_name_label">Your name (optional)</string>
+    <string name="onboarding_name_hint">Food Explorer</string>
+    <string name="onboarding_love_exploring">What do you love exploring?</string>
+
+    <!-- Place Detail -->
+    <string name="place_unavailable_title">Place unavailable</string>
+    <string name="place_unavailable_msg">This place could not be found locally.</string>
+    <string name="place_personal_score_suffix">%1$s · Personal Score</string>
+    <string name="cd_edit_visit">Edit visit</string>
+    <string name="cd_delete_visit">Delete visit</string>
+    <string name="visit_ordered_dishes">Ordered: %1$s</string>
+    <string name="cd_private_note">Private note</string>
+    <string name="visit_private_note_local">Private note · only on this device</string>
+    <string name="place_community_highlights">Community notes &amp; curated highlights</string>
+    <string name="cd_cancel_reply">Cancel reply</string>
+    <string name="cd_post_comment">Post comment</string>
+    <string name="report_reason_inaccurate">Inaccurate place info</string>
+    <string name="report_reason_wrong_pin">Wrong map pin</string>
+    <string name="report_reason_closed">Closed venue</string>
+    <string name="report_reason_spam">Spam or fake review</string>
+    <string name="report_reason_inappropriate">Inappropriate content</string>
+    <string name="details_optional_label">Details (optional)</string>
+    <string name="save_to_collection_title">Save to Collection</string>
+    <string name="no_collections_prompt">No collections yet. Create your first one below.</string>
+    <string name="create_favorites_in_city">Create \"Favorites in %1$s\"</string>
+    <string name="favorites_in_city_title">Favorites in %1$s</string>
+    <string name="favorites_in_city_desc">Places worth revisiting</string>
+    <string name="delete_visit_title">Delete visit?</string>
+    <string name="delete_visit_msg">This removes your visit log, private note, and ranking for this spot.</string>
+    <string name="delete_comment_title">Delete comment?</string>
+    <string name="delete_comment_msg">This permanently removes your comment from this place.</string>
+    <string name="delete_place_title">Delete %1$s?</string>
+    <string name="delete_place_msg">This permanently deletes your custom place, its photos, visit logs, and comments from this device.</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_like_comment">Like comment</string>
+    <string name="cd_delete_comment">Delete comment</string>
+
+    <!-- Profile & Search -->
+    <string name="cd_edit_profile">Edit profile</string>
+    <string name="cd_profile_photo_tap">Profile photo (tap to crop/change)</string>
+    <string name="cd_choose_profile_photo">Choose profile photo</string>
+    <string name="profile_new_post">New post</string>
+    <string name="profile_taste_title">Taste Profile</string>
+    <string name="profile_avg_score">Avg %1$s</string>
+    <plurals name="profile_category_visits">
+        <item quantity="one">%1$d visit</item>
+        <item quantity="other">%1$d visits</item>
+    </plurals>
+    <string name="profile_share_taste_card">Share Taste Card</string>
+    <string name="profile_posts_empty_title">No posts yet</string>
+    <string name="profile_posts_empty_msg">Share a place with gallery photos or log your first visit to publish to your profile.</string>
+    <string name="profile_posts_empty_btn">Publish a Place</string>
+    <string name="profile_reposts_empty_title">No reposts yet</string>
+    <string name="profile_reposts_empty_msg">Tap the repost button on any experience in Discover to showcase it here.</string>
+    <string name="profile_reposts_empty_btn">Explore Feed</string>
+    <string name="profile_favorites_empty_title">No favorites yet</string>
+    <string name="profile_favorites_empty_msg">Double-tap photos or give a Superstar in Discover to collect your all-time favorites here.</string>
+    <string name="profile_favorites_empty_btn">Discover Spots</string>
+    <string name="profile_choose_resize_photo">Choose &amp; Resize Photo</string>
+    <string name="profile_change_resize_photo">Change &amp; Resize Photo</string>
+    <string name="profile_field_name">Name</string>
+    <string name="profile_field_handle">Handle</string>
+    <string name="profile_field_bio">Bio</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="search_enable_gps_sort">Turn on device GPS to sort by nearest.</string>
+    <string name="cd_remove_want_to_try">Remove from Want to Try</string>
+    <string name="cd_save_want_to_try">Save to Want to Try</string>
+
+    <!-- Settings Sub-pages & Telemetry -->
+    <string name="notif_nearby_sub">Discover popular cafés &amp; restaurants around %1$s</string>
+    <string name="notif_social_sub">Notify when reactions, Superstars, or comments arrive</string>
+    <string name="notif_weekly_sub">Sunday digest of your saved &amp; visited places</string>
+    <string name="cloud_status_synced">Synced</string>
+    <string name="cloud_status_local_first">Local-first</string>
+    <string name="cloud_provider_local">Local Device Storage (Room + DataStore)</string>
+    <string name="cloud_provider_supabase">Supabase PostgreSQL (RLS + Outbox Sync)</string>
+    <plurals name="cloud_sync_summary">
+        <item quantity="one">%1$d item tracked (%2$d outbox · %3$d custom, %4$d visits, %5$d comments, %6$d reactions) · Following %7$d</item>
+        <item quantity="other">%1$d items tracked (%2$d outbox · %3$d custom, %4$d visits, %5$d comments, %6$d reactions) · Following %7$d</item>
+    </plurals>
+    <plurals name="cloud_telemetry_summary">
+        <item quantity="one">Telemetry: %1$d SQL op (%2$d slow) · OSM %3$d today · Errors: %4$d</item>
+        <item quantity="other">Telemetry: %1$d SQL ops (%2$d slow) · OSM %3$d today · Errors: %4$d</item>
+    </plurals>
+    <string name="settings_export_chooser">Save starnook Archive</string>
+    <string name="settings_faq_q1">How does starnook ranking work?</string>
+    <string name="settings_faq_a1">Instead of inflated 5-star guesses, starnook lets you compare places head-to-head when logging a visit to compute an honest 0–10 personal score, alongside quick 1–5★ and Superstar reactions on posts.</string>
+    <string name="settings_faq_q2">Why do I need a verification code to sign in?</string>
+    <string name="settings_faq_a2">Verifying your phone number, Gmail, Google, or Facebook account ensures real people own their usernames and prevents fake accounts.</string>
+    <string name="settings_faq_q3">How can a place be both a Café and a Restaurant?</string>
+    <string name="settings_faq_a3">When adding a place, you can select multiple place types (for example Café + Restaurant + Brunch) so it appears accurately in every matching filter.</string>
+    <string name="settings_faq_q4">Where do Morocco place listings &amp; live spots come from?</string>
+    <string name="settings_faq_a4">City guides combine OpenStreetMap live coordinates (Rabat, Casablanca, Marrakech, Tangier, Fes, Agadir), local community tips, and curated photography.</string>
+    <string name="settings_report_issue_btn">Report an Issue or Inaccurate Spot</string>
+    <string name="settings_terms_title">starnook Terms of Service</string>
+    <string name="settings_terms_body">1. Authentic Contributions: Only post genuine experiences, accurate place types, and photos you have the right to share.\n\n2. Respectful Community: Harassment, hate speech, spam promotions, and impersonation are prohibited.\n\n3. Account Ownership: You are responsible for keeping your verified phone/email credentials secure.\n\n4. Map &amp; Open Data: Geographic coordinates and map tiles are provided under OpenStreetMap (ODbL) and OpenFreeMap terms.</string>
+    <string name="settings_privacy_policy_title">starnook Privacy Policy</string>
+    <string name="settings_privacy_policy_body">• Local-First Storage: Your profile, saved lists, visit rankings, private notes, and imported photos are stored locally on your device.\n\n• Location Access: Only requested when you view or center the Map tab; never sold or shared with ad networks.\n\n• Network Requests: Map tiles are fetched from OpenFreeMap and curated place images are loaded securely over HTTPS.\n\n• Your Control: Export or permanently erase all your personal data anytime under Settings → Privacy and data.</string>
+    <string name="settings_report_target_label">Place name or item</string>
+
+    <!-- Domain Enums & Visit Quick Tags -->
+    <string name="cat_cafe">Café</string>
+    <string name="cat_restaurant">Restaurant</string>
+    <string name="cat_bakery">Bakery</string>
+    <string name="cat_dessert">Dessert &amp; Gelato</string>
+    <string name="cat_brunch">Brunch</string>
+    <string name="cat_street_food">Street Food</string>
+    <string name="cat_rooftop">Rooftop &amp; Lounge</string>
+    <string name="cat_cafe_plural">Cafés</string>
+    <string name="cat_restaurant_plural">Restaurants</string>
+    <string name="cat_bakery_plural">Bakeries</string>
+    <string name="cat_dessert_plural">Desserts</string>
+    <string name="cat_brunch_plural">Brunch Spots</string>
+    <string name="cat_street_food_plural">Street Food</string>
+    <string name="cat_rooftop_plural">Rooftops</string>
+    <string name="price_budget">Budget-friendly</string>
+    <string name="price_moderate">Moderate</string>
+    <string name="price_upscale">Upscale</string>
+    <string name="price_fine_dining">Special occasion</string>
+    <string name="tier_loved">Loved it</string>
+    <string name="tier_loved_sub">Would happily go back anytime</string>
+    <string name="tier_good">It was good</string>
+    <string name="tier_good_sub">Solid spot worth remembering</string>
+    <string name="tier_not_for_me">Wasn\'t for me</string>
+    <string name="tier_not_for_me_sub">Not my style, good to note</string>
+    <string name="source_curated_badge">Curated · OSM</string>
+    <string name="source_curated_attr">Place metadata derived from OpenStreetMap (ODbL)</string>
+    <string name="source_osm_badge">OpenStreetMap</string>
+    <string name="source_osm_attr">Data © OpenStreetMap contributors (ODbL)</string>
+    <string name="source_user_badge">Added by you</string>
+    <string name="source_user_attr">Created on this device</string>
+    <string name="provider_phone">Phone</string>
+    <string name="provider_guest">Guest</string>
+    <string name="tag_cozy">Cozy</string>
+    <string name="tag_great_coffee">Great Coffee</string>
+    <string name="tag_good_for_work">Good for Work</string>
+    <string name="tag_date_night">Date Night</string>
+    <string name="tag_great_value">Great Value</string>
+    <string name="tag_fast_service">Fast Service</string>
+    <string name="tag_quiet">Quiet</string>
+    <string name="tag_must_order">Must Order</string>
+    <string name="profile_signed_in_via">Signed in via %1$s</string>
+    <string name="place_match_home_city">%1$s in your home city %2$s</string>
+    <string name="place_match_interest">Matches your interest in %1$s</string>
+    <string name="theme_dark_desc">Pure black canvas &amp; neutral charcoal surfaces</string>
+    <string name="theme_light_desc">Pure white minimalist canvas</string>
 </resources>

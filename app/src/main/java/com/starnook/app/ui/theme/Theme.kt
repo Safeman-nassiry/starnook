@@ -53,8 +53,15 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = StarNookOnSurfaceDark,
     surfaceVariant = StarNookSurfaceVariantDark,
     onSurfaceVariant = StarNookOnSurfaceVariantDark,
+    surfaceBright = StarNookSurfaceContainerHighDark,
+    surfaceDim = StarNookBgDark,
+    surfaceContainerLowest = StarNookBgDark,
+    surfaceContainerLow = StarNookSurfaceContainerLowDark,
+    surfaceContainer = StarNookSurfaceDark,
+    surfaceContainerHigh = StarNookSurfaceContainerHighDark,
+    surfaceContainerHighest = StarNookSurfaceContainerHighestDark,
     outline = StarNookOutlineDark,
-    outlineVariant = StarNookOutlineDark,
+    outlineVariant = StarNookOutlineVariantDark,
     error = StarNookErrorDark,
 )
 

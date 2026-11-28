@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starnook.app",
+      "sha256_cert_fingerprints": [
+        "4E:0F:4E:85:93:8E:9C:0F:D3:09:35:23:A7:9B:10:BA:48:8C:0B:DD:06:A7:B1:A4:E3:E0:4B:0D:E7:4C:C0:A9"
+      ]
+    }
+  }
+]

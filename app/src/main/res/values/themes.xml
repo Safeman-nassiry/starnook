@@ -3,7 +3,7 @@
     <style name="Theme.StarNook" parent="android:Theme.Material.Light.NoActionBar" />
 
     <style name="Theme.StarNook.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#FAF6F0</item>
+        <item name="windowSplashScreenBackground">#0C4137</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.StarNook</item>
     </style>

@@ -47,12 +47,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.starnook.app.R
 import com.starnook.app.domain.model.RankingTier
 import com.starnook.app.domain.ranking.RankingEngine
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.components.PlaceArtworkBanner
+import com.starnook.app.ui.i18n.localizedLabel
+import com.starnook.app.ui.i18n.localizedName
+import com.starnook.app.ui.i18n.localizedSubtitle
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -91,7 +97,16 @@ fun LogVisitScreen(
     var comparisonSession by remember { mutableStateOf<RankingEngine.ComparisonSession?>(null) }
 
     val quickTags = remember {
-        listOf("Cozy", "Great Coffee", "Good for Work", "Date Night", "Great Value", "Fast Service", "Quiet", "Must Order")
+        listOf(
+            "Cozy" to R.string.tag_cozy,
+            "Great Coffee" to R.string.tag_great_coffee,
+            "Good for Work" to R.string.tag_good_for_work,
+            "Date Night" to R.string.tag_date_night,
+            "Great Value" to R.string.tag_great_value,
+            "Fast Service" to R.string.tag_fast_service,
+            "Quiet" to R.string.tag_quiet,
+            "Must Order" to R.string.tag_must_order,
+        )
     }
 
     val photoPicker = rememberLauncherForActivityResult(
@@ -153,22 +168,27 @@ fun LogVisitScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = { comparisonSession = null }) {
-                        Text("Back")
+                        Text(stringResource(R.string.action_back))
                     }
                     Text(
-                        text = "${activeSession.tier.label} · ~${activeSession.remainingEstimatedSteps} step(s) left",
+                        text = pluralStringResource(
+                            R.plurals.visit_steps_left,
+                            activeSession.remainingEstimatedSteps,
+                            activeSession.tier.localizedLabel(),
+                            activeSession.remainingEstimatedSteps,
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "Which did you enjoy more?",
+                    text = stringResource(R.string.visit_rank_question),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Comparing with places you already ranked builds your honest 0–10 Personal Score.",
+                    text = stringResource(R.string.visit_rank_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -177,8 +197,8 @@ fun LogVisitScreen(
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 ComparisonChoiceCard(
                     title = place.name,
-                    subtitle = "${place.category.displayName} · ${place.city}",
-                    badge = "New",
+                    subtitle = "${place.category.localizedName()} · ${place.city}",
+                    badge = stringResource(R.string.visit_new_badge),
                     accentHex = place.accentColorHex,
                     onClick = {
                         val next = RankingEngine.applyChoice(
@@ -206,8 +226,8 @@ fun LogVisitScreen(
 
                 ComparisonChoiceCard(
                     title = candidatePlace.name,
-                    subtitle = "${candidatePlace.category.displayName} · ${candidatePlace.city}",
-                    badge = candidateVisit.personalScore?.let { "$it/10" } ?: "Ranked",
+                    subtitle = "${candidatePlace.category.localizedName()} · ${candidatePlace.city}",
+                    badge = candidateVisit.personalScore?.let { "$it/10" } ?: stringResource(R.string.visit_ranked_badge),
                     accentHex = candidatePlace.accentColorHex,
                     onClick = {
                         val next = RankingEngine.applyChoice(
@@ -254,7 +274,7 @@ fun LogVisitScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Too close to call")
+                    Text(stringResource(R.string.visit_too_close))
                 }
             }
 
@@ -276,11 +296,11 @@ fun LogVisitScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
             Column {
                 Text(
-                    text = if (existingVisit == null) "Log Visit" else "Edit Visit",
+                    text = if (existingVisit == null) stringResource(R.string.visit_log_title) else stringResource(R.string.visit_edit_title),
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
@@ -298,7 +318,7 @@ fun LogVisitScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("How was it?", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.visit_how_was_it), style = MaterialTheme.typography.titleMedium)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RankingTier.entries.forEach { tier ->
@@ -320,12 +340,12 @@ fun LogVisitScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = tier.label,
+                                text = tier.localizedLabel(),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = tier.subtitle,
+                                text = tier.localizedSubtitle(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -339,32 +359,32 @@ fun LogVisitScreen(
                         skipRanking = !skipRanking
                         if (skipRanking) selectedTier = null
                     },
-                    label = { Text("Just log visit without ranking") },
+                    label = { Text(stringResource(R.string.visit_skip_ranking)) },
                 )
             }
 
             OutlinedTextField(
                 value = dishesText,
                 onValueChange = { dishesText = it },
-                label = { Text("Favorite dishes or drinks (comma-separated)") },
-                placeholder = { Text("e.g., Cortado, Pistachio Croissant") },
+                label = { Text(stringResource(R.string.visit_dishes_label)) },
+                placeholder = { Text(stringResource(R.string.visit_dishes_hint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Column {
-                Text("Tags", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.visit_tags_label), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    quickTags.forEach { tag ->
+                    quickTags.forEach { (tag, labelRes) ->
                         FilterChip(
                             selected = tag in selectedTags,
                             onClick = {
                                 selectedTags = if (tag in selectedTags) selectedTags - tag else selectedTags + tag
                             },
-                            label = { Text(tag) },
+                            label = { Text(stringResource(labelRes)) },
                         )
                     }
                 }
@@ -373,7 +393,7 @@ fun LogVisitScreen(
             OutlinedTextField(
                 value = privateNote,
                 onValueChange = { privateNote = it },
-                label = { Text("Private note (stays only on this device)") },
+                label = { Text(stringResource(R.string.visit_private_note_label)) },
                 leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
@@ -385,7 +405,7 @@ fun LogVisitScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Photos (${photoPaths.size}/5)", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.visit_photos_count, photoPaths.size), style = MaterialTheme.typography.titleSmall)
                     OutlinedButton(
                         onClick = {
                             photoPicker.launch(
@@ -396,7 +416,7 @@ fun LogVisitScreen(
                     ) {
                         Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Add photo")
+                        Text(stringResource(R.string.visit_add_photo))
                     }
                 }
                 if (photoPaths.isNotEmpty()) {
@@ -410,7 +430,7 @@ fun LogVisitScreen(
                                 androidx.compose.foundation.layout.Box {
                                     AsyncImage(
                                         model = File(path),
-                                        contentDescription = "Selected visit photo",
+                                        contentDescription = stringResource(R.string.cd_visit_photo),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize(),
                                     )
@@ -418,7 +438,7 @@ fun LogVisitScreen(
                                         onClick = { photoPaths = photoPaths - path },
                                         modifier = Modifier.align(Alignment.TopEnd),
                                     ) {
-                                        Icon(Icons.Outlined.Close, contentDescription = "Remove photo")
+                                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_remove_photo))
                                     }
                                 }
                             }

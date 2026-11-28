@@ -1,0 +1,54 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="156dp"
+    android:height="34dp"
+    android:viewportWidth="344"
+    android:viewportHeight="72">
+
+    <!-- s: lowercase high-contrast Didone editorial curve -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M37.5,31.2 C36.2,25.6 31.2,23.2 24.8,23.2 C16.2,23.2 10.6,27.8 10.6,33.4 C10.6,39.2 15.8,41.6 24.4,43.2 C31.2,44.4 33.4,46.0 33.4,49.0 C33.4,52.2 29.8,54.4 24.5,54.4 C18.5,54.4 14.5,51.6 13.0,46.8 L10.2,47.5 L10.2,55.5 L13.0,55.5 L14.4,52.8 C17.2,55.6 21.0,57.0 25.6,57.0 C34.8,57.0 40.6,52.4 40.6,46.2 C40.6,40.0 35.4,37.4 26.2,35.8 C19.4,34.6 16.8,33.2 16.8,30.4 C16.8,27.6 19.8,25.6 24.6,25.6 C29.8,25.6 33.0,28.0 34.4,32.0 Z" />
+
+    <!-- t: hairline crossbar, sculpted thick stem, curved terminal -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50.5,16 L58.2,13.5 L58.2,24 L66.5,24 L66.5,26.8 L58.2,26.8 L58.2,46.8 C58.2,51 59.8,52.8 62.6,52.8 C64.2,52.8 65.8,52.2 67,51.2 L68,53.8 C65.8,55.8 62.6,57 59.2,57 C53.2,57 50.5,53.5 50.5,47.2 L50.5,26.8 L45.5,26.8 L45.5,24 L50.5,24 Z" />
+
+    <!-- a: sculpted editorial arch + slanted counter (evenOdd) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M71.5,31.5 C73.8,25.5 80,23.2 87.5,23.2 C97.2,23.2 102.5,28.5 102.5,37.8 L102.5,51.8 C102.5,53.2 103.5,54 105.5,54 L105.5,56.2 L94.8,56.2 L94.5,51.5 C91.8,55 87.2,57 81.5,57 C73.5,57 68.2,52.2 68.2,45.8 C68.2,39 74.5,36 85.8,35.2 L94.5,34.6 L94.5,33.2 C94.5,28 91.5,26 86.2,26 C81.5,26 78.2,28.2 77.2,32 Z M94.5,37.4 L86.5,38 C79.5,38.5 76.2,41.2 76.2,45.5 C76.2,49.8 79.4,52.8 84.5,52.8 C90.2,52.8 94.5,48.5 94.5,42.5 Z" />
+
+    <!-- r: bold stem with delicate teardrop shoulder -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M111,24 L118.6,24 L118.6,31 C120.8,26.2 124.8,23.2 129.6,23.2 C133,23.2 135.4,24.8 135.4,27.8 C135.4,30.2 133.6,31.8 131.2,31.8 C129,31.8 127.6,30.6 127.4,28.6 C126.8,27.8 125.8,27.4 124.8,27.4 C121.6,27.4 119,31 119,37.2 L119,53.6 L124,53.6 L124,56.2 L108.5,56.2 L108.5,53.6 L111,53.6 Z" />
+
+    <!-- n: lowercase Didone stem + sweeping shoulder arch -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M140.5,24 L150.5,24 L150.5,30.2 C154.0,25.2 159.4,23.2 165.4,23.2 C173.8,23.2 179.4,28.2 179.4,37.4 L179.4,53.6 L184.0,53.6 L184.0,56.2 L166.5,56.2 L166.5,53.6 L171.0,53.6 L171.0,37.8 C171.0,31.2 167.8,27.8 162.4,27.8 C156.4,27.8 151.0,32.4 151.0,39.4 L151.0,53.6 L155.5,53.6 L155.5,56.2 L139.0,56.2 L139.0,53.6 L142.8,53.6 L142.8,26.8 L140.5,26.8 Z" />
+
+    <!-- o #1: wide belly with calligraphic diagonal stress (evenOdd) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M209,23.2 C220.2,23.2 227.8,30.4 227.8,40.1 C227.8,49.8 220.2,57 209,57 C197.8,57 190.2,49.8 190.2,40.1 C190.2,30.4 197.8,23.2 209,23.2 Z M205.5,26.8 C200.2,28.5 198,35.8 199.8,43.2 C201.6,50.5 207,54.8 212.5,53.4 C217.8,51.7 220,44.4 218.2,37 C216.4,29.7 211,25.4 205.5,26.8 Z" />
+
+    <!-- o #2: matching wide belly with calligraphic diagonal stress (evenOdd) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M251,23.2 C262.2,23.2 269.8,30.4 269.8,40.1 C269.8,49.8 262.2,57 251,57 C239.8,57 232.2,49.8 232.2,40.1 C232.2,30.4 239.8,23.2 251,23.2 Z M247.5,26.8 C242.2,28.5 240,35.8 241.8,43.2 C243.6,50.5 249,54.8 254.5,53.4 C259.8,51.7 262,44.4 260.2,37 C258.4,29.7 253,25.4 247.5,26.8 Z" />
+
+    <!-- k: Didone ascender, hairline upper stroke, bold flared kick -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M273.5,12 L284,12 L284,41 L301.5,26.8 L296,26.8 L296,24 L311.5,24 L311.5,26.8 L306.5,26.8 L293,37.8 L310,53.6 L314.5,53.6 L314.5,56.2 L297.5,56.2 L297.5,53.6 L300.5,53.6 L287.5,41.2 L284,44 L284,53.6 L288,53.6 L288,56.2 L273.5,56.2 L273.5,53.6 L276.2,53.6 L276.2,14.6 L273.5,14.6 Z" />
+
+    <!-- Signature StarNook gleam sparkle -->
+    <path
+        android:fillColor="#FF06D6A0"
+        android:pathData="M326,13 L328.2,19.8 L335,22 L328.2,24.2 L326,31 L323.8,24.2 L317,22 L323.8,19.8 Z" />
+</vector>
