@@ -118,28 +118,20 @@
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
     <string name="settings_search_hint">Rechercher dans les paramètres</string>
-    <string name="settings_section_account">Votre compte</string>
-    <string name="settings_section_how_you_use">Utilisation de starnook</string>
-    <string name="settings_section_app_media">Application et affichage</string>
     <string name="settings_feed_preferences">Préférences du fil</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_privacy_data">Confidentialité et données</string>
     <string name="settings_reports_center">Centre de signalements</string>
     <string name="settings_labs">starnook Labs</string>
     <string name="settings_security">Sécurité</string>
-    <string name="settings_help_center">Centre d\'aide</string>
     <string name="settings_terms">Conditions d\'utilisation</string>
     <string name="settings_privacy_policy">Politique de confidentialité</string>
-    <string name="settings_about">À propos de starnook</string>
     <string name="settings_theme">Mode sombre</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_desc">Choisissez la langue d\'affichage de starnook</string>
     <string name="settings_theme_desc">Choisissez l\'apparence de starnook sur cet appareil</string>
-    <string name="settings_preferences">Préférences</string>
-    <string name="settings_login">Connexion</string>
     <string name="settings_add_account">Ajouter un compte</string>
     <string name="settings_log_out">Déconnexion</string>
-    <string name="settings_support">Plus d\'infos et assistance</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Désactivé (Clair blanc)</string>
@@ -243,10 +235,6 @@
     <string name="settings_logout_done">Déconnecté en mode Invité</string>
     <string name="settings_logout_already">Vous êtes déjà en mode Invité</string>
     <string name="settings_reports_sub">Signaler un lieu fermé ou une erreur</string>
-    <string name="settings_help_sub">Guides sur les notes, la vérification et les cartes</string>
-    <string name="settings_terms_sub">Règles de la communauté</string>
-    <string name="settings_privacy_policy_sub">Comment starnook protège vos données</string>
-    <string name="settings_about_sub">starnook %1$s · OpenStreetMap et licences</string>
     <string name="settings_feed_saved">Préférences mises à jour</string>
     <string name="settings_privacy_visibility">Visibilité du profil</string>
     <string name="settings_private_profile_title">Profil privé</string>
@@ -635,4 +623,78 @@
     <string name="place_match_interest">Correspond à votre goût pour %1$s</string>
     <string name="theme_dark_desc">Fond noir pur et surfaces anthracite neutres</string>
     <string name="theme_light_desc">Interface claire minimaliste blanc pur</string>
+
+    <!-- Settings v3.4 Modern Overhaul, Services & Direct In-App Updater -->
+    <string name="settings_sec_01_account">01 — Compte et sécurité</string>
+    <string name="settings_sec_02_personalization">02 — Personnalisation</string>
+    <string name="settings_sec_03_media">03 — Médias et données</string>
+    <string name="settings_sec_04_privacy">04 — Confidentialité et données</string>
+    <string name="settings_sec_05_services">05 — Services StarNook</string>
+    <string name="settings_sec_06_support">06 — Assistance et à propos</string>
+
+    <string name="settings_media_title">Médias et utilisation des données</string>
+    <string name="settings_media_sub">Qualité d\'image, lecture auto, économie de données</string>
+    <string name="settings_media_quality_header">Qualité des images</string>
+    <string name="settings_quality_high">Élevée (Originale)</string>
+    <string name="settings_quality_high_sub">Photographies éditoriales les plus nettes</string>
+    <string name="settings_quality_standard">Standard (Équilibrée)</string>
+    <string name="settings_quality_standard_sub">Belle qualité visuelle avec consommation modérée</string>
+    <string name="settings_quality_saver">Économie (Légère)</string>
+    <string name="settings_quality_saver_sub">Chargement plus rapide sur réseau mobile</string>
+    <string name="settings_media_playback_header">Lecture et réseau</string>
+    <string name="settings_autoplay_title">Animations et effets automatiques</string>
+    <string name="settings_autoplay_sub">Transitions fluides, mouvements et effets de notation</string>
+    <string name="settings_data_saver_title">Mode économie de données</string>
+    <string name="settings_data_saver_sub">Images plus légères et trafic en arrière-plan réduit</string>
+    <string name="settings_storage_header">Cache et stockage</string>
+    <string name="settings_cache_size_label">Médias et tuiles en cache : %1$s Mo</string>
+
+    <string name="settings_saved_collections_title">Lieux enregistrés et collections</string>
+    <string name="settings_saved_collections_sub">Gérer vos cafés, restaurants et listes</string>
+    <string name="settings_saved_collections_badge">Enregistrés : %1$d · Listes : %2$d</string>
+    <string name="settings_business_title">Compte professionnel</string>
+    <string name="settings_business_sub">Gérer ou inscrire un établissement</string>
+    <string name="settings_business_hero_title">StarNook pour cafés et restaurants</string>
+    <string name="settings_business_hero_desc">Inscrivez gratuitement votre établissement pour mettre à jour vos horaires et présenter vos spécialités.</string>
+    <string name="settings_business_venue_label">Nom du café ou restaurant</string>
+    <string name="settings_business_city_label">Ville</string>
+    <string name="settings_business_register_btn">Inscrire le compte professionnel</string>
+    <string name="settings_business_registered_badge">Inscrit</string>
+    <string name="settings_business_saved_toast">Profil professionnel enregistré</string>
+
+    <string name="settings_premium_title">StarNook Premium</string>
+    <string name="settings_premium_sub">Abonnement et adhésion</string>
+    <string name="settings_premium_free_badge">Accès anticipé gratuit</string>
+    <string name="settings_premium_hero_title">Pass Membre Fondateur</string>
+    <string name="settings_premium_hero_desc" formatted="false">Toutes les fonctionnalités de StarNook sont 100 % gratuites au lancement — sans publicité ni frais cachés.</string>
+    <string name="settings_premium_perk_1">Classements personnels 0–10 illimités et analyse de vos goûts</string>
+    <string name="settings_premium_perk_2">Synchronisation cloud, photos et sauvegarde JSON</string>
+    <string name="settings_premium_perk_3">8 langues mondiales avec changement instantané et support RTL</string>
+    <string name="settings_premium_perk_4">Cartes ouvertes sans publicité et guides des villes marocaines</string>
+
+    <string name="settings_updates_title">Rechercher des mises à jour</string>
+    <string name="settings_updates_sub">Mise à jour directe · v%1$s</string>
+    <string name="settings_updates_available_badge">Mise à jour dispo</string>
+    <string name="settings_updates_current_label">Version installée : v%1$s (Build %2$d)</string>
+    <string name="settings_updates_checking">Recherche des mises à jour sur GitHub Releases…</string>
+    <string name="settings_updates_up_to_date">Vous utilisez déjà la dernière version (v%1$s)</string>
+    <string name="settings_updates_new_version">Nouvelle version disponible : v%1$s</string>
+    <string name="settings_updates_changelog">Nouveautés</string>
+    <string name="settings_updates_download_btn">Télécharger et installer (%1$s Mo)</string>
+    <string name="settings_updates_download_btn_plain">Télécharger et installer la mise à jour</string>
+    <string name="settings_updates_downloading">Téléchargement… %1$d%%</string>
+    <string name="settings_updates_install_now">Installer maintenant</string>
+    <string name="settings_updates_perm_needed">Autorisez StarNook à installer des applications dans les paramètres Android, puis appuyez sur Installer maintenant.</string>
+    <string name="settings_updates_open_perm_btn">Autoriser l\'installation</string>
+    <string name="settings_updates_open_release">Ouvrir la page de version</string>
+    <string name="settings_updates_check_again">Vérifier à nouveau</string>
+
+    <string name="settings_help_contact_title">Centre d\'aide et contact</string>
+    <string name="settings_help_contact_sub">Support, FAQ, signaler un problème</string>
+    <string name="settings_legal_title">Conditions et confidentialité</string>
+    <string name="settings_legal_sub">Documents juridiques et politique de données</string>
+    <string name="settings_about_brand_title">À propos de StarNook</string>
+    <string name="settings_about_brand_sub">Version, développeur, crédits</string>
+    <string name="settings_open_website">Ouvrir le site officiel</string>
+    <string name="settings_footer_tagline">StarNook • Trouvez votre petit coin</string>
 </resources>

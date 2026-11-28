@@ -124,28 +124,20 @@
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_search_hint">ابحث في الإعدادات</string>
-    <string name="settings_section_account">حسابك</string>
-    <string name="settings_section_how_you_use">كيفية استخدام starnook</string>
-    <string name="settings_section_app_media">التطبيق والمظهر</string>
     <string name="settings_feed_preferences">تفضيلات المحتوى</string>
     <string name="settings_notifications">الإشعارات</string>
     <string name="settings_privacy_data">الخصوصية والبيانات</string>
     <string name="settings_reports_center">مركز البلاغات والمخالفات</string>
     <string name="settings_labs">مختبرات starnook</string>
     <string name="settings_security">الأمان</string>
-    <string name="settings_help_center">مركز المساعدة</string>
     <string name="settings_terms">شروط الخدمة</string>
     <string name="settings_privacy_policy">سياسة الخصوصية</string>
-    <string name="settings_about">حول starnook</string>
     <string name="settings_theme">الوضع الداكن</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_language_desc">اختر لغة العرض المناسبة لك في starnook</string>
     <string name="settings_theme_desc">تحكّم في مظهر التطبيق على هذا الجهاز</string>
-    <string name="settings_preferences">التفضيلات</string>
-    <string name="settings_login">تسجيل الدخول</string>
     <string name="settings_add_account">إضافة حساب</string>
     <string name="settings_log_out">تسجيل الخروج</string>
-    <string name="settings_support">مزيد من المعلومات والدعم</string>
     <string name="settings_labs_short">التجارب (Labs)</string>
     <string name="theme_system">حسب إعدادات النظام</string>
     <string name="theme_light">إيقاف (أبيض نهاري)</string>
@@ -258,10 +250,6 @@
     <string name="settings_logout_done">تم تسجيل الخروج والعودة لوضع الضيف</string>
     <string name="settings_logout_already">أنت بالفعل في وضع الضيف</string>
     <string name="settings_reports_sub">الإبلاغ عن معلومات غير دقيقة أو مخالفات</string>
-    <string name="settings_help_sub">شروحات التقييم والتوثيق وخرائط المدن</string>
-    <string name="settings_terms_sub">قواعد المجتمع والاستخدام المقبول</string>
-    <string name="settings_privacy_policy_sub">كيف يتعامل starnook مع بياناتك الشخصية</string>
-    <string name="settings_about_sub">starnook %1$s · OpenStreetMap والتراخيص</string>
     <string name="settings_feed_saved">تم تحديث تفضيلات المحتوى</string>
     <string name="settings_privacy_visibility">ظهور الملف الشخصي</string>
     <string name="settings_private_profile_title">حساب خاص</string>
@@ -677,4 +665,78 @@
     <string name="place_match_interest">يناسب اهتمامك بـ %1$s</string>
     <string name="theme_dark_desc">خلفية سوداء نقية وأسطح داكنة مريحة للعين</string>
     <string name="theme_light_desc">تصميم نهاري أبيض نقي وبسيط</string>
+
+    <!-- Settings v3.4 Modern Overhaul, Services & Direct In-App Updater -->
+    <string name="settings_sec_01_account">01 — الحساب والأمان</string>
+    <string name="settings_sec_02_personalization">02 — التخصيص والمظهر</string>
+    <string name="settings_sec_03_media">03 — الوسائط واستهلاك البيانات</string>
+    <string name="settings_sec_04_privacy">04 — الخصوصية والبيانات</string>
+    <string name="settings_sec_05_services">05 — خدمات StarNook</string>
+    <string name="settings_sec_06_support">06 — الدعم وحول التطبيق</string>
+
+    <string name="settings_media_title">الوسائط واستهلاك البيانات</string>
+    <string name="settings_media_sub">جودة الصور، التشغيل التلقائي، توفير البيانات</string>
+    <string name="settings_media_quality_header">جودة الصور</string>
+    <string name="settings_quality_high">عالية (الأصلية)</string>
+    <string name="settings_quality_high_sub">أعلى دقة لصور المقاهي والمطاعم</string>
+    <string name="settings_quality_standard">قياسية (متوازنة)</string>
+    <string name="settings_quality_standard_sub">جودة رائعة مع استهلاك معتدل للبيانات</string>
+    <string name="settings_quality_saver">توفير البيانات (خفيفة)</string>
+    <string name="settings_quality_saver_sub">تحميل أسرع على شبكات الهاتف المحمول</string>
+    <string name="settings_media_playback_header">التشغيل والشبكة</string>
+    <string name="settings_autoplay_title">التشغيل التلقائي للحركات والتأثيرات</string>
+    <string name="settings_autoplay_sub">انتقالات سلسة وحركات البطاقات وتأثيرات التقييم</string>
+    <string name="settings_data_saver_title">وضع توفير البيانات</string>
+    <string name="settings_data_saver_sub">تحميل صور أخف وتقليل استهلاك الخلفية</string>
+    <string name="settings_storage_header">الذاكرة المؤقتة والتخزين</string>
+    <string name="settings_cache_size_label">الوسائط والخرائط المخزّنة مؤقتاً: %1$s ميغابايت</string>
+
+    <string name="settings_saved_collections_title">الأماكن المحفوظة والقوائم</string>
+    <string name="settings_saved_collections_sub">إدارة المقاهي والمطاعم والقوائم المحفوظة</string>
+    <string name="settings_saved_collections_badge">المحفوظة: %1$d · القوائم: %2$d</string>
+    <string name="settings_business_title">حساب الأعمال</string>
+    <string name="settings_business_sub">إدارة أو تسجيل مقهى أو مطعم</string>
+    <string name="settings_business_hero_title">StarNook للمقاهي والمطاعم</string>
+    <string name="settings_business_hero_desc">سجّل مكانك مجاناً لتحديث أوقات العمل وإبراز أطباقك المميزة والتواصل مع المستكشفين.</string>
+    <string name="settings_business_venue_label">اسم المقهى أو المطعم</string>
+    <string name="settings_business_city_label">المدينة</string>
+    <string name="settings_business_register_btn">تسجيل حساب أعمال</string>
+    <string name="settings_business_registered_badge">مسجّل</string>
+    <string name="settings_business_saved_toast">تم حفظ ملف حساب الأعمال</string>
+
+    <string name="settings_premium_title">StarNook بريميوم</string>
+    <string name="settings_premium_sub">الاشتراك والعضوية</string>
+    <string name="settings_premium_free_badge">مجاني للإطلاق</string>
+    <string name="settings_premium_hero_title">عضوية الأعضاء الأوائل</string>
+    <string name="settings_premium_hero_desc" formatted="false">جميع مزايا StarNook مجانية 100% خلال فترة الإطلاق — بدون إعلانات وبدون قيود ومع مزامنة سحابية كاملة.</string>
+    <string name="settings_premium_perk_1">تقييمات شخصية غير محدودة (0–10) وتحليلات ذوقك</string>
+    <string name="settings_premium_perk_2">مزامنة سحابية مباشرة ورفع الصور ونسخ احتياطي JSON</string>
+    <string name="settings_premium_perk_3">8 لغات عالمية بتبديل فوري ودعم كامل للعربية RTL</string>
+    <string name="settings_premium_perk_4">خرائط مفتوحة بدون إعلانات وأدلة مدن المغرب</string>
+
+    <string name="settings_updates_title">البحث عن التحديثات</string>
+    <string name="settings_updates_sub">تحديث مباشر داخل التطبيق · v%1$s</string>
+    <string name="settings_updates_available_badge">تحديث جديد</string>
+    <string name="settings_updates_current_label">الإصدار المثبّت: v%1$s (بناء %2$d)</string>
+    <string name="settings_updates_checking">جارٍ البحث عن تحديثات جديدة في GitHub Releases…</string>
+    <string name="settings_updates_up_to_date">لديك أحدث إصدار بالفعل (v%1$s)</string>
+    <string name="settings_updates_new_version">يتوفر إصدار جديد: v%1$s</string>
+    <string name="settings_updates_changelog">ما الجديد في هذا الإصدار</string>
+    <string name="settings_updates_download_btn">تحميل وتثبيت (%1$s ميغابايت)</string>
+    <string name="settings_updates_download_btn_plain">تحميل وتثبيت التحديث</string>
+    <string name="settings_updates_downloading">جارٍ تحميل التحديث… %1$d%%</string>
+    <string name="settings_updates_install_now">تثبيت التحديث الآن</string>
+    <string name="settings_updates_perm_needed">اسمح لتطبيق StarNook بتثبيت التحديثات من إعدادات أندرويد ثم اضغط تثبيت التحديث الآن.</string>
+    <string name="settings_updates_open_perm_btn">السماح بتثبيت التحديثات</string>
+    <string name="settings_updates_open_release">فتح صفحة الإصدار</string>
+    <string name="settings_updates_check_again">التحقق مجدداً</string>
+
+    <string name="settings_help_contact_title">مركز المساعدة وتواصل معنا</string>
+    <string name="settings_help_contact_sub">الدعم، الأسئلة الشائعة، الإبلاغ عن مشكلة</string>
+    <string name="settings_legal_title">الشروط وسياسة الخصوصية</string>
+    <string name="settings_legal_sub">الوثائق القانونية وسياسة البيانات</string>
+    <string name="settings_about_brand_title">حول StarNook</string>
+    <string name="settings_about_brand_sub">الإصدار، المطوّر، الحقوق</string>
+    <string name="settings_open_website">فتح الموقع الرسمي</string>
+    <string name="settings_footer_tagline">StarNook • اكتشف مكانك المفضّل</string>
 </resources>

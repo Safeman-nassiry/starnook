@@ -793,6 +793,27 @@ class StarNookViewModel(
         }
     }
 
+    fun updateMediaAndDataSettings(
+        imageQuality: com.starnook.app.domain.model.ImageQualityMode? = null,
+        autoplay: Boolean? = null,
+        dataSaver: Boolean? = null,
+    ) {
+        viewModelScope.launch(safeHandler) {
+            repository.updateMediaAndDataSettings(
+                imageQuality = imageQuality,
+                autoplay = autoplay,
+                dataSaver = dataSaver,
+            )
+        }
+    }
+
+    fun registerBusinessAccount(venueName: String, city: String, onDone: () -> Unit = {}) {
+        viewModelScope.launch(safeHandler) {
+            repository.registerBusinessAccount(venueName, city)
+            onDone()
+        }
+    }
+
     suspend fun importPhoto(uri: Uri): String? = repository.importCompressedPhoto(uri)
 
     suspend fun decodePreviewBitmap(uri: Uri): Bitmap? = repository.decodePreviewBitmap(uri)

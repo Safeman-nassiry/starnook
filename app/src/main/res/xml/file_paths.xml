@@ -3,4 +3,5 @@
     <files-path name="place_photos" path="photos/" />
     <cache-path name="shared_exports" path="exports/" />
     <cache-path name="camera_captures" path="camera/" />
+    <cache-path name="app_updates" path="updates/" />
 </paths>

@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.starnook.app.domain.model.AppLanguage
 import com.starnook.app.domain.model.AuthProvider
+import com.starnook.app.domain.model.ImageQualityMode
 import com.starnook.app.domain.model.LinkedAccount
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.ThemeMode
@@ -58,6 +59,11 @@ class PreferencesStore(private val context: Context) {
         val VIOLATION_REPORTS = stringPreferencesKey("violation_reports")
         val COMMUNITY_SEED_VERSION = intPreferencesKey("community_seed_version")
         val HAS_PROMPTED_PROFILE_SETUP = booleanPreferencesKey("has_prompted_profile_setup")
+        val MEDIA_IMAGE_QUALITY = stringPreferencesKey("media_image_quality")
+        val MEDIA_AUTOPLAY = booleanPreferencesKey("media_autoplay")
+        val DATA_SAVER_MODE = booleanPreferencesKey("data_saver_mode")
+        val BUSINESS_ACCOUNT_NAME = stringPreferencesKey("business_account_name")
+        val BUSINESS_ACCOUNT_CITY = stringPreferencesKey("business_account_city")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -109,6 +115,19 @@ class PreferencesStore(private val context: Context) {
             mutable[Keys.VIOLATION_REPORTS] = json.encodeToString(updated.reports)
             mutable[Keys.COMMUNITY_SEED_VERSION] = updated.communitySeedVersion
             mutable[Keys.HAS_PROMPTED_PROFILE_SETUP] = updated.hasPromptedProfileSetup
+            mutable[Keys.MEDIA_IMAGE_QUALITY] = updated.mediaImageQuality.name
+            mutable[Keys.MEDIA_AUTOPLAY] = updated.mediaAutoplay
+            mutable[Keys.DATA_SAVER_MODE] = updated.dataSaverMode
+            if (updated.businessAccountName.isNullOrBlank()) {
+                mutable.remove(Keys.BUSINESS_ACCOUNT_NAME)
+            } else {
+                mutable[Keys.BUSINESS_ACCOUNT_NAME] = updated.businessAccountName
+            }
+            if (updated.businessAccountCity.isNullOrBlank()) {
+                mutable.remove(Keys.BUSINESS_ACCOUNT_CITY)
+            } else {
+                mutable[Keys.BUSINESS_ACCOUNT_CITY] = updated.businessAccountCity
+            }
         }
     }
 
@@ -128,6 +147,10 @@ class PreferencesStore(private val context: Context) {
         val appLanguage = prefs[Keys.APP_LANGUAGE]
             ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
             ?: AppLanguage.SYSTEM
+
+        val imageQualityMode = prefs[Keys.MEDIA_IMAGE_QUALITY]
+            ?.let { runCatching { ImageQualityMode.valueOf(it) }.getOrNull() }
+            ?: ImageQualityMode.HIGH
 
         val authProvider = prefs[Keys.AUTH_PROVIDER]
             ?.let { runCatching { AuthProvider.valueOf(it) }.getOrNull() }
@@ -173,6 +196,11 @@ class PreferencesStore(private val context: Context) {
             reports = reports,
             communitySeedVersion = prefs[Keys.COMMUNITY_SEED_VERSION] ?: 0,
             hasPromptedProfileSetup = prefs[Keys.HAS_PROMPTED_PROFILE_SETUP] ?: false,
+            mediaImageQuality = imageQualityMode,
+            mediaAutoplay = prefs[Keys.MEDIA_AUTOPLAY] ?: true,
+            dataSaverMode = prefs[Keys.DATA_SAVER_MODE] ?: false,
+            businessAccountName = prefs[Keys.BUSINESS_ACCOUNT_NAME]?.takeIf { it.isNotBlank() },
+            businessAccountCity = prefs[Keys.BUSINESS_ACCOUNT_CITY]?.takeIf { it.isNotBlank() },
         )
     }
 }

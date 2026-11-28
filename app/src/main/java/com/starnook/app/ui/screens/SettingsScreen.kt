@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.core.net.toUri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,11 +34,15 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DataSaverOn
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
@@ -45,8 +50,10 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MotionPhotosAuto
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.RadioButtonChecked
@@ -55,15 +62,20 @@ import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -75,7 +87,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,12 +104,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.starnook.app.BuildConfig
 import com.starnook.app.R
 import com.starnook.app.data.seed.SeedDataLoader
+import com.starnook.app.data.update.ApkInstallLaunchResult
+import com.starnook.app.data.update.AppReleaseInfo
+import com.starnook.app.data.update.AppUpdateManager
+import com.starnook.app.data.update.UpdateCheckResult
+import com.starnook.app.data.update.UpdateDownloadProgress
 import com.starnook.app.domain.model.AppLanguage
+import com.starnook.app.domain.model.ImageQualityMode
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.ThemeMode
 import com.starnook.app.notifications.StarNookNotificationManager
@@ -109,6 +131,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 private enum class SettingsSubPage(val titleRes: Int) {
     MAIN(R.string.settings_title),
@@ -116,28 +139,43 @@ private enum class SettingsSubPage(val titleRes: Int) {
     THEME(R.string.settings_theme),
     FEED_TUNER(R.string.settings_feed_preferences),
     NOTIFICATIONS(R.string.settings_notifications),
+    MEDIA_AND_DATA(R.string.settings_media_title),
     PRIVACY_AND_DATA(R.string.settings_privacy_data),
     REPORTS_CENTER(R.string.settings_reports_center),
     LABS(R.string.settings_labs),
     SECURITY(R.string.settings_security),
-    HELP_CENTER(R.string.settings_help_center),
-    TERMS_OF_SERVICE(R.string.settings_terms),
-    PRIVACY_POLICY(R.string.settings_privacy_policy),
-    ABOUT(R.string.settings_about),
+    BUSINESS_ACCOUNT(R.string.settings_business_title),
+    PREMIUM(R.string.settings_premium_title),
+    APP_UPDATES(R.string.settings_updates_title),
+    HELP_CENTER(R.string.settings_help_contact_title),
+    LEGAL(R.string.settings_legal_title),
+    ABOUT(R.string.settings_about_brand_title),
+}
+
+private sealed interface UpdateUiState {
+    data object Idle : UpdateUiState
+    data object Checking : UpdateUiState
+    data class UpToDate(val currentVersion: String) : UpdateUiState
+    data class Available(val release: AppReleaseInfo) : UpdateUiState
+    data class Downloading(val release: AppReleaseInfo, val progress: UpdateDownloadProgress) : UpdateUiState
+    data class ReadyToInstall(val release: AppReleaseInfo, val apkFile: File, val needsPermission: Boolean) : UpdateUiState
+    data class Failed(val message: String) : UpdateUiState
 }
 
 /**
- * Instagram-style hierarchical Settings & Activity screen:
- * Clean main rows (Icon + Title + Current Value + >) that push into dedicated sub-pages
- * for Language, Dark mode, Feed preferences, Notifications, Privacy & data, Security, and Support.
+ * Modern numbered 6-section Settings & Services hub:
+ * 01 Account & Security · 02 Personalization · 03 Media & Data Usage ·
+ * 04 Privacy & Data · 05 StarNook Services · 06 Support, Direct Updates & About.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     state: StarNookUiState,
     notificationManager: StarNookNotificationManager,
+    appUpdateManager: AppUpdateManager = remember { AppUpdateManager() },
     onBack: () -> Unit,
     onOpenSignIn: () -> Unit,
+    onOpenSavedLists: () -> Unit = onBack,
     onSignOut: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetAppLanguage: (AppLanguage) -> Unit,
@@ -150,6 +188,12 @@ fun SettingsScreen(
         homeCity: String?,
         preferredCategories: Set<PlaceCategory>?,
     ) -> Unit,
+    onUpdateMediaAndDataSettings: (
+        imageQuality: ImageQualityMode?,
+        autoplay: Boolean?,
+        dataSaver: Boolean?,
+    ) -> Unit = { _, _, _ -> },
+    onRegisterBusinessAccount: (venueName: String, city: String, onDone: () -> Unit) -> Unit = { _, _, done -> done() },
     onSetTwoFactorEnabled: (Boolean) -> Unit,
     onUpdateLabsSettings: (smartTasteInsights: Boolean?, mapHeatmapPreview: Boolean?, sparkleEffects: Boolean?) -> Unit,
     onSubmitViolationReport: (targetName: String, reason: String, details: String, onDone: () -> Unit) -> Unit,
@@ -170,6 +214,8 @@ fun SettingsScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
     var notifPermissionGranted by remember { mutableStateOf(notificationManager.hasNotificationPermission()) }
+    var updateUiState by remember { mutableStateOf<UpdateUiState>(UpdateUiState.Idle) }
+    var cacheSizeBytes by remember { mutableLongStateOf(0L) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -179,6 +225,39 @@ fun SettingsScreen(
 
     BackHandler(enabled = activeSubPage != SettingsSubPage.MAIN) {
         activeSubPage = SettingsSubPage.MAIN
+    }
+
+    fun triggerUpdateCheck() {
+        scope.launch {
+            updateUiState = UpdateUiState.Checking
+            updateUiState = when (val result = appUpdateManager.checkForUpdate()) {
+                is UpdateCheckResult.UpdateAvailable -> UpdateUiState.Available(result.release)
+                is UpdateCheckResult.UpToDate -> UpdateUiState.UpToDate(result.currentVersion)
+                is UpdateCheckResult.Error -> UpdateUiState.Failed(result.message)
+            }
+        }
+    }
+
+    fun refreshCacheSize() {
+        scope.launch {
+            cacheSizeBytes = withContext(Dispatchers.IO) {
+                computeDirectoryBytes(context.cacheDir)
+            }
+        }
+    }
+
+    fun openExternalUrl(url: String) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        }
+    }
+
+    LaunchedEffect(activeSubPage) {
+        if (activeSubPage == SettingsSubPage.MEDIA_AND_DATA) {
+            refreshCacheSize()
+        } else if (activeSubPage == SettingsSubPage.APP_UPDATES && updateUiState is UpdateUiState.Idle) {
+            triggerUpdateCheck()
+        }
     }
 
     val restoreOkText = stringResource(R.string.settings_restore_ok)
@@ -257,6 +336,11 @@ fun SettingsScreen(
                         } else {
                             prefs.appLanguage.nativeLabel
                         }
+                        val currentQualityLabel = when (prefs.mediaImageQuality) {
+                            ImageQualityMode.HIGH -> stringResource(R.string.settings_quality_high)
+                            ImageQualityMode.STANDARD -> stringResource(R.string.settings_quality_standard)
+                            ImageQualityMode.DATA_SAVER -> stringResource(R.string.settings_quality_saver)
+                        }
 
                         // Settings Search Bar with instant Clear
                         OutlinedTextField(
@@ -289,14 +373,33 @@ fun SettingsScreen(
                         fun matches(vararg terms: String): Boolean =
                             q.isEmpty() || terms.any { it.lowercase().contains(q) }
 
-                        val showAccount = matches(prefs.displayName, prefs.handle, "account", "sign in", "حساب", "دخول", "compte", "connexion")
-                        val showHowYouUse = matches("notifications", "feed", "city", "إشعارات", "محتوى", "مدينة", "notifications", "fil", "ville")
-                        val showAppMedia = matches("language", "dark mode", "theme", "appearance", "لغة", "الوضع", "داكن", "مظهر", "langue", "sombre", "thème")
-                        val showPreferences = matches("privacy", "data", "cloud", "sync", "labs", "خصوصية", "بيانات", "مختبر", "مزامنة", "confidentialité", "données")
-                        val showLogin = matches("login", "add account", "security", "log out", "sign out", "أمان", "حساب", "خروج", "sécurité", "déconnexion")
-                        val showSupport = matches("report", "help", "terms", "privacy policy", "about", "بلاغ", "مساعدة", "شروط", "حول", "سياسة", "aide", "propos")
+                        val showAccount = matches(
+                            prefs.displayName, prefs.handle,
+                            "account", "sign in", "security", "2fa", "linked",
+                            "حساب", "دخول", "أمان", "compte", "sécurité", "cuenta", "konto",
+                        )
+                        val showPersonalization = matches(
+                            "language", "dark mode", "theme", "appearance", "notifications", "feed", "city",
+                            "لغة", "مظهر", "داكن", "إشعارات", "محتوى", "مدينة", "langue", "thème", "idioma", "sprache",
+                        )
+                        val showMedia = matches(
+                            "media", "data", "image", "quality", "autoplay", "data saving", "cache", "storage",
+                            "وسائط", "بيانات", "صور", "جودة", "توفير", "تخزين", "médias", "qualité", "datos",
+                        )
+                        val showPrivacy = matches(
+                            "privacy", "cloud", "sync", "backup", "restore", "export", "delete", "labs", "blocked",
+                            "خصوصية", "مزامنة", "نسخ", "مختبر", "حذف", "confidentialité", "privacidad", "datenschutz",
+                        )
+                        val showServices = matches(
+                            "services", "saved", "collections", "lists", "business", "premium", "membership", "subscription",
+                            "خدمات", "محفوظات", "قوائم", "أعمال", "اشتراك", "عضوية", "entreprise", "negocio",
+                        )
+                        val showSupport = matches(
+                            "update", "version", "upgrade", "help", "contact", "faq", "report", "terms", "policy", "about",
+                            "تحديث", "تحديثات", "إصدار", "مساعدة", "دعم", "بلاغ", "شروط", "سياسة", "حول", "aide", "mise à jour",
+                        )
 
-                        if (!showAccount && !showHowYouUse && !showAppMedia && !showPreferences && !showLogin && !showSupport) {
+                        if (!showAccount && !showPersonalization && !showMedia && !showPrivacy && !showServices && !showSupport) {
                             SettingsGroupCard {
                                 Text(
                                     text = stringResource(R.string.settings_no_matches),
@@ -307,9 +410,9 @@ fun SettingsScreen(
                             }
                         }
 
-                        // Your account
+                        // 01 — Account & Security
                         if (showAccount) {
-                            SettingsSectionHeader(stringResource(R.string.settings_section_account))
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_01_account))
                             SettingsGroupCard {
                                 if (prefs.isSignedIn) {
                                     SettingsActionRow(
@@ -328,13 +431,51 @@ fun SettingsScreen(
                                         onClick = onOpenSignIn,
                                     )
                                 }
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.PersonAdd,
+                                    title = stringResource(R.string.settings_add_account),
+                                    subtitle = if (prefs.linkedAccounts.isEmpty()) {
+                                        stringResource(R.string.settings_add_account_empty)
+                                    } else {
+                                        pluralStringResource(R.plurals.settings_add_account_count, prefs.linkedAccounts.size, prefs.linkedAccounts.size)
+                                    },
+                                    onClick = onOpenSignIn,
+                                )
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.Security,
+                                    title = stringResource(R.string.settings_security),
+                                    subtitle = if (prefs.twoFactorEnabled) {
+                                        stringResource(R.string.settings_security_2fa_on)
+                                    } else {
+                                        stringResource(R.string.settings_security_2fa_off)
+                                    },
+                                    onClick = { activeSubPage = SettingsSubPage.SECURITY },
+                                )
                             }
                         }
 
-                        // How you use starnook
-                        if (showHowYouUse) {
-                            SettingsSectionHeader(stringResource(R.string.settings_section_how_you_use))
+                        // 02 — Personalization
+                        if (showPersonalization) {
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_02_personalization))
                             SettingsGroupCard {
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.Language,
+                                    title = stringResource(R.string.settings_language),
+                                    subtitle = stringResource(R.string.settings_language_desc),
+                                    valueText = currentLanguageLabel,
+                                    onClick = { activeSubPage = SettingsSubPage.LANGUAGE },
+                                )
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.DarkMode,
+                                    title = stringResource(R.string.settings_theme),
+                                    subtitle = stringResource(R.string.settings_theme_desc),
+                                    valueText = currentThemeLabel,
+                                    onClick = { activeSubPage = SettingsSubPage.THEME },
+                                )
+                                SettingsDivider()
                                 SettingsActionRow(
                                     icon = Icons.Outlined.NotificationsNone,
                                     title = stringResource(R.string.settings_notifications),
@@ -357,31 +498,23 @@ fun SettingsScreen(
                             }
                         }
 
-                        // Your app and media (Language & Dark mode push to dedicated sub-pages)
-                        if (showAppMedia) {
-                            SettingsSectionHeader(stringResource(R.string.settings_section_app_media))
+                        // 03 — Media & Data Usage
+                        if (showMedia) {
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_03_media))
                             SettingsGroupCard {
                                 SettingsActionRow(
-                                    icon = Icons.Outlined.Language,
-                                    title = stringResource(R.string.settings_language),
-                                    subtitle = stringResource(R.string.settings_language_desc),
-                                    valueText = currentLanguageLabel,
-                                    onClick = { activeSubPage = SettingsSubPage.LANGUAGE },
-                                )
-                                SettingsDivider()
-                                SettingsActionRow(
-                                    icon = Icons.Outlined.DarkMode,
-                                    title = stringResource(R.string.settings_theme),
-                                    subtitle = stringResource(R.string.settings_theme_desc),
-                                    valueText = currentThemeLabel,
-                                    onClick = { activeSubPage = SettingsSubPage.THEME },
+                                    icon = Icons.Outlined.PhotoSizeSelectLarge,
+                                    title = stringResource(R.string.settings_media_title),
+                                    subtitle = stringResource(R.string.settings_media_sub),
+                                    valueText = currentQualityLabel.substringBefore(" "),
+                                    onClick = { activeSubPage = SettingsSubPage.MEDIA_AND_DATA },
                                 )
                             }
                         }
 
-                        // Preferences & Early Access
-                        if (showPreferences) {
-                            SettingsSectionHeader(stringResource(R.string.settings_preferences))
+                        // 04 — Privacy & Data
+                        if (showPrivacy) {
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_04_privacy))
                             SettingsGroupCard {
                                 SettingsActionRow(
                                     icon = Icons.Outlined.PrivacyTip,
@@ -399,34 +532,90 @@ fun SettingsScreen(
                             }
                         }
 
-                        // Login
-                        val logoutDoneText = stringResource(R.string.settings_logout_done)
-                        val logoutAlreadyText = stringResource(R.string.settings_logout_already)
-                        if (showLogin) {
-                            SettingsSectionHeader(stringResource(R.string.settings_login))
+                        // 05 — StarNook Services
+                        if (showServices) {
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_05_services))
                             SettingsGroupCard {
                                 SettingsActionRow(
-                                    icon = Icons.Outlined.PersonAdd,
-                                    title = stringResource(R.string.settings_add_account),
-                                    subtitle = if (prefs.linkedAccounts.isEmpty()) {
-                                        stringResource(R.string.settings_add_account_empty)
-                                    } else {
-                                        pluralStringResource(R.plurals.settings_add_account_count, prefs.linkedAccounts.size, prefs.linkedAccounts.size)
-                                    },
-                                    onClick = onOpenSignIn,
+                                    icon = Icons.Outlined.BookmarkBorder,
+                                    title = stringResource(R.string.settings_saved_collections_title),
+                                    subtitle = stringResource(R.string.settings_saved_collections_sub),
+                                    valueText = stringResource(
+                                        R.string.settings_saved_collections_badge,
+                                        state.savedPlaceIds.size,
+                                        state.collections.size,
+                                    ),
+                                    onClick = onOpenSavedLists,
                                 )
                                 SettingsDivider()
                                 SettingsActionRow(
-                                    icon = Icons.Outlined.Security,
-                                    title = stringResource(R.string.settings_security),
-                                    subtitle = if (prefs.twoFactorEnabled) {
-                                        stringResource(R.string.settings_security_2fa_on)
+                                    icon = Icons.Outlined.Storefront,
+                                    title = stringResource(R.string.settings_business_title),
+                                    subtitle = prefs.businessAccountName?.let { "$it · ${prefs.businessAccountCity ?: prefs.homeCity}" }
+                                        ?: stringResource(R.string.settings_business_sub),
+                                    verifiedBadge = if (prefs.businessAccountName != null) {
+                                        stringResource(R.string.settings_business_registered_badge)
                                     } else {
-                                        stringResource(R.string.settings_security_2fa_off)
+                                        null
                                     },
-                                    onClick = { activeSubPage = SettingsSubPage.SECURITY },
+                                    onClick = { activeSubPage = SettingsSubPage.BUSINESS_ACCOUNT },
                                 )
                                 SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.WorkspacePremium,
+                                    title = stringResource(R.string.settings_premium_title),
+                                    subtitle = stringResource(R.string.settings_premium_sub),
+                                    verifiedBadge = stringResource(R.string.settings_premium_free_badge),
+                                    onClick = { activeSubPage = SettingsSubPage.PREMIUM },
+                                )
+                            }
+                        }
+
+                        // 06 — Support & About (including Direct In-App Updates)
+                        if (showSupport) {
+                            SettingsSectionHeader(stringResource(R.string.settings_sec_06_support))
+                            SettingsGroupCard {
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.SystemUpdate,
+                                    title = stringResource(R.string.settings_updates_title),
+                                    subtitle = stringResource(R.string.settings_updates_sub, BuildConfig.VERSION_NAME),
+                                    verifiedBadge = if (updateUiState is UpdateUiState.Available) {
+                                        stringResource(R.string.settings_updates_available_badge)
+                                    } else {
+                                        null
+                                    },
+                                    valueText = if (updateUiState is UpdateUiState.Available) null else "v${BuildConfig.VERSION_NAME}",
+                                    onClick = { activeSubPage = SettingsSubPage.APP_UPDATES },
+                                )
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                                    title = stringResource(R.string.settings_help_contact_title),
+                                    subtitle = stringResource(R.string.settings_help_contact_sub),
+                                    onClick = { activeSubPage = SettingsSubPage.HELP_CENTER },
+                                )
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.Policy,
+                                    title = stringResource(R.string.settings_legal_title),
+                                    subtitle = stringResource(R.string.settings_legal_sub),
+                                    onClick = { activeSubPage = SettingsSubPage.LEGAL },
+                                )
+                                SettingsDivider()
+                                SettingsActionRow(
+                                    icon = Icons.Outlined.Info,
+                                    title = stringResource(R.string.settings_about_brand_title),
+                                    subtitle = stringResource(R.string.settings_about_brand_sub),
+                                    onClick = { activeSubPage = SettingsSubPage.ABOUT },
+                                )
+                            }
+                        }
+
+                        // Standalone Log Out Card
+                        val logoutDoneText = stringResource(R.string.settings_logout_done)
+                        val logoutAlreadyText = stringResource(R.string.settings_logout_already)
+                        if (q.isEmpty() || matches("log out", "sign out", "خروج", "déconnexion", "cerrar sesión", "abmelden")) {
+                            SettingsGroupCard {
                                 SettingsActionRow(
                                     icon = Icons.AutoMirrored.Outlined.Logout,
                                     title = stringResource(R.string.settings_log_out),
@@ -449,44 +638,481 @@ fun SettingsScreen(
                             }
                         }
 
-                        // More info and support
-                        if (showSupport) {
-                            SettingsSectionHeader(stringResource(R.string.settings_support))
-                            SettingsGroupCard {
-                                SettingsActionRow(
-                                    icon = Icons.Outlined.Flag,
-                                    title = stringResource(R.string.settings_reports_center),
-                                    subtitle = stringResource(R.string.settings_reports_sub),
-                                    onClick = { activeSubPage = SettingsSubPage.REPORTS_CENTER },
+                        // Editorial Brand Footer
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp, bottom = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_footer_tagline),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                            Text(
+                                text = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+
+                    SettingsSubPage.MEDIA_AND_DATA -> {
+                        SettingsSectionHeader(stringResource(R.string.settings_media_quality_header))
+                        SettingsGroupCard {
+                            val qualityItems = listOf(
+                                ImageQualityMode.HIGH to Pair(
+                                    stringResource(R.string.settings_quality_high),
+                                    stringResource(R.string.settings_quality_high_sub),
+                                ),
+                                ImageQualityMode.STANDARD to Pair(
+                                    stringResource(R.string.settings_quality_standard),
+                                    stringResource(R.string.settings_quality_standard_sub),
+                                ),
+                                ImageQualityMode.DATA_SAVER to Pair(
+                                    stringResource(R.string.settings_quality_saver),
+                                    stringResource(R.string.settings_quality_saver_sub),
+                                ),
+                            )
+                            qualityItems.forEachIndexed { idx, (mode, labels) ->
+                                if (idx > 0) SettingsDivider()
+                                SettingsRadioRow(
+                                    title = labels.first,
+                                    subtitle = labels.second,
+                                    selected = prefs.mediaImageQuality == mode,
+                                    onClick = { onUpdateMediaAndDataSettings(mode, null, mode == ImageQualityMode.DATA_SAVER) },
                                 )
-                                SettingsDivider()
-                                SettingsActionRow(
-                                    icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                                    title = stringResource(R.string.settings_help_center),
-                                    subtitle = stringResource(R.string.settings_help_sub),
-                                    onClick = { activeSubPage = SettingsSubPage.HELP_CENTER },
+                            }
+                        }
+
+                        SettingsSectionHeader(stringResource(R.string.settings_media_playback_header))
+                        SettingsGroupCard {
+                            SettingsSwitchRow(
+                                icon = Icons.Outlined.MotionPhotosAuto,
+                                title = stringResource(R.string.settings_autoplay_title),
+                                subtitle = stringResource(R.string.settings_autoplay_sub),
+                                checked = prefs.mediaAutoplay,
+                                onCheckedChange = { onUpdateMediaAndDataSettings(null, it, null) },
+                            )
+                            SettingsDivider()
+                            SettingsSwitchRow(
+                                icon = Icons.Outlined.DataSaverOn,
+                                title = stringResource(R.string.settings_data_saver_title),
+                                subtitle = stringResource(R.string.settings_data_saver_sub),
+                                checked = prefs.dataSaverMode,
+                                onCheckedChange = { onUpdateMediaAndDataSettings(null, null, it) },
+                            )
+                        }
+
+                        val cacheClearedText = stringResource(R.string.settings_cache_cleared)
+                        val formattedMb = String.format(Locale.US, "%.1f", cacheSizeBytes / (1024.0 * 1024.0))
+                        SettingsSectionHeader(stringResource(R.string.settings_storage_header))
+                        SettingsGroupCard {
+                            SettingsActionRow(
+                                icon = Icons.Outlined.CleaningServices,
+                                title = stringResource(R.string.settings_clear_cache_title),
+                                subtitle = stringResource(R.string.settings_cache_size_label, formattedMb),
+                                showChevron = false,
+                                onClick = {
+                                    onClearImageCache {
+                                        refreshCacheSize()
+                                        scope.launch { snackbarHostState.showSnackbar(cacheClearedText) }
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    SettingsSubPage.BUSINESS_ACCOUNT -> {
+                        var venueName by remember(prefs.businessAccountName) { mutableStateOf(prefs.businessAccountName.orEmpty()) }
+                        var venueCity by remember(prefs.businessAccountCity, prefs.homeCity) {
+                            mutableStateOf(prefs.businessAccountCity ?: prefs.homeCity)
+                        }
+                        val savedToast = stringResource(R.string.settings_business_saved_toast)
+
+                        SettingsGroupCard {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(BrandEmerald.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(Icons.Outlined.Storefront, contentDescription = null, tint = BrandEmerald)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.settings_business_hero_title),
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        )
+                                        if (prefs.businessAccountName != null) {
+                                            Text(
+                                                text = "${prefs.businessAccountName} · ${prefs.businessAccountCity ?: prefs.homeCity}",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = BrandEmerald,
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    text = stringResource(R.string.settings_business_hero_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                SettingsDivider()
-                                SettingsActionRow(
-                                    icon = Icons.Outlined.Description,
-                                    title = stringResource(R.string.settings_terms),
-                                    subtitle = stringResource(R.string.settings_terms_sub),
-                                    onClick = { activeSubPage = SettingsSubPage.TERMS_OF_SERVICE },
+                            }
+                        }
+
+                        SettingsGroupCard {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                OutlinedTextField(
+                                    value = venueName,
+                                    onValueChange = { venueName = it },
+                                    label = { Text(stringResource(R.string.settings_business_venue_label)) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
-                                SettingsDivider()
-                                SettingsActionRow(
-                                    icon = Icons.Outlined.Policy,
-                                    title = stringResource(R.string.settings_privacy_policy),
-                                    subtitle = stringResource(R.string.settings_privacy_policy_sub),
-                                    onClick = { activeSubPage = SettingsSubPage.PRIVACY_POLICY },
+                                OutlinedTextField(
+                                    value = venueCity,
+                                    onValueChange = { venueCity = it },
+                                    label = { Text(stringResource(R.string.settings_business_city_label)) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
-                                SettingsDivider()
-                                SettingsActionRow(
-                                    icon = Icons.Outlined.Info,
-                                    title = stringResource(R.string.settings_about),
-                                    subtitle = stringResource(R.string.settings_about_sub, BuildConfig.VERSION_NAME),
-                                    onClick = { activeSubPage = SettingsSubPage.ABOUT },
+                                Button(
+                                    onClick = {
+                                        if (venueName.isNotBlank()) {
+                                            onRegisterBusinessAccount(venueName, venueCity) {
+                                                scope.launch { snackbarHostState.showSnackbar(savedToast) }
+                                            }
+                                        }
+                                    },
+                                    enabled = venueName.isNotBlank(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Text(stringResource(R.string.settings_business_register_btn))
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsSubPage.PREMIUM -> {
+                        SettingsGroupCard {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(BrandEmerald.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(Icons.Outlined.WorkspacePremium, contentDescription = null, tint = BrandEmerald)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.settings_premium_hero_title),
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = BrandEmerald.copy(alpha = 0.16f),
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.settings_premium_free_badge),
+                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = BrandEmerald,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    text = stringResource(R.string.settings_premium_hero_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            }
+                        }
+
+                        val perks = listOf(
+                            stringResource(R.string.settings_premium_perk_1),
+                            stringResource(R.string.settings_premium_perk_2),
+                            stringResource(R.string.settings_premium_perk_3),
+                            stringResource(R.string.settings_premium_perk_4),
+                        )
+                        SettingsGroupCard {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                perks.forEach { perk ->
+                                    Row(verticalAlignment = Alignment.Top) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.AutoAwesome,
+                                            contentDescription = null,
+                                            tint = BrandEmerald,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(text = perk, style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsSubPage.APP_UPDATES -> {
+                        SettingsGroupCard {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(42.dp)
+                                            .clip(CircleShape)
+                                            .background(BrandEmerald.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(Icons.Outlined.SystemUpdate, contentDescription = null, tint = BrandEmerald)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.settings_updates_title),
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                R.string.settings_updates_current_label,
+                                                BuildConfig.VERSION_NAME,
+                                                BuildConfig.VERSION_CODE,
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+
+                                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+
+                                when (val st = updateUiState) {
+                                    UpdateUiState.Idle, UpdateUiState.Checking -> {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            modifier = Modifier.padding(vertical = 6.dp),
+                                        ) {
+                                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                            Text(
+                                                text = stringResource(R.string.settings_updates_checking),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                            )
+                                        }
+                                    }
+
+                                    is UpdateUiState.UpToDate -> {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = BrandEmerald)
+                                            Text(
+                                                text = stringResource(R.string.settings_updates_up_to_date, st.currentVersion),
+                                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            onClick = { triggerUpdateCheck() },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                        ) {
+                                            Text(stringResource(R.string.settings_updates_check_again))
+                                        }
+                                    }
+
+                                    is UpdateUiState.Available -> {
+                                        val release = st.release
+                                        Text(
+                                            text = stringResource(R.string.settings_updates_new_version, release.versionName),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = BrandEmerald,
+                                        )
+                                        if (release.releaseNotes.isNotBlank()) {
+                                            Text(
+                                                text = stringResource(R.string.settings_updates_changelog),
+                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            Text(
+                                                text = release.releaseNotes.take(900),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        if (!release.apkDownloadUrl.isNullOrBlank()) {
+                                            val sizeLabel = if (release.apkSizeBytes > 0L) {
+                                                String.format(Locale.US, "%.1f", release.apkSizeBytes / (1024.0 * 1024.0))
+                                            } else {
+                                                null
+                                            }
+                                            Button(
+                                                onClick = {
+                                                    scope.launch {
+                                                        updateUiState = UpdateUiState.Downloading(
+                                                            release = release,
+                                                            progress = UpdateDownloadProgress(0L, release.apkSizeBytes),
+                                                        )
+                                                        val dlResult = appUpdateManager.downloadUpdateApk(context, release) { progress ->
+                                                            updateUiState = UpdateUiState.Downloading(release, progress)
+                                                        }
+                                                        dlResult.fold(
+                                                            onSuccess = { apkFile ->
+                                                                when (val launchRes = appUpdateManager.launchApkInstaller(context, apkFile)) {
+                                                                    ApkInstallLaunchResult.Launched -> {
+                                                                        updateUiState = UpdateUiState.ReadyToInstall(release, apkFile, needsPermission = false)
+                                                                    }
+                                                                    ApkInstallLaunchResult.NeedsInstallPermission -> {
+                                                                        updateUiState = UpdateUiState.ReadyToInstall(release, apkFile, needsPermission = true)
+                                                                    }
+                                                                    is ApkInstallLaunchResult.Error -> {
+                                                                        updateUiState = UpdateUiState.Failed(launchRes.message)
+                                                                    }
+                                                                }
+                                                            },
+                                                            onFailure = { err ->
+                                                                updateUiState = UpdateUiState.Failed(err.localizedMessage ?: "Download failed.")
+                                                            },
+                                                        )
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = RoundedCornerShape(12.dp),
+                                            ) {
+                                                Text(
+                                                    text = if (sizeLabel != null) {
+                                                        stringResource(R.string.settings_updates_download_btn, sizeLabel)
+                                                    } else {
+                                                        stringResource(R.string.settings_updates_download_btn_plain)
+                                                    },
+                                                )
+                                            }
+                                        }
+                                        OutlinedButton(
+                                            onClick = { openExternalUrl(release.htmlUrl) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                        ) {
+                                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.settings_updates_open_release))
+                                        }
+                                    }
+
+                                    is UpdateUiState.Downloading -> {
+                                        val pct = (st.progress.fraction * 100f).toInt().coerceIn(0, 100)
+                                        Text(
+                                            text = stringResource(R.string.settings_updates_downloading, pct),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        )
+                                        LinearProgressIndicator(
+                                            progress = { st.progress.fraction },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        if (st.progress.totalBytes > 0L) {
+                                            val dlMb = String.format(Locale.US, "%.1f", st.progress.downloadedBytes / (1024.0 * 1024.0))
+                                            val totMb = String.format(Locale.US, "%.1f", st.progress.totalBytes / (1024.0 * 1024.0))
+                                            Text(
+                                                text = "$dlMb MB / $totMb MB",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+
+                                    is UpdateUiState.ReadyToInstall -> {
+                                        if (st.needsPermission) {
+                                            Text(
+                                                text = stringResource(R.string.settings_updates_perm_needed),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            OutlinedButton(
+                                                onClick = {
+                                                    runCatching {
+                                                        context.startActivity(appUpdateManager.createUnknownSourcesSettingsIntent(context))
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = RoundedCornerShape(12.dp),
+                                            ) {
+                                                Text(stringResource(R.string.settings_updates_open_perm_btn))
+                                            }
+                                        }
+                                        Button(
+                                            onClick = {
+                                                when (val launchRes = appUpdateManager.launchApkInstaller(context, st.apkFile)) {
+                                                    ApkInstallLaunchResult.Launched -> {
+                                                        updateUiState = st.copy(needsPermission = false)
+                                                    }
+                                                    ApkInstallLaunchResult.NeedsInstallPermission -> {
+                                                        updateUiState = st.copy(needsPermission = true)
+                                                    }
+                                                    is ApkInstallLaunchResult.Error -> {
+                                                        updateUiState = UpdateUiState.Failed(launchRes.message)
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                        ) {
+                                            Text(stringResource(R.string.settings_updates_install_now))
+                                        }
+                                    }
+
+                                    is UpdateUiState.Failed -> {
+                                        Text(
+                                            text = st.message,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                        Button(
+                                            onClick = { triggerUpdateCheck() },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                        ) {
+                                            Text(stringResource(R.string.settings_updates_check_again))
+                                        }
+                                        OutlinedButton(
+                                            onClick = { openExternalUrl(AppUpdateManager.DEFAULT_RELEASES_PAGE_URL) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                        ) {
+                                            Text(stringResource(R.string.settings_updates_open_release))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1157,43 +1783,76 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                        SettingsGroupCard {
+                            SettingsActionRow(
+                                icon = Icons.Outlined.Flag,
+                                title = stringResource(R.string.settings_reports_center),
+                                subtitle = stringResource(R.string.settings_reports_sub),
+                                onClick = { activeSubPage = SettingsSubPage.REPORTS_CENTER },
+                            )
+                        }
                         OutlinedButton(
-                            onClick = { activeSubPage = SettingsSubPage.REPORTS_CENTER },
+                            onClick = { openExternalUrl("https://github.com/Safeman-nassiry/starnook/issues") },
                             modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
                         ) {
+                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.settings_report_issue_btn))
                         }
                     }
 
-                    SettingsSubPage.TERMS_OF_SERVICE -> {
+                    SettingsSubPage.LEGAL -> {
+                        var selectedTab by remember { mutableIntStateOf(0) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = selectedTab == 0,
+                                onClick = { selectedTab = 0 },
+                                label = { Text(stringResource(R.string.settings_terms)) },
+                                leadingIcon = { Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            )
+                            FilterChip(
+                                selected = selectedTab == 1,
+                                onClick = { selectedTab = 1 },
+                                label = { Text(stringResource(R.string.settings_privacy_policy)) },
+                                leadingIcon = { Icon(Icons.Outlined.Policy, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            )
+                        }
                         SettingsGroupCard {
                             Column(
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Text(stringResource(R.string.settings_terms_title), style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    stringResource(R.string.settings_terms_body),
+                                    text = if (selectedTab == 0) {
+                                        stringResource(R.string.settings_terms_title)
+                                    } else {
+                                        stringResource(R.string.settings_privacy_policy_title)
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = if (selectedTab == 0) {
+                                        stringResource(R.string.settings_terms_body)
+                                    } else {
+                                        stringResource(R.string.settings_privacy_policy_body)
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
-                    }
-
-                    SettingsSubPage.PRIVACY_POLICY -> {
-                        SettingsGroupCard {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Text(stringResource(R.string.settings_privacy_policy_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(R.string.settings_privacy_policy_body),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                        OutlinedButton(
+                            onClick = { openExternalUrl("https://safeman-nassiry.github.io/starnook/") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.settings_open_website))
                         }
                     }
 
@@ -1205,11 +1864,32 @@ fun SettingsScreen(
                             ) {
                                 Text("starnook", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
                                 Text(
+                                    text = stringResource(R.string.settings_footer_tagline),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = BrandEmerald,
+                                )
+                                Text(
                                     text = stringResource(R.string.settings_about_summary, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
+                        SettingsGroupCard {
+                            SettingsActionRow(
+                                icon = Icons.Outlined.SystemUpdate,
+                                title = stringResource(R.string.settings_updates_title),
+                                subtitle = stringResource(R.string.settings_updates_sub, BuildConfig.VERSION_NAME),
+                                onClick = { activeSubPage = SettingsSubPage.APP_UPDATES },
+                            )
+                            SettingsDivider()
+                            SettingsActionRow(
+                                icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                                title = stringResource(R.string.settings_open_website),
+                                subtitle = "safeman-nassiry.github.io/starnook",
+                                showChevron = false,
+                                onClick = { openExternalUrl("https://safeman-nassiry.github.io/starnook/") },
+                            )
                         }
                     }
                 }
@@ -1291,6 +1971,15 @@ fun SettingsScreen(
             onDismiss = { showDeleteConfirm = false },
         )
     }
+}
+
+private fun computeDirectoryBytes(dir: File?): Long {
+    if (dir == null || !dir.exists()) return 0L
+    var total = 0L
+    dir.walkTopDown().forEach { f ->
+        if (f.isFile) total += f.length()
+    }
+    return total
 }
 
 @Composable

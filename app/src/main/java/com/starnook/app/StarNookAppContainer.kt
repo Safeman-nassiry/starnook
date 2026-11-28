@@ -61,6 +61,10 @@ class StarNookAppContainer(context: Context) {
 
     val notificationManager: StarNookNotificationManager by lazy { StarNookNotificationManager(appContext) }
 
+    val appUpdateManager: com.starnook.app.data.update.AppUpdateManager by lazy {
+        com.starnook.app.data.update.AppUpdateManager()
+    }
+
     val liveDiscoveryService: LivePlaceDiscoveryService by lazy {
         LivePlaceDiscoveryService(
             httpClient = sharedHttpClient,

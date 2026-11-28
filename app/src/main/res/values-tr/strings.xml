@@ -116,28 +116,20 @@
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>
     <string name="settings_search_hint">Ayarlarda ara</string>
-    <string name="settings_section_account">Hesabınız</string>
-    <string name="settings_section_how_you_use">starnook\'u nasıl kullanıyorsunuz</string>
-    <string name="settings_section_app_media">Uygulamanız ve medya</string>
     <string name="settings_feed_preferences">Akış tercihleri</string>
     <string name="settings_notifications">Bildirimler</string>
     <string name="settings_privacy_data">Gizlilik ve veriler</string>
     <string name="settings_reports_center">Bildirimler ve ihlaller merkezi</string>
     <string name="settings_labs">starnook Labs</string>
     <string name="settings_security">Güvenlik</string>
-    <string name="settings_help_center">Yardım merkezi</string>
     <string name="settings_terms">Kullanım koşulları</string>
     <string name="settings_privacy_policy">Gizlilik politikası</string>
-    <string name="settings_about">starnook hakkında</string>
     <string name="settings_theme">Karanlık mod</string>
     <string name="settings_language">Dil</string>
     <string name="settings_language_desc">starnook için görüntüleme dilini seçin</string>
     <string name="settings_theme_desc">starnook\'un bu cihazda nasıl görüneceğini seçin</string>
-    <string name="settings_preferences">Tercihler</string>
-    <string name="settings_login">Giriş</string>
     <string name="settings_add_account">Hesap ekle</string>
     <string name="settings_log_out">Çıkış yap</string>
-    <string name="settings_support">Daha fazla bilgi ve destek</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">Sistem varsayılanı</string>
     <string name="theme_light">Kapalı (Beyaz Işık)</string>
@@ -238,10 +230,6 @@
     <string name="settings_logout_done">Misafir moduna çıkış yapıldı</string>
     <string name="settings_logout_already">Zaten Misafir modundasınız</string>
     <string name="settings_reports_sub">Hatalı kayıtları veya politika sorunlarını bildirin</string>
-    <string name="settings_help_sub">Sıralamalar, doğrulama &amp; şehir haritaları rehberleri</string>
-    <string name="settings_terms_sub">Topluluk kuralları &amp; kabul edilebilir kullanım</string>
-    <string name="settings_privacy_policy_sub">starnook\'un kişisel verilerinizi nasıl işlediği</string>
-    <string name="settings_about_sub">starnook v%1$s · OpenStreetMap &amp; atıflar</string>
     <string name="settings_feed_saved">Akış tercihleri güncellendi</string>
     <string name="settings_privacy_visibility">Profil Görünürlüğü</string>
     <string name="settings_private_profile_title">Gizli Profil</string>
@@ -621,4 +609,78 @@
     <string name="place_match_interest">%1$s ilginizle eşleşiyor</string>
     <string name="theme_dark_desc">Saf siyah tuval &amp; nötr antrasit yüzeyler</string>
     <string name="theme_light_desc">Saf beyaz minimalist tuval</string>
+
+    <!-- Settings v3.4 Modern Overhaul, Services & Direct In-App Updater -->
+    <string name="settings_sec_01_account">01 — Hesap ve Güvenlik</string>
+    <string name="settings_sec_02_personalization">02 — Kişiselleştirme</string>
+    <string name="settings_sec_03_media">03 — Medya ve Veri Kullanımı</string>
+    <string name="settings_sec_04_privacy">04 — Gizlilik ve Veriler</string>
+    <string name="settings_sec_05_services">05 — StarNook Hizmetleri</string>
+    <string name="settings_sec_06_support">06 — Destek ve Hakkında</string>
+
+    <string name="settings_media_title">Medya ve Veri Kullanımı</string>
+    <string name="settings_media_sub">Görüntü kalitesi, otomatik oynatma, veri tasarrufu</string>
+    <string name="settings_media_quality_header">Görüntü Kalitesi</string>
+    <string name="settings_quality_high">Yüksek (Orijinal)</string>
+    <string name="settings_quality_high_sub">En keskin kafe ve yemek fotoğrafları</string>
+    <string name="settings_quality_standard">Standart (Dengeli)</string>
+    <string name="settings_quality_standard_sub">Dengeli veri tüketimi ile yüksek görsel kalite</string>
+    <string name="settings_quality_saver">Veri Tasarrufu (Hafif)</string>
+    <string name="settings_quality_saver_sub">Mobil ağlarda daha hızlı yükleme</string>
+    <string name="settings_media_playback_header">Oynatma ve Ağ</string>
+    <string name="settings_autoplay_title">Animasyon ve Efektleri Otomatik Oynat</string>
+    <string name="settings_autoplay_sub">Akıcı geçişler, kart hareketleri ve puan efektleri</string>
+    <string name="settings_data_saver_title">Veri Tasarrufu Modu</string>
+    <string name="settings_data_saver_sub">Daha hafif görseller kullan ve arka plan trafiğini azalt</string>
+    <string name="settings_storage_header">Önbellek ve Depolama</string>
+    <string name="settings_cache_size_label">Önbellekteki medya ve haritalar: %1$s MB</string>
+
+    <string name="settings_saved_collections_title">Kaydedilen Yerler ve Koleksiyonlar</string>
+    <string name="settings_saved_collections_sub">Kaydedilen kafeleri, restoranları ve listeleri yönet</string>
+    <string name="settings_saved_collections_badge">Kayıtlı: %1$d · Liste: %2$d</string>
+    <string name="settings_business_title">İşletme Hesabı</string>
+    <string name="settings_business_sub">Bir işletmeyi yönet veya kaydet</string>
+    <string name="settings_business_hero_title">Kafeler ve Restoranlar için StarNook</string>
+    <string name="settings_business_hero_desc">Saatleri güncel tutmak, özel lezzetleri öne çıkarmak ve yerel kâşiflere ulaşmak için mekanınızı ücretsiz kaydedin.</string>
+    <string name="settings_business_venue_label">Kafe veya restoran adı</string>
+    <string name="settings_business_city_label">Şehir</string>
+    <string name="settings_business_register_btn">İşletme Hesabını Kaydet</string>
+    <string name="settings_business_registered_badge">Kayıtlı</string>
+    <string name="settings_business_saved_toast">İşletme profili kaydedildi</string>
+
+    <string name="settings_premium_title">StarNook Premium</string>
+    <string name="settings_premium_sub">Abonelik ve üyelik</string>
+    <string name="settings_premium_free_badge">Ücretsiz Erken Erişim</string>
+    <string name="settings_premium_hero_title">Kurucu Üye Kartı</string>
+    <string name="settings_premium_hero_desc" formatted="false">Lansman boyunca tüm StarNook özellikleri tamamen ücretsiz — reklamsız ve tam bulut eşitleme dahil.</string>
+    <string name="settings_premium_perk_1">Sınırsız kişisel 0–10 sıralamalar ve damak tadı analizi</string>
+    <string name="settings_premium_perk_2">Canlı bulut eşitleme, fotoğraf yükleme ve JSON yedekleme</string>
+    <string name="settings_premium_perk_3">Anında geçişli 8 küresel dil ve tam RTL desteği</string>
+    <string name="settings_premium_perk_4">Reklamsız açık haritalar ve seçkin Fas şehir rehberleri</string>
+
+    <string name="settings_updates_title">Güncellemeleri Denetle</string>
+    <string name="settings_updates_sub">Uygulama içi doğrudan güncelleme · v%1$s</string>
+    <string name="settings_updates_available_badge">Güncelleme var</string>
+    <string name="settings_updates_current_label">Yüklü sürüm: v%1$s (Yapı %2$d)</string>
+    <string name="settings_updates_checking">GitHub Releases güncellemeleri kontrol ediliyor…</string>
+    <string name="settings_updates_up_to_date">En güncel sürümü kullanıyorsunuz (v%1$s)</string>
+    <string name="settings_updates_new_version">Yeni sürüm mevcut: v%1$s</string>
+    <string name="settings_updates_changelog">Yenilikler</string>
+    <string name="settings_updates_download_btn">İndir ve Yükle (%1$s MB)</string>
+    <string name="settings_updates_download_btn_plain">Güncellemeyi İndir ve Yükle</string>
+    <string name="settings_updates_downloading">Güncelleme indiriliyor… %%%1$d</string>
+    <string name="settings_updates_install_now">Güncellemeyi Şimdi Yükle</string>
+    <string name="settings_updates_perm_needed">Android Ayarları\'ndan StarNook\'un güncelleme yüklemesine izin verin, ardından Şimdi Yükle\'ye dokunun.</string>
+    <string name="settings_updates_open_perm_btn">Yüklemeye İzin Ver</string>
+    <string name="settings_updates_open_release">Sürüm Sayfasını Aç</string>
+    <string name="settings_updates_check_again">Tekrar Denetle</string>
+
+    <string name="settings_help_contact_title">Yardım Merkezi ve İletişim</string>
+    <string name="settings_help_contact_sub">Destek, SSS, sorun bildir</string>
+    <string name="settings_legal_title">Koşullar ve Gizlilik Politikası</string>
+    <string name="settings_legal_sub">Yasal belgeler ve veri politikası</string>
+    <string name="settings_about_brand_title">StarNook Hakkında</string>
+    <string name="settings_about_brand_sub">Sürüm, geliştirici, emeği geçenler</string>
+    <string name="settings_open_website">Resmi Web Sitesini Aç</string>
+    <string name="settings_footer_tagline">StarNook • Kendi küçük yerini bul</string>
 </resources>

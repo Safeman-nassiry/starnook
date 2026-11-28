@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                         viewModel = viewModel,
                         authGateway = app.container.authGateway,
                         notificationManager = app.container.notificationManager,
+                        appUpdateManager = app.container.appUpdateManager,
                         pendingDeepLinkPlaceId = deepLinkPlaceId,
                         onConsumeDeepLink = { deepLinkPlaceId = null },
                     )

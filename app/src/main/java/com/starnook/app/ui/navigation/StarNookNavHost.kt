@@ -103,6 +103,7 @@ fun StarNookAppShell(
     viewModel: StarNookViewModel,
     authGateway: AuthGateway,
     notificationManager: StarNookNotificationManager,
+    appUpdateManager: com.starnook.app.data.update.AppUpdateManager = com.starnook.app.data.update.AppUpdateManager(),
     pendingDeepLinkPlaceId: String? = null,
     onConsumeDeepLink: () -> Unit = {},
 ) {
@@ -558,10 +559,15 @@ fun StarNookAppShell(
                     SettingsScreen(
                         state = state,
                         notificationManager = notificationManager,
+                        appUpdateManager = appUpdateManager,
                         onBack = { navController.popBackStack() },
                         onOpenSignIn = {
                             authPromptReason = "Link or switch your verified starnook account"
                             pendingAuthAction = null
+                        },
+                        onOpenSavedLists = {
+                            navController.popBackStack()
+                            navigateTopTab(Routes.LISTS)
                         },
                         onSignOut = viewModel::signOut,
                         onSetThemeMode = viewModel::setThemeMode,
@@ -577,6 +583,8 @@ fun StarNookAppShell(
                                 preferredCategories = cats,
                             )
                         },
+                        onUpdateMediaAndDataSettings = viewModel::updateMediaAndDataSettings,
+                        onRegisterBusinessAccount = viewModel::registerBusinessAccount,
                         onSetTwoFactorEnabled = viewModel::setTwoFactorEnabled,
                         onUpdateLabsSettings = viewModel::updateLabsSettings,
                         onSubmitViolationReport = viewModel::submitViolationReport,

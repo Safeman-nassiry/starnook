@@ -116,28 +116,20 @@
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
-    <string name="settings_section_account">Dein Konto</string>
-    <string name="settings_section_how_you_use">Wie du starnook nutzt</string>
-    <string name="settings_section_app_media">Deine App und Medien</string>
     <string name="settings_feed_preferences">Feed-Einstellungen</string>
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_privacy_data">Datenschutz und Daten</string>
     <string name="settings_reports_center">Meldungen und Verstöße</string>
     <string name="settings_labs">starnook Labs</string>
     <string name="settings_security">Sicherheit</string>
-    <string name="settings_help_center">Hilfecenter</string>
     <string name="settings_terms">Nutzungsbedingungen</string>
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
-    <string name="settings_about">Über starnook</string>
     <string name="settings_theme">Dunkelmodus</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_desc">Anzeigesprache für starnook wählen</string>
     <string name="settings_theme_desc">Darstellung von starnook auf diesem Gerät wählen</string>
-    <string name="settings_preferences">Präferenzen</string>
-    <string name="settings_login">Anmeldung</string>
     <string name="settings_add_account">Konto hinzufügen</string>
     <string name="settings_log_out">Abmelden</string>
-    <string name="settings_support">Weitere Infos und Support</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">Systemstandard</string>
     <string name="theme_light">Aus (Helles Weiß)</string>
@@ -238,10 +230,6 @@
     <string name="settings_logout_done">In den Gastmodus abgemeldet</string>
     <string name="settings_logout_already">Du befindest dich bereits im Gastmodus</string>
     <string name="settings_reports_sub">Ungenaue Einträge oder Richtlinienverstöße melden</string>
-    <string name="settings_help_sub">Anleitungen zu Rankings, Verifizierung &amp; Stadtkarten</string>
-    <string name="settings_terms_sub">Community-Regeln &amp; zulässige Nutzung</string>
-    <string name="settings_privacy_policy_sub">Wie starnook mit deinen personenbezogenen Daten umgeht</string>
-    <string name="settings_about_sub">starnook v%1$s · OpenStreetMap &amp; Quellenangaben</string>
     <string name="settings_feed_saved">Feed-Einstellungen aktualisiert</string>
     <string name="settings_privacy_visibility">Profilsichtbarkeit</string>
     <string name="settings_private_profile_title">Privates Profil</string>
@@ -621,4 +609,78 @@
     <string name="place_match_interest">Passt zu deinem Interesse an %1$s</string>
     <string name="theme_dark_desc">Tiefschwarzer Hintergrund &amp; neutrale Anthrazitflächen</string>
     <string name="theme_light_desc">Reiner weißer, minimalistischer Hintergrund</string>
+
+    <!-- Settings v3.4 Modern Overhaul, Services & Direct In-App Updater -->
+    <string name="settings_sec_01_account">01 — Konto &amp; Sicherheit</string>
+    <string name="settings_sec_02_personalization">02 — Personalisierung</string>
+    <string name="settings_sec_03_media">03 — Medien &amp; Datennutzung</string>
+    <string name="settings_sec_04_privacy">04 — Datenschutz &amp; Daten</string>
+    <string name="settings_sec_05_services">05 — StarNook Dienste</string>
+    <string name="settings_sec_06_support">06 — Support &amp; Über</string>
+
+    <string name="settings_media_title">Medien &amp; Datennutzung</string>
+    <string name="settings_media_sub">Bildqualität, Autoplay, Datensparmodus</string>
+    <string name="settings_media_quality_header">Bildqualität</string>
+    <string name="settings_quality_high">Hoch (Original)</string>
+    <string name="settings_quality_high_sub">Schärfste Café- und Food-Fotografie</string>
+    <string name="settings_quality_standard">Standard (Ausgewogen)</string>
+    <string name="settings_quality_standard_sub">Tolle Bildqualität bei moderatem Datenverbrauch</string>
+    <string name="settings_quality_saver">Datensparmodus (Leicht)</string>
+    <string name="settings_quality_saver_sub">Schnelleres Laden im Mobilfunknetz</string>
+    <string name="settings_media_playback_header">Wiedergabe &amp; Netzwerk</string>
+    <string name="settings_autoplay_title">Animationen &amp; Effekte automatisch</string>
+    <string name="settings_autoplay_sub">Flüssige Übergänge und Bewertungseffekte</string>
+    <string name="settings_data_saver_title">Datensparmodus</string>
+    <string name="settings_data_saver_sub">Leichtere Bilder laden und Hintergrunddaten reduzieren</string>
+    <string name="settings_storage_header">Cache &amp; Speicher</string>
+    <string name="settings_cache_size_label">Zwischengespeicherte Medien &amp; Karten: %1$s MB</string>
+
+    <string name="settings_saved_collections_title">Gespeicherte Orte &amp; Listen</string>
+    <string name="settings_saved_collections_sub">Gespeicherte Cafés, Restaurants und Listen verwalten</string>
+    <string name="settings_saved_collections_badge">Gespeichert: %1$d · Listen: %2$d</string>
+    <string name="settings_business_title">Geschäftskonto</string>
+    <string name="settings_business_sub">Lokal verwalten oder registrieren</string>
+    <string name="settings_business_hero_title">StarNook für Cafés &amp; Restaurants</string>
+    <string name="settings_business_hero_desc">Registriere dein Lokal kostenlos, um Öffnungszeiten aktuell zu halten und Spezialitäten hervorzuheben.</string>
+    <string name="settings_business_venue_label">Name des Cafés oder Restaurants</string>
+    <string name="settings_business_city_label">Stadt</string>
+    <string name="settings_business_register_btn">Geschäftskonto registrieren</string>
+    <string name="settings_business_registered_badge">Registriert</string>
+    <string name="settings_business_saved_toast">Geschäftsprofil gespeichert</string>
+
+    <string name="settings_premium_title">StarNook Premium</string>
+    <string name="settings_premium_sub">Abonnement und Mitgliedschaft</string>
+    <string name="settings_premium_free_badge">Kostenloser Frühzugang</string>
+    <string name="settings_premium_hero_title">Gründungsmitglied-Pass</string>
+    <string name="settings_premium_hero_desc" formatted="false">Alle StarNook-Funktionen sind zum Start 100 % kostenlos — werbefrei und inklusive Cloud-Sync.</string>
+    <string name="settings_premium_perk_1">Unbegrenzte persönliche 0–10-Rankings &amp; Geschmacksanalysen</string>
+    <string name="settings_premium_perk_2">Cloud-Sync, Foto-Uploads &amp; JSON-Backup/Wiederherstellung</string>
+    <string name="settings_premium_perk_3">8 Weltsprachen mit Sofortwechsel &amp; vollem RTL-Support</string>
+    <string name="settings_premium_perk_4">Werbefreie offene Karten &amp; kuratierte Marokko-Guides</string>
+
+    <string name="settings_updates_title">Nach Updates suchen</string>
+    <string name="settings_updates_sub">Direktes In-App-Update · v%1$s</string>
+    <string name="settings_updates_available_badge">Update verfügbar</string>
+    <string name="settings_updates_current_label">Installierte Version: v%1$s (Build %2$d)</string>
+    <string name="settings_updates_checking">Suche nach Updates auf GitHub Releases…</string>
+    <string name="settings_updates_up_to_date">Du nutzt die neueste Version (v%1$s)</string>
+    <string name="settings_updates_new_version">Neue Version verfügbar: v%1$s</string>
+    <string name="settings_updates_changelog">Neuigkeiten</string>
+    <string name="settings_updates_download_btn">Herunterladen &amp; installieren (%1$s MB)</string>
+    <string name="settings_updates_download_btn_plain">Update herunterladen &amp; installieren</string>
+    <string name="settings_updates_downloading">Update wird heruntergeladen… %1$d%%</string>
+    <string name="settings_updates_install_now">Update jetzt installieren</string>
+    <string name="settings_updates_perm_needed">Erlaube StarNook die App-Installation in den Android-Einstellungen und tippe auf Update jetzt installieren.</string>
+    <string name="settings_updates_open_perm_btn">Installation erlauben</string>
+    <string name="settings_updates_open_release">Release-Seite öffnen</string>
+    <string name="settings_updates_check_again">Erneut prüfen</string>
+
+    <string name="settings_help_contact_title">Hilfecenter &amp; Kontakt</string>
+    <string name="settings_help_contact_sub">Support, FAQ, Problem melden</string>
+    <string name="settings_legal_title">Nutzungsbedingungen &amp; Datenschutz</string>
+    <string name="settings_legal_sub">Rechtliche Dokumente und Datenrichtlinie</string>
+    <string name="settings_about_brand_title">Über StarNook</string>
+    <string name="settings_about_brand_sub">Version, Entwickler, Credits</string>
+    <string name="settings_open_website">Offizielle Website öffnen</string>
+    <string name="settings_footer_tagline">StarNook • Finde deinen Lieblingsort</string>
 </resources>

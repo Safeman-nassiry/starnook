@@ -485,6 +485,43 @@ class StarNookRepository(
         }
     }
 
+    suspend fun updateMediaAndDataSettings(
+        imageQuality: com.starnook.app.domain.model.ImageQualityMode? = null,
+        autoplay: Boolean? = null,
+        dataSaver: Boolean? = null,
+    ) {
+        preferencesStore.update { current ->
+            val nextDataSaver = dataSaver ?: current.dataSaverMode
+            val nextQuality = when {
+                imageQuality != null -> imageQuality
+                dataSaver == true -> com.starnook.app.domain.model.ImageQualityMode.DATA_SAVER
+                else -> current.mediaImageQuality
+            }
+            val nextAutoplay = when {
+                autoplay != null -> autoplay
+                dataSaver == true -> false
+                else -> current.mediaAutoplay
+            }
+            current.copy(
+                mediaImageQuality = nextQuality,
+                mediaAutoplay = nextAutoplay,
+                dataSaverMode = nextDataSaver,
+            )
+        }
+    }
+
+    suspend fun registerBusinessAccount(venueName: String, city: String) {
+        val cleanVenue = venueName.trim().take(80)
+        val cleanCity = city.trim().take(48)
+        if (cleanVenue.isBlank()) return
+        preferencesStore.update { current ->
+            current.copy(
+                businessAccountName = cleanVenue,
+                businessAccountCity = cleanCity.ifBlank { current.homeCity },
+            )
+        }
+    }
+
     suspend fun toggleWantToTry(placeId: String) = interactionMutex.withLock {
         val decision = rateLimiter.tryAcquire("save:$placeId", SlidingWindowRateLimiter.Policies.INTERACTION_TOGGLE)
         if (decision is SlidingWindowRateLimiter.Decision.Denied) return@withLock

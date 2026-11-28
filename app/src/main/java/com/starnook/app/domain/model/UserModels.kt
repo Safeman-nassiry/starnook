@@ -10,6 +10,13 @@ enum class ThemeMode {
 }
 
 @Serializable
+enum class ImageQualityMode {
+    HIGH,
+    STANDARD,
+    DATA_SAVER,
+}
+
+@Serializable
 enum class AppLanguage(val languageTag: String?, val nativeLabel: String) {
     SYSTEM(null, "System"),
     ARABIC("ar", "العربية"),
@@ -83,6 +90,11 @@ data class UserPreferences(
     val reports: List<ViolationReport> = emptyList(),
     val communitySeedVersion: Int = 0,
     val hasPromptedProfileSetup: Boolean = false,
+    val mediaImageQuality: ImageQualityMode = ImageQualityMode.HIGH,
+    val mediaAutoplay: Boolean = true,
+    val dataSaverMode: Boolean = false,
+    val businessAccountName: String? = null,
+    val businessAccountCity: String? = null,
 ) {
     val isSignedIn: Boolean
         get() = authProvider != AuthProvider.GUEST
