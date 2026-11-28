@@ -254,6 +254,9 @@ class RoomDatabaseAndConcurrencyTest {
                                 )
                                 """.trimIndent(),
                             )
+                            db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_city` ON `places` (`city`)")
+                            db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_category` ON `places` (`category`)")
+                            db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_name` ON `places` (`name`)")
                             db.execSQL(
                                 """
                                 CREATE TABLE IF NOT EXISTS `saved_places` (

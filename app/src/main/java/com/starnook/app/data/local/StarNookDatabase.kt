@@ -111,6 +111,9 @@ abstract class StarNookDatabase : RoomDatabase() {
 
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_city` ON `places` (`city`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_category` ON `places` (`category`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_name` ON `places` (`name`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_source` ON `places` (`source`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_communityRating` ON `places` (`communityRating`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_places_createdAtEpochMs` ON `places` (`createdAtEpochMs`)")
