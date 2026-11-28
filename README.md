@@ -26,7 +26,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Safeman-nassiry/starnook/releases/latest"><strong>⬇️ Download Signed APK (v3.0.0)</strong></a>
+  <a href="https://github.com/Safeman-nassiry/starnook/releases/latest"><strong>⬇️ Download Signed APK (Latest)</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://safeman-nassiry.github.io/starnook/"><strong>🌐 Live Showcase</strong></a>
   &nbsp;&middot;&nbsp;
