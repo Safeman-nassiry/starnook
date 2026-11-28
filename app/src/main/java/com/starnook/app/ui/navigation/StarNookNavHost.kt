@@ -55,6 +55,7 @@ import com.starnook.app.notifications.StarNookNotificationManager
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.StarNookViewModel
 import com.starnook.app.ui.components.AuthPromptSheet
+import com.starnook.app.ui.components.ProfileSetupPromptSheet
 import com.starnook.app.ui.screens.AddCustomPlaceScreen
 import com.starnook.app.ui.screens.CollectionDetailScreen
 import com.starnook.app.ui.screens.DiscoverScreen
@@ -107,12 +108,14 @@ fun StarNookAppShell(
 ) {
     val context = LocalContext.current
     var authPromptReason by remember { mutableStateOf<String?>(null) }
+    var authAllowGuestSkip by remember { mutableStateOf(false) }
     var pendingAuthAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun requireAuth(reason: String, action: () -> Unit) {
         if (state.preferences.isSignedIn) {
             action()
         } else {
+            authAllowGuestSkip = false
             authPromptReason = reason
             pendingAuthAction = action
         }
@@ -129,9 +132,12 @@ fun StarNookAppShell(
         }
 
         if (!state.preferences.onboardingCompleted) {
+            val welcomeReason = stringResource(R.string.auth_subtitle_modern)
             OnboardingScreen(
-                onComplete = { name, city, categories ->
-                    viewModel.completeOnboarding(name, city, categories)
+                onFinishToAuth = {
+                    viewModel.finishOnboardingIntro()
+                    authAllowGuestSkip = true
+                    authPromptReason = welcomeReason
                 },
             )
             return@Surface
@@ -593,14 +599,13 @@ fun StarNookAppShell(
         if (reason != null) {
             AuthPromptSheet(
                 actionReason = reason,
-                linkedAccounts = state.preferences.linkedAccounts,
-                defaultHomeCity = state.preferences.homeCity,
                 authGateway = authGateway,
-                onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
-                onCropAndSaveAvatar = viewModel::importCroppedAvatar,
+                linkedAccounts = state.preferences.linkedAccounts,
+                allowGuestSkip = authAllowGuestSkip,
                 onSwitchAccount = { account ->
                     val queued = pendingAuthAction
                     authPromptReason = null
+                    authAllowGuestSkip = false
                     pendingAuthAction = null
                     viewModel.switchAccount(account) {
                         queued?.invoke()
@@ -608,11 +613,13 @@ fun StarNookAppShell(
                 },
                 onDismiss = {
                     authPromptReason = null
+                    authAllowGuestSkip = false
                     pendingAuthAction = null
                 },
-                onCompleteVerifiedSignIn = { provider, name, handle, identifier, avatarPath, homeCity, categories, verifiedAt, isBackendVerified ->
+                onCompleteVerifiedSignIn = { provider, name, handle, identifier, avatarPath, verifiedAt, isBackendVerified ->
                     val queued = pendingAuthAction
                     authPromptReason = null
+                    authAllowGuestSkip = false
                     pendingAuthAction = null
                     viewModel.signIn(
                         provider = provider,
@@ -620,14 +627,23 @@ fun StarNookAppShell(
                         handle = handle,
                         identifier = identifier,
                         avatarPath = avatarPath,
-                        homeCity = homeCity,
-                        preferredCategories = categories,
                         verifiedAtEpochMs = verifiedAt,
                         isBackendVerified = isBackendVerified,
                     ) {
                         queued?.invoke()
                     }
                 },
+            )
+        } else if (state.preferences.isSignedIn && !state.preferences.hasPromptedProfileSetup) {
+            // Instagram-style one-time profile completion reminder after first sign-in
+            ProfileSetupPromptSheet(
+                preferences = state.preferences,
+                onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
+                onCropAndSaveAvatar = viewModel::importCroppedAvatar,
+                onSaveProfile = { name, handle, bio, city, cats, avatar ->
+                    viewModel.updateProfile(name, handle, bio, city, cats, avatar)
+                },
+                onSkip = viewModel::markProfileSetupPrompted,
             )
         }
     }

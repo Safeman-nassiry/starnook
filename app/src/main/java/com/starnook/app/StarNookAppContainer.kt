@@ -94,6 +94,7 @@ class StarNookAppContainer(context: Context) {
                 supabaseUrl = BuildConfig.SUPABASE_URL,
                 supabaseAnonKey = BuildConfig.SUPABASE_ANON_KEY,
                 tokenStorage = sessionTokenStorage,
+                googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
                 httpClient = sharedHttpClient,
                 rateLimiter = rateLimiter,
                 quotaGuard = quotaGuard,

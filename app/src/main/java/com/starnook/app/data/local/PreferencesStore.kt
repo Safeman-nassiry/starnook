@@ -57,6 +57,7 @@ class PreferencesStore(private val context: Context) {
         val HIDDEN_PLACE_IDS = stringSetPreferencesKey("hidden_place_ids")
         val VIOLATION_REPORTS = stringPreferencesKey("violation_reports")
         val COMMUNITY_SEED_VERSION = intPreferencesKey("community_seed_version")
+        val HAS_PROMPTED_PROFILE_SETUP = booleanPreferencesKey("has_prompted_profile_setup")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -107,6 +108,7 @@ class PreferencesStore(private val context: Context) {
             mutable[Keys.HIDDEN_PLACE_IDS] = updated.hiddenPlaceIds
             mutable[Keys.VIOLATION_REPORTS] = json.encodeToString(updated.reports)
             mutable[Keys.COMMUNITY_SEED_VERSION] = updated.communitySeedVersion
+            mutable[Keys.HAS_PROMPTED_PROFILE_SETUP] = updated.hasPromptedProfileSetup
         }
     }
 
@@ -170,6 +172,7 @@ class PreferencesStore(private val context: Context) {
             hiddenPlaceIds = prefs[Keys.HIDDEN_PLACE_IDS] ?: emptySet(),
             reports = reports,
             communitySeedVersion = prefs[Keys.COMMUNITY_SEED_VERSION] ?: 0,
+            hasPromptedProfileSetup = prefs[Keys.HAS_PROMPTED_PROFILE_SETUP] ?: false,
         )
     }
 }

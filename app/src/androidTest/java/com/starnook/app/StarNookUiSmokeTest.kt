@@ -42,19 +42,21 @@ class StarNookUiSmokeTest {
 
     private fun ensureInMainShell() {
         val skipText = readString(R.string.onboarding_skip)
-        val startText = readString(R.string.onboarding_start)
+        val browseGuestText = readString(R.string.auth_browse_guest)
         val discoverDesc = readString(R.string.nav_discover)
 
         composeRule.waitUntil(timeoutMillis = 30_000) {
-            hasTextNode(skipText) || hasDescNode(discoverDesc)
+            hasTextNode(skipText) || hasTextNode(browseGuestText) || hasDescNode(discoverDesc)
         }
 
         if (hasTextNode(skipText)) {
             composeRule.onNodeWithText(skipText).performClick()
             composeRule.waitUntil(timeoutMillis = 12_000) {
-                hasTextNode(startText)
+                hasTextNode(browseGuestText) || hasDescNode(discoverDesc)
             }
-            composeRule.onNodeWithText(startText).performClick()
+        }
+        if (hasTextNode(browseGuestText)) {
+            composeRule.onNodeWithText(browseGuestText).performClick()
         }
 
         composeRule.waitUntil(timeoutMillis = 25_000) {
@@ -69,7 +71,7 @@ class StarNookUiSmokeTest {
         val container = (composeRule.activity.application as StarNookApplication).container
         if (!container.authGateway.isSandboxEnabled) {
             // Live Supabase Auth is connected: verify live gateway is active, then establish
-            // a local UI test profile without consuming real email/SMS OTP quota.
+            // a local UI test profile without consuming real email OTP quota.
             assertTrue("Expected live Supabase AuthGateway", container.authGateway.isLiveBackendConnected)
             runBlocking {
                 container.repository.signIn(
@@ -79,22 +81,27 @@ class StarNookUiSmokeTest {
                     identifier = "salma.live@gmail.com",
                 )
             }
+            // Verify Instagram-style first-time profile setup prompt appears and can be skipped cleanly
+            val notNowText = readString(R.string.profile_setup_not_now)
+            composeRule.waitUntil(timeoutMillis = 10_000) { hasTextNode(notNowText) || !hasTextNode(signInText) }
+            if (hasTextNode(notNowText)) {
+                composeRule.onNodeWithText(notNowText).performClick()
+            }
             composeRule.waitUntil(timeoutMillis = 10_000) { !hasTextNode(signInText) }
             return
         }
 
         composeRule.onAllNodesWithText(signInText).onFirst().performClick()
-        val continuePhone = readString(R.string.auth_continue_phone)
-        composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(continuePhone) }
-        composeRule.onNodeWithText(continuePhone).performClick()
+        val signInEmail = readString(R.string.auth_signin_email)
+        composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(signInEmail) }
+        composeRule.onNodeWithText(signInEmail).performClick()
 
-        val sendCodeText = readString(R.string.auth_send_code)
-        composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(sendCodeText) }
-        composeRule.onNodeWithText(readString(R.string.auth_phone_label, "+212")).performTextInput("612345678")
-        composeRule.onNodeWithText(sendCodeText).performClick()
+        val continueBtn = readString(R.string.auth_continue_btn)
+        composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(continueBtn) }
+        composeRule.onNodeWithText(readString(R.string.auth_email_field)).performTextInput("salma.test@gmail.com")
+        composeRule.onNodeWithText(continueBtn).performClick()
 
-        val sandboxPrefix = "Use test verification code:"
-        val verifyBtn = readString(R.string.auth_verify_continue)
+        val sandboxPrefix = "Test code:"
         composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(sandboxPrefix, substring = true) }
         val sandboxNode = composeRule.onAllNodesWithText(sandboxPrefix, substring = true)
             .fetchSemanticsNodes()
@@ -103,21 +110,14 @@ class StarNookUiSmokeTest {
         val otp = Regex("\\d{6}").find(rawText)?.value
             ?: error("Could not extract sandbox OTP from: $rawText")
 
-        composeRule.onNodeWithText(readString(R.string.auth_code_label)).performTextInput(otp)
-        composeRule.onNodeWithText(verifyBtn).performClick()
+        composeRule.onNodeWithText("123456").performTextInput(otp)
+        composeRule.onNodeWithText(continueBtn).performClick()
 
-        val createAccountBtn = readString(R.string.auth_create_account)
-        composeRule.waitUntil(timeoutMillis = 8_000) { hasTextNode(createAccountBtn) }
-        composeRule.onNodeWithText(readString(R.string.auth_account_name_label))
-            .performScrollTo()
-            .performTextInput("Salma Test")
-        composeRule.onNodeWithText(readString(R.string.auth_username_label))
-            .performScrollTo()
-            .performTextInput("salma.test")
-        composeRule.onNodeWithText(createAccountBtn)
-            .performScrollTo()
-            .performClick()
-
+        val notNowText = readString(R.string.profile_setup_not_now)
+        composeRule.waitUntil(timeoutMillis = 10_000) { hasTextNode(notNowText) || !hasTextNode(signInText) }
+        if (hasTextNode(notNowText)) {
+            composeRule.onNodeWithText(notNowText).performClick()
+        }
         composeRule.waitUntil(timeoutMillis = 10_000) { !hasTextNode(signInText) }
     }
 

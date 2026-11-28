@@ -77,6 +77,7 @@ data class UserPreferences(
     val hiddenPlaceIds: Set<String> = emptySet(),
     val reports: List<ViolationReport> = emptyList(),
     val communitySeedVersion: Int = 0,
+    val hasPromptedProfileSetup: Boolean = false,
 ) {
     val isSignedIn: Boolean
         get() = authProvider != AuthProvider.GUEST

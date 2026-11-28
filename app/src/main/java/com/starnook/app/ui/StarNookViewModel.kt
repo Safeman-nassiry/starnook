@@ -328,6 +328,18 @@ class StarNookViewModel(
         }
     }
 
+    fun finishOnboardingIntro() {
+        viewModelScope.launch(safeHandler) {
+            repository.completeOnboarding("", "Rabat", setOf(PlaceCategory.CAFE, PlaceCategory.RESTAURANT))
+        }
+    }
+
+    fun markProfileSetupPrompted() {
+        viewModelScope.launch(safeHandler) {
+            repository.markProfileSetupPrompted()
+        }
+    }
+
     fun signIn(
         provider: AuthProvider,
         displayName: String,

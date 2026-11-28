@@ -434,4 +434,50 @@ class SupabaseAndDiscoveryIntegrationTest {
         val err = gateway.pullCommentsForPlace("p-99", beforeEpochMs = null, limit = 20)
         assertTrue(err.isFailure)
     }
+
+    @Test
+    fun supabaseGoogleIdTokenExchangePersistsSessionAndReturnsVerified() = runTest {
+        val tokenStorage = InMemoryTokenStorage()
+        val authGateway = SupabaseAuthGateway(
+            supabaseUrl = mockBaseUrl(),
+            supabaseAnonKey = "sb_publishable_test_key",
+            tokenStorage = tokenStorage,
+            googleWebClientId = "123456.apps.googleusercontent.com",
+            allowInsecureLocalhostForTesting = true,
+        )
+        assertTrue(authGateway.isGoogleSignInConfigured)
+
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{
+                    "access_token": "google-jwt-access",
+                    "refresh_token": "google-jwt-refresh",
+                    "expires_in": 3600,
+                    "user": { "id": "uid-google-1", "email": "anass@gmail.com" }
+                }""",
+            ),
+        )
+
+        val result = authGateway.signInWithGoogleIdToken(
+            idToken = "fake-google-id-token",
+            rawNonce = "nonce-xyz",
+            email = "anass@gmail.com",
+            displayName = "Anass En-Nassiri",
+            photoUrl = null,
+        )
+        assertTrue(result is OtpVerificationResult.Verified)
+        val verified = result as OtpVerificationResult.Verified
+        assertEquals(AuthProvider.GOOGLE, verified.provider)
+        assertEquals("anass@gmail.com", verified.normalizedIdentifier)
+        assertEquals("Anass En-Nassiri", verified.suggestedDisplayName)
+        assertTrue(verified.isBackendVerified)
+        assertEquals("google-jwt-access", tokenStorage.readSession()?.accessToken)
+
+        val req = server.takeRequest()
+        assertEquals("/auth/v1/token?grant_type=id_token", req.path)
+        val body = req.body.readUtf8()
+        assertTrue(body.contains("\"provider\":\"google\""))
+        assertTrue(body.contains("\"id_token\":\"fake-google-id-token\""))
+        assertTrue(body.contains("\"nonce\":\"nonce-xyz\""))
+    }
 }

@@ -148,16 +148,16 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_start">Start Exploring</string>
+    <string name="onboarding_get_started">Get Started</string>
     <string name="onboarding_slide1_badge">Curated cafés &amp; social tables</string>
     <string name="onboarding_slide1_title">Discover places worth gathering at</string>
     <string name="onboarding_slide1_body">Explore real cafés, brunch tables, and neighborhood restaurants across Morocco — curated by people who actually go.</string>
+    <string name="onboarding_slide2_badge">Honest 0–10 personal ranking</string>
     <string name="onboarding_slide2_title">Rank visits your own way</string>
     <string name="onboarding_slide2_body">Compare newly visited spots head-to-head to build an honest personal score—never inflated 5-star ratings.</string>
+    <string name="onboarding_slide3_badge">City guides &amp; personal lists</string>
     <string name="onboarding_slide3_title">Collect &amp; remember every detail</string>
     <string name="onboarding_slide3_body">Save Want to Try spots, track favorite dishes, write private notes, and organize curated lists.</string>
-    <string name="onboarding_setup_title">Personalize your nook</string>
-    <string name="onboarding_setup_body">All data stays privately on your device. You can change any of this later.</string>
 
     <!-- Notifications -->
     <string name="notif_channel_nearby_title">Nearby &amp; Trending Spots</string>
@@ -218,7 +218,7 @@
     <string name="top_rated_spotlight_title">Top Rated Spots</string>
     <string name="settings_no_matches">No matching settings found</string>
     <string name="settings_sign_in_title">Sign in to starnook</string>
-    <string name="settings_sign_in_sub">Verify phone, Gmail, Google, or Facebook</string>
+    <string name="settings_sign_in_sub">Sign in with Google or Email</string>
     <string name="settings_notif_sub">Push alerts, comments &amp; weekly recaps</string>
     <plurals name="settings_feed_sub">
         <item quantity="one">%1$s · %2$d topic</item>
@@ -226,7 +226,7 @@
     </plurals>
     <string name="settings_privacy_sub">Profile visibility, cloud sync, archive &amp; deletion</string>
     <string name="settings_labs_sub">Preview upcoming v2 starnook experiments</string>
-    <string name="settings_add_account_empty">Connect Phone, Gmail, Google, or Facebook</string>
+    <string name="settings_add_account_empty">Connect Google or Email</string>
     <plurals name="settings_add_account_count">
         <item quantity="one">%1$d verified account linked</item>
         <item quantity="other">%1$d verified accounts linked</item>
@@ -288,7 +288,7 @@
     <string name="settings_sec_2fa_sub">Always require OTP code verification when adding or switching accounts</string>
     <string name="settings_sec_linked">Linked Accounts (%1$d)</string>
     <string name="settings_sec_linked_empty_title">No linked accounts yet</string>
-    <string name="settings_sec_linked_empty_sub">Tap Add account in Login settings to verify a Phone, Gmail, Google, or Facebook account.</string>
+    <string name="settings_sec_linked_empty_sub">Tap Add account in Login settings to sign in with Google or Email.</string>
     <string name="settings_about_summary">Version %1$s (Build %2$d)\n\nVisual-first culinary discovery &amp; personal ranking across Morocco — pairing Pinterest-style visual boards with X-style conversational place threads.\n\n• Place coordinates &amp; live search: © OpenStreetMap contributors (ODbL) &amp; Photon.\n• Vector map rendering: MapLibre &amp; OpenFreeMap.\n• Photography: User-contributed &amp; Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
@@ -321,61 +321,46 @@
     <string name="auth_reason_want_list">Sign in to update your Want to Try list</string>
     <string name="auth_reason_log_visit">Sign in to log and rank visits</string>
     <string name="auth_reason_create_collections">Sign in to create custom collections</string>
-    <string name="auth_reason_sign_in_providers">Sign in with Google, Gmail, Facebook, or Phone</string>
+    <string name="auth_reason_sign_in_providers">Sign in with Google or Email</string>
 
-    <!-- Auth Prompt Sheet -->
-    <string name="auth_welcome_title">Welcome to starnook</string>
+    <!-- Auth Screen (Perplexity-style) & Instagram-style Profile Setup -->
+    <string name="auth_signin_or_signup">Sign in or sign up\nto starnook</string>
+    <string name="auth_subtitle_modern">Sign in to rank your favorite spots, save city lists, and sync across devices.</string>
+    <string name="auth_browse_guest">Browse as guest</string>
     <string name="auth_switch_account">Switch verified account</string>
     <string name="auth_verified_cd">Verified</string>
     <string name="auth_use_account">Use</string>
-    <string name="auth_connect_intro">Connect &amp; verify your phone, Gmail, Google, or Facebook account first — then pick your username, account name, and photo.</string>
     <string name="auth_continue_google">Continue with Google</string>
-    <string name="auth_continue_gmail">Continue with Gmail</string>
-    <string name="auth_continue_facebook">Continue with Facebook</string>
-    <string name="auth_continue_phone">Continue with Phone Number</string>
-    <string name="auth_verify_with">Verify with %1$s</string>
-    <string name="auth_step_1">Step 1 of 3 · Contact verification required</string>
-    <string name="auth_phone_label">Mobile number (%1$s)</string>
-    <string name="auth_gmail_label">Gmail address</string>
-    <string name="auth_google_label">Google email</string>
-    <string name="auth_facebook_label">Facebook email or handle</string>
-    <string name="auth_account_label">Account</string>
+    <string name="auth_signin_email">Sign in with Email</string>
+    <string name="auth_continue_email_title">Continue with Email</string>
+    <string name="auth_email_field">Email</string>
+    <string name="auth_email_invalid">Enter a valid email address</string>
+    <string name="auth_google_failed">Google sign-in failed. Please try Email instead.</string>
+    <string name="auth_continue_btn">Continue</string>
+    <string name="auth_check_email_title">Check your email</string>
+    <string name="auth_check_email_body">We sent a 6-digit verification code to %1$s</string>
+    <string name="auth_enter_code_label">Enter code</string>
+    <string name="auth_open_email_app">Open Email App</string>
+    <string name="auth_no_email_app">No email app found on this device</string>
     <string name="auth_rate_limited_wait">Too many attempts. Try again in %1$ds.</string>
-    <string name="auth_invalid_contact">Invalid contact details</string>
-    <string name="auth_sending">Sending…</string>
-    <string name="auth_send_code">Send Verification Code</string>
-    <string name="auth_continue_offline">Continue with Local Profile (Offline)</string>
-    <string name="auth_enter_code_title">Enter verification code</string>
-    <string name="auth_step_2">Step 2 of 3 · Confirm you own %1$s</string>
-    <string name="auth_sandbox_title">Sandbox OTP (no SMS/SMTP backend linked yet)</string>
-    <string name="auth_sandbox_code">Use test verification code: %1$s</string>
-    <string name="auth_code_label">6-digit verification code</string>
     <string name="auth_resend_in">Resend in %1$ds</string>
-    <string name="auth_didnt_receive">Didn\'t receive a code?</string>
-    <string name="auth_wait_resend">Please wait %1$ds before resending.</string>
     <string name="auth_resend_code">Resend code</string>
-    <string name="auth_session_expired">Verification session expired. Request a new code.</string>
     <plurals name="auth_invalid_code_attempts">
         <item quantity="one">Incorrect code (%1$d attempt left)</item>
         <item quantity="other">Incorrect code (%1$d attempts left)</item>
     </plurals>
     <string name="auth_code_expired">Code expired — tap Resend code</string>
     <string name="auth_too_many_attempts">Too many failed attempts — tap Resend code</string>
-    <string name="auth_verify_continue">Verify &amp; Continue</string>
-    <string name="auth_setup_title">Set up your starnook profile</string>
-    <string name="auth_step_3">Step 3 of 3 · Verified via %1$s (%2$s)</string>
     <string name="auth_selected_avatar_cd">Selected avatar</string>
-    <string name="auth_choose_photo">Choose Profile Photo</string>
     <string name="auth_change_photo">Change Photo</string>
-    <string name="auth_account_name_label">Account Name *</string>
-    <string name="auth_account_name_hint">e.g. Salma Benali</string>
-    <string name="auth_username_label">Username *</string>
-    <string name="auth_username_hint">salma.rabat</string>
+    <string name="auth_username_label">Username</string>
     <string name="onboarding_home_city">Home city</string>
-    <string name="auth_love_discovering">What do you love discovering?</string>
-    <string name="auth_name_min_err">Enter your account name (at least 2 characters)</string>
-    <string name="auth_username_min_err">Choose a username of at least 3 characters</string>
-    <string name="auth_create_account">Create Verified Account</string>
+    <string name="profile_setup_title">Complete your profile</string>
+    <string name="profile_setup_subtitle">Add a photo, your name, and a short bio so people recognize your reviews.</string>
+    <string name="profile_setup_add_photo">Add profile photo</string>
+    <string name="profile_setup_bio_hint">Coffee lover, brunch hunter, Rabat explorer…</string>
+    <string name="profile_setup_save_btn">Save Profile</string>
+    <string name="profile_setup_not_now">Not now</string>
 
     <!-- Avatar Crop Dialog -->
     <string name="avatar_adjust_title">Adjust Profile Photo</string>
@@ -493,9 +478,6 @@
     <string name="cd_center_location">Center on my exact location</string>
     <string name="cd_toggle_want">Toggle Want to Try</string>
     <string name="cd_dismiss_area">Dismiss area results</string>
-    <string name="onboarding_name_label">Your name (optional)</string>
-    <string name="onboarding_name_hint">Food Explorer</string>
-    <string name="onboarding_love_exploring">What do you love exploring?</string>
 
     <!-- Place Detail -->
     <string name="place_unavailable_title">Place unavailable</string>
@@ -581,7 +563,7 @@
     <string name="settings_faq_q1">How does starnook ranking work?</string>
     <string name="settings_faq_a1">Instead of inflated 5-star guesses, starnook lets you compare places head-to-head when logging a visit to compute an honest 0–10 personal score, alongside quick 1–5★ and Superstar reactions on posts.</string>
     <string name="settings_faq_q2">Why do I need a verification code to sign in?</string>
-    <string name="settings_faq_a2">Verifying your phone number, Gmail, Google, or Facebook account ensures real people own their usernames and prevents fake accounts.</string>
+    <string name="settings_faq_a2">Verifying your Google or Email account ensures real people own their usernames and prevents fake accounts.</string>
     <string name="settings_faq_q3">How can a place be both a Café and a Restaurant?</string>
     <string name="settings_faq_a3">When adding a place, you can select multiple place types (for example Café + Restaurant + Brunch) so it appears accurately in every matching filter.</string>
     <string name="settings_faq_q4">Where do Morocco place listings &amp; live spots come from?</string>

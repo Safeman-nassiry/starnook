@@ -1,112 +1,114 @@
 package com.starnook.app.ui.components
 
-import android.graphics.Bitmap
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.AlternateEmail
-import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.LockPerson
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material.icons.outlined.MarkEmailRead
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.starnook.app.R
 import com.starnook.app.data.auth.AuthGateway
+import com.starnook.app.data.auth.GoogleCredentialHelper
+import com.starnook.app.data.auth.GoogleSignInAttempt
 import com.starnook.app.data.auth.OtpChallenge
 import com.starnook.app.data.auth.OtpChallengeResult
 import com.starnook.app.data.auth.OtpVerificationResult
 import com.starnook.app.data.auth.SandboxAuthVerificationManager
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.AuthProvider
 import com.starnook.app.domain.model.LinkedAccount
-import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.ui.i18n.localizedDisplayName
-import com.starnook.app.ui.i18n.localizedPluralName
+import com.starnook.app.ui.theme.BrandBrunswick
 import com.starnook.app.ui.theme.BrandEmerald
 import kotlinx.coroutines.delay
-import java.io.File
+import kotlinx.coroutines.launch
 
-private enum class AuthStep {
-    CHOOSE_PROVIDER,
-    ENTER_CONTACT,
-    VERIFY_OTP,
-    SETUP_PROFILE,
+private enum class AuthFlowStep {
+    LANDING,
+    ENTER_EMAIL,
+    VERIFY_CODE,
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/**
+ * Full-screen Perplexity-inspired authentication flow:
+ * - Only exposes working, configured providers (Native Google Account Picker when configured + Email OTP).
+ * - Never shows non-functional Phone SMS or Facebook buttons.
+ * - Immediately signs users in upon verification; first-time profile customization
+ *   is handled via the Instagram-style [ProfileSetupPromptSheet] afterward.
+ */
 @Composable
 fun AuthPromptSheet(
     actionReason: String,
-    linkedAccounts: List<LinkedAccount>,
-    defaultHomeCity: String,
     authGateway: AuthGateway,
-    onDecodeAvatarPreview: suspend (Uri) -> Bitmap?,
-    onCropAndSaveAvatar: suspend (Uri, Float, Float, Float, Float) -> String?,
+    linkedAccounts: List<LinkedAccount>,
+    allowGuestSkip: Boolean = false,
     onSwitchAccount: (LinkedAccount) -> Unit,
     onDismiss: () -> Unit,
     onCompleteVerifiedSignIn: (
@@ -115,726 +117,822 @@ fun AuthPromptSheet(
         handle: String,
         identifier: String,
         avatarPath: String?,
-        homeCity: String,
-        preferredCategories: Set<PlaceCategory>,
         verifiedAtEpochMs: Long,
         isBackendVerified: Boolean,
     ) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var step by remember { mutableStateOf(AuthStep.CHOOSE_PROVIDER) }
-    var selectedProvider by remember { mutableStateOf<AuthProvider?>(null) }
-    var selectedCountryCode by remember { mutableStateOf("+212") }
-    var identifierInput by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    var step by remember { mutableStateOf(AuthFlowStep.LANDING) }
+    var emailInput by remember { mutableStateOf("") }
     var activeChallenge by remember { mutableStateOf<OtpChallenge?>(null) }
-    var otpInput by remember { mutableStateOf("") }
+    var codeInput by remember { mutableStateOf("") }
     var resendSecondsLeft by remember { mutableIntStateOf(0) }
-    var verifiedIdentifier by remember { mutableStateOf("") }
-    var verifiedAtEpochMs by remember { mutableLongStateOf(0L) }
-    var isBackendVerified by remember { mutableStateOf(false) }
-    var isAuthBusy by remember { mutableStateOf(false) }
-
-    // Step 4: Pinterest-style account profile setup after verification
-    var accountNameInput by remember { mutableStateOf("") }
-    var usernameInput by remember { mutableStateOf("") }
-    var avatarPath by remember { mutableStateOf<String?>(null) }
-    var homeCity by remember { mutableStateOf(defaultHomeCity.ifBlank { "Rabat" }) }
-    var preferredCategories by remember {
-        mutableStateOf(setOf(PlaceCategory.CAFE, PlaceCategory.RESTAURANT))
-    }
-    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    val avatarPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) {
-            pendingCropUri = uri
-        }
-    }
+    var isWorking by remember { mutableStateOf(false) }
 
     LaunchedEffect(step, resendSecondsLeft) {
-        if (step == AuthStep.VERIFY_OTP && resendSecondsLeft > 0) {
+        if (step == AuthFlowStep.VERIFY_CODE && resendSecondsLeft > 0) {
             delay(1_000L)
             resendSecondsLeft -= 1
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            when (step) {
-                AuthStep.CHOOSE_PROVIDER -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    fun deriveNameAndHandle(email: String, suggestedName: String? = null): Pair<String, String> {
+        val localPart = email.substringBefore("@").trim()
+        val display = suggestedName?.trim()?.takeIf { it.length >= 2 }
+            ?: localPart
+                .split('.', '_', '-')
+                .filter { it.isNotBlank() }
+                .joinToString(" ") { part -> part.replaceFirstChar { it.uppercaseChar() } }
+                .ifBlank { "StarNook Explorer" }
+        val handleCore = localPart.lowercase()
+            .replace(Regex("[^a-z0-9._]"), "")
+            .take(24)
+            .ifBlank { "explorer" }
+        return display to "@$handleCore"
+    }
+
+    fun sendEmailOtp() {
+        if (isWorking) return
+        val validated = authGateway.validateIdentifier(AuthProvider.GMAIL, emailInput)
+        val normalized = validated.getOrElse {
+            errorMessage = it.message ?: context.getString(R.string.auth_email_invalid)
+            return
+        }
+        isWorking = true
+        errorMessage = null
+        scope.launch {
+            when (val res = authGateway.requestVerificationChallenge(AuthProvider.GMAIL, normalized)) {
+                is OtpChallengeResult.Sent -> {
+                    activeChallenge = res.challenge
+                    codeInput = ""
+                    resendSecondsLeft = SandboxAuthVerificationManager.RESEND_COOLDOWN_SECONDS
+                    step = AuthFlowStep.VERIFY_CODE
+                }
+                is OtpChallengeResult.RateLimited -> {
+                    errorMessage = context.getString(R.string.auth_rate_limited_wait, res.retryAfterSeconds)
+                }
+                is OtpChallengeResult.BackendUnavailable -> {
+                    errorMessage = res.message
+                }
+                is OtpChallengeResult.Error -> {
+                    errorMessage = res.message
+                }
+            }
+            isWorking = false
+        }
+    }
+
+    fun verifyEmailCode() {
+        val challenge = activeChallenge ?: return
+        if (isWorking || codeInput.length < SandboxAuthVerificationManager.OTP_LENGTH) return
+        isWorking = true
+        errorMessage = null
+        scope.launch {
+            when (val res = authGateway.verifyCode(challenge.challengeId, codeInput)) {
+                is OtpVerificationResult.Verified -> {
+                    val (name, handle) = deriveNameAndHandle(res.normalizedIdentifier, res.suggestedDisplayName)
+                    onCompleteVerifiedSignIn(
+                        res.provider,
+                        name,
+                        handle,
+                        res.normalizedIdentifier,
+                        null,
+                        res.verifiedAtEpochMs,
+                        res.isBackendVerified,
+                    )
+                }
+                is OtpVerificationResult.InvalidCode -> {
+                    errorMessage = context.resources.getQuantityString(
+                        R.plurals.auth_invalid_code_attempts,
+                        res.attemptsRemaining,
+                        res.attemptsRemaining,
+                    )
+                }
+                OtpVerificationResult.Expired -> {
+                    errorMessage = context.getString(R.string.auth_code_expired)
+                }
+                OtpVerificationResult.TooManyAttempts -> {
+                    errorMessage = context.getString(R.string.auth_too_many_attempts)
+                }
+                is OtpVerificationResult.RateLimited -> {
+                    errorMessage = context.getString(R.string.auth_rate_limited_wait, res.retryAfterSeconds)
+                }
+                is OtpVerificationResult.Error -> {
+                    errorMessage = res.message
+                }
+            }
+            isWorking = false
+        }
+    }
+
+    fun launchNativeGoogleSignIn() {
+        if (isWorking) return
+        isWorking = true
+        errorMessage = null
+        scope.launch {
+            when (val attempt = GoogleCredentialHelper.requestGoogleAccount(context, authGateway.googleWebClientId)) {
+                is GoogleSignInAttempt.Success -> {
+                    val payload = attempt.payload
+                    when (
+                        val verified = authGateway.signInWithGoogleIdToken(
+                            idToken = payload.idToken,
+                            rawNonce = payload.rawNonce,
+                            email = payload.email,
+                            displayName = payload.displayName,
+                            photoUrl = payload.photoUrl,
+                        )
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(42.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LockPerson,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(9.dp),
+                        is OtpVerificationResult.Verified -> {
+                            val (name, handle) = deriveNameAndHandle(
+                                verified.normalizedIdentifier,
+                                verified.suggestedDisplayName ?: payload.displayName,
+                            )
+                            onCompleteVerifiedSignIn(
+                                AuthProvider.GOOGLE,
+                                name,
+                                handle,
+                                verified.normalizedIdentifier,
+                                null,
+                                verified.verifiedAtEpochMs,
+                                verified.isBackendVerified,
                             )
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        is OtpVerificationResult.RateLimited -> {
+                            errorMessage = context.getString(R.string.auth_rate_limited_wait, verified.retryAfterSeconds)
+                        }
+                        is OtpVerificationResult.Error -> {
+                            errorMessage = verified.message
+                        }
+                        else -> {
+                            errorMessage = context.getString(R.string.auth_google_failed)
+                        }
+                    }
+                }
+                GoogleSignInAttempt.Cancelled -> Unit
+                is GoogleSignInAttempt.Error -> {
+                    errorMessage = attempt.message
+                }
+            }
+            isWorking = false
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .imePadding()
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+            ) {
+                when (step) {
+                    AuthFlowStep.LANDING -> {
+                        // Top bar with circular Close button
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                IconButton(onClick = onDismiss) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = stringResource(R.string.cd_close),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            if (allowGuestSkip) {
+                                TextButton(onClick = onDismiss) {
+                                    Text(
+                                        text = stringResource(R.string.auth_browse_guest),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            // Centered StarNook emblem (Perplexity-style editorial hero)
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = BrandBrunswick,
+                                modifier = Modifier.size(64.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_notification_star),
+                                        contentDescription = null,
+                                        tint = BrandEmerald,
+                                        modifier = Modifier.size(34.dp),
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(26.dp))
+
                             Text(
-                                text = stringResource(R.string.auth_welcome_title),
-                                style = MaterialTheme.typography.titleLarge,
+                                text = stringResource(R.string.auth_signin_or_signup),
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 31.sp,
+                                    lineHeight = 38.sp,
+                                ),
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            Text(
+                                text = actionReason.ifBlank { stringResource(R.string.auth_subtitle_modern) },
+                                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+
+                            Spacer(Modifier.height(34.dp))
+
+                            // 1. Native Google Account Picker (shown ONLY when Google Sign-In is configured & working)
+                            if (authGateway.isGoogleSignInConfigured) {
+                                PerplexityAuthPillButton(
+                                    label = stringResource(R.string.auth_continue_google),
+                                    enabled = !isWorking,
+                                    leadingContent = { GoogleGMark(modifier = Modifier.size(20.dp)) },
+                                    onClick = { launchNativeGoogleSignIn() },
+                                )
+                                Spacer(Modifier.height(12.dp))
+                            }
+
+                            // 2. Email OTP (always available — Perplexity "Sign in with Email")
+                            PerplexityAuthPillButton(
+                                label = stringResource(R.string.auth_signin_email),
+                                enabled = !isWorking,
+                                leadingContent = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.MailOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                },
+                                onClick = {
+                                    errorMessage = null
+                                    step = AuthFlowStep.ENTER_EMAIL
+                                },
+                            )
+
+                            if (isWorking) {
+                                Spacer(Modifier.height(16.dp))
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.dp,
+                                    color = BrandEmerald,
+                                )
+                            }
+
+                            if (errorMessage != null) {
+                                Spacer(Modifier.height(14.dp))
+                                Text(
+                                    text = errorMessage.orEmpty(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+
+                            if (linkedAccounts.isNotEmpty()) {
+                                Spacer(Modifier.height(26.dp))
+                                Text(
+                                    text = stringResource(R.string.auth_switch_account),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                linkedAccounts.forEach { acct ->
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .clickable { onSwitchAccount(acct) },
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.CheckCircle,
+                                                contentDescription = stringResource(R.string.auth_verified_cd),
+                                                tint = BrandEmerald,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                            Spacer(Modifier.width(10.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(acct.displayName, style = MaterialTheme.typography.titleSmall)
+                                                Text(
+                                                    "${acct.handle} · ${acct.provider.localizedDisplayName()}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                            Text(
+                                                stringResource(R.string.auth_use_account),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = BrandEmerald,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Subtle Perplexity-style bottom policy footer
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_privacy_policy),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = actionReason,
-                                style = MaterialTheme.typography.bodySmall,
+                                text = stringResource(R.string.settings_terms),
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
 
-                    if (linkedAccounts.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.auth_switch_account),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        linkedAccounts.forEach { acct ->
+                    AuthFlowStep.ENTER_EMAIL -> {
+                        // Top bar: Back circle + Cancel
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable { onSwitchAccount(acct) },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.size(40.dp),
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                                IconButton(
+                                    onClick = {
+                                        errorMessage = null
+                                        step = AuthFlowStep.LANDING
+                                    },
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.CheckCircle,
-                                        contentDescription = stringResource(R.string.auth_verified_cd),
-                                        tint = BrandEmerald,
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                        contentDescription = stringResource(R.string.action_back),
                                         modifier = Modifier.size(20.dp),
                                     )
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(acct.displayName, style = MaterialTheme.typography.titleSmall)
-                                        Text(
-                                            "${acct.handle} · ${acct.provider.localizedDisplayName()} (${acct.identifier})",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
+                                }
+                            }
+                            TextButton(onClick = onDismiss) {
+                                Text(
+                                    text = stringResource(R.string.action_cancel),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.auth_continue_email_title),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Normal,
+                                ),
+                                textAlign = TextAlign.Center,
+                            )
+
+                            Spacer(Modifier.height(24.dp))
+
+                            OutlinedTextField(
+                                value = emailInput,
+                                onValueChange = {
+                                    emailInput = it
+                                    errorMessage = null
+                                },
+                                label = { Text(stringResource(R.string.auth_email_field)) },
+                                placeholder = { Text("name@gmail.com") },
+                                singleLine = true,
+                                isError = errorMessage != null,
+                                supportingText = errorMessage?.let { msg -> { Text(msg) } },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email,
+                                    imeAction = ImeAction.Done,
+                                ),
+                                keyboardActions = KeyboardActions(onDone = { sendEmailOtp() }),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = BrandEmerald,
+                                    focusedLabelColor = BrandEmerald,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        Button(
+                            onClick = { sendEmailOtp() },
+                            enabled = !isWorking && emailInput.isNotBlank(),
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.onBackground,
+                                contentColor = MaterialTheme.colorScheme.background,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                        ) {
+                            if (isWorking) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.background,
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.auth_continue_btn),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                )
+                            }
+                        }
+                    }
+
+                    AuthFlowStep.VERIFY_CODE -> {
+                        val challenge = activeChallenge
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        errorMessage = null
+                                        step = AuthFlowStep.ENTER_EMAIL
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                        contentDescription = stringResource(R.string.action_back),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            TextButton(onClick = onDismiss) {
+                                Text(
+                                    text = stringResource(R.string.action_cancel),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
+                                modifier = Modifier.size(60.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.MailOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(22.dp))
+
+                            Text(
+                                text = stringResource(R.string.auth_check_email_title),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Normal,
+                                ),
+                                textAlign = TextAlign.Center,
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            Text(
+                                text = stringResource(
+                                    R.string.auth_check_email_body,
+                                    challenge?.normalizedIdentifier ?: emailInput.trim(),
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+
+                            if (challenge?.sandboxTestCode != null) {
+                                Spacer(Modifier.height(12.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = BrandEmerald.copy(alpha = 0.14f),
+                                ) {
                                     Text(
-                                        stringResource(R.string.auth_use_account),
+                                        text = "Test code: ${challenge.sandboxTestCode}",
                                         style = MaterialTheme.typography.labelMedium,
+                                        color = BrandEmerald,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(24.dp))
+
+                            Text(
+                                text = stringResource(R.string.auth_enter_code_label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            // Perplexity-style compact centered 6-digit code box
+                            Box(
+                                modifier = Modifier
+                                    .width(168.dp)
+                                    .height(54.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                                    .border(
+                                        width = 1.5.dp,
+                                        color = if (errorMessage != null) MaterialTheme.colorScheme.error else BrandEmerald.copy(alpha = 0.7f),
+                                        shape = RoundedCornerShape(14.dp),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                BasicTextField(
+                                    value = codeInput,
+                                    onValueChange = { raw ->
+                                        val digits = raw.filter { it.isDigit() }.take(SandboxAuthVerificationManager.OTP_LENGTH)
+                                        codeInput = digits
+                                        errorMessage = null
+                                    },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.NumberPassword,
+                                        imeAction = ImeAction.Done,
+                                    ),
+                                    keyboardActions = KeyboardActions(onDone = { verifyEmailCode() }),
+                                    textStyle = TextStyle(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        letterSpacing = 5.sp,
+                                        textAlign = TextAlign.Center,
+                                    ),
+                                    cursorBrush = SolidColor(BrandEmerald),
+                                    decorationBox = { inner ->
+                                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                            if (codeInput.isEmpty()) {
+                                                Text(
+                                                    text = "123456",
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                                    fontSize = 18.sp,
+                                                    letterSpacing = 3.sp,
+                                                )
+                                            }
+                                            inner()
+                                        }
+                                    },
+                                )
+                            }
+
+                            if (errorMessage != null) {
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    text = errorMessage.orEmpty(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+
+                            Spacer(Modifier.height(14.dp))
+
+                            if (resendSecondsLeft > 0) {
+                                Text(
+                                    text = stringResource(R.string.auth_resend_in, resendSecondsLeft),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            } else {
+                                TextButton(onClick = { sendEmailOtp() }, enabled = !isWorking) {
+                                    Text(
+                                        text = stringResource(R.string.auth_resend_code),
                                         color = BrandEmerald,
                                     )
                                 }
                             }
                         }
-                    }
 
-                    Text(
-                        text = stringResource(R.string.auth_connect_intro),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    AuthProviderButton(
-                        icon = Icons.Outlined.VerifiedUser,
-                        label = stringResource(R.string.auth_continue_google),
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        onClick = {
-                            selectedProvider = AuthProvider.GOOGLE
-                            identifierInput = ""
-                            errorMessage = null
-                            step = AuthStep.ENTER_CONTACT
-                        },
-                    )
-                    AuthProviderButton(
-                        icon = Icons.Outlined.MailOutline,
-                        label = stringResource(R.string.auth_continue_gmail),
-                        accentColor = Color(0xFFEA4335),
-                        onClick = {
-                            selectedProvider = AuthProvider.GMAIL
-                            identifierInput = ""
-                            errorMessage = null
-                            step = AuthStep.ENTER_CONTACT
-                        },
-                    )
-                    AuthProviderButton(
-                        icon = Icons.Outlined.Groups,
-                        label = stringResource(R.string.auth_continue_facebook),
-                        accentColor = Color(0xFF1877F2),
-                        onClick = {
-                            selectedProvider = AuthProvider.FACEBOOK
-                            identifierInput = ""
-                            errorMessage = null
-                            step = AuthStep.ENTER_CONTACT
-                        },
-                    )
-                    AuthProviderButton(
-                        icon = Icons.Outlined.PhoneAndroid,
-                        label = stringResource(R.string.auth_continue_phone),
-                        accentColor = BrandEmerald,
-                        onClick = {
-                            selectedProvider = AuthProvider.PHONE
-                            identifierInput = ""
-                            errorMessage = null
-                            step = AuthStep.ENTER_CONTACT
-                        },
-                    )
-                }
-
-                AuthStep.ENTER_CONTACT -> {
-                    val provider = selectedProvider ?: AuthProvider.PHONE
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            step = AuthStep.CHOOSE_PROVIDER
-                            errorMessage = null
-                        }) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                        }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.auth_verify_with, provider.localizedDisplayName()),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                            Text(
-                                text = stringResource(R.string.auth_step_1),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    if (provider == AuthProvider.PHONE) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("+212" to "🇲🇦 +212", "+33" to "🇫🇷 +33", "+1" to "🇺🇸 +1", "+34" to "🇪🇸 +34", "+44" to "🇬🇧 +44").forEach { (code, label) ->
-                                FilterChip(
-                                    selected = selectedCountryCode == code,
-                                    onClick = { selectedCountryCode = code },
-                                    label = { Text(label) },
-                                )
-                            }
-                        }
-                    }
-
-                    val idLabel = when (provider) {
-                        AuthProvider.PHONE -> stringResource(R.string.auth_phone_label, selectedCountryCode)
-                        AuthProvider.GMAIL -> stringResource(R.string.auth_gmail_label)
-                        AuthProvider.GOOGLE -> stringResource(R.string.auth_google_label)
-                        AuthProvider.FACEBOOK -> stringResource(R.string.auth_facebook_label)
-                        AuthProvider.GUEST -> stringResource(R.string.auth_account_label)
-                    }
-                    val idPlaceholder = when (provider) {
-                        AuthProvider.PHONE -> "6XX XXX XXX"
-                        AuthProvider.GMAIL -> "name@gmail.com"
-                        AuthProvider.GOOGLE -> "name@gmail.com"
-                        AuthProvider.FACEBOOK -> "name@email.com or @username"
-                        AuthProvider.GUEST -> ""
-                    }
-
-                    OutlinedTextField(
-                        value = identifierInput,
-                        onValueChange = {
-                            identifierInput = it
-                            errorMessage = null
-                        },
-                        label = { Text(idLabel) },
-                        placeholder = { Text(idPlaceholder) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (provider == AuthProvider.PHONE) {
-                                    Icons.Outlined.PhoneAndroid
-                                } else {
-                                    Icons.Outlined.AlternateEmail
-                                },
-                                contentDescription = null,
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = if (provider == AuthProvider.PHONE) {
-                                KeyboardType.Phone
-                            } else {
-                                KeyboardType.Email
-                            },
-                        ),
-                        singleLine = true,
-                        isError = errorMessage != null,
-                        supportingText = errorMessage?.let { msg -> { Text(msg) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Button(
-                        enabled = !isAuthBusy,
-                        onClick = {
-                            val raw = if (provider == AuthProvider.PHONE && !identifierInput.trim().startsWith("+")) {
-                                "$selectedCountryCode${identifierInput.trim().trimStart('0')}"
-                            } else {
-                                identifierInput.trim()
-                            }
-                            val validation = authGateway.validateIdentifier(provider, raw)
-                            validation.onSuccess { normalized ->
-                                isAuthBusy = true
-                                errorMessage = null
-                                scope.launch {
-                                    when (val res = authGateway.requestVerificationChallenge(provider, normalized)) {
-                                        is OtpChallengeResult.Sent -> {
-                                            activeChallenge = res.challenge
-                                            otpInput = ""
-                                            resendSecondsLeft = SandboxAuthVerificationManager.RESEND_COOLDOWN_SECONDS
-                                            step = AuthStep.VERIFY_OTP
-                                        }
-                                        is OtpChallengeResult.RateLimited -> {
-                                            errorMessage = context.getString(R.string.auth_rate_limited_wait, res.retryAfterSeconds)
-                                        }
-                                        is OtpChallengeResult.BackendUnavailable -> {
-                                            errorMessage = res.message
-                                        }
-                                        is OtpChallengeResult.Error -> {
-                                            errorMessage = res.message
-                                        }
-                                    }
-                                    isAuthBusy = false
-                                }
-                            }.onFailure { err ->
-                                errorMessage = err.message ?: context.getString(R.string.auth_invalid_contact)
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Text(
-                            if (isAuthBusy) stringResource(R.string.auth_sending) else stringResource(R.string.auth_send_code),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-
-                    if (!authGateway.isLiveBackendConnected && !authGateway.isSandboxEnabled) {
-                        OutlinedButton(
-                            onClick = {
-                                verifiedIdentifier = ""
-                                verifiedAtEpochMs = System.currentTimeMillis()
-                                isBackendVerified = false
-                                errorMessage = null
-                                step = AuthStep.SETUP_PROFILE
-                            },
+                        // Perplexity-style side-by-side bottom pills: "Open Email App" | "Continue"
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(stringResource(R.string.auth_continue_offline))
-                        }
-                    }
-                }
-
-                AuthStep.VERIFY_OTP -> {
-                    val challenge = activeChallenge
-                    val provider = selectedProvider ?: AuthProvider.PHONE
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            step = AuthStep.ENTER_CONTACT
-                            errorMessage = null
-                        }) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                        }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.auth_enter_code_title),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                            Text(
-                                text = stringResource(R.string.auth_step_2, challenge?.maskedTarget ?: ""),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    if (challenge != null && !authGateway.isLiveBackendConnected && challenge.sandboxTestCode != null) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.MarkEmailRead,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.auth_sandbox_title),
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.auth_sandbox_code, challenge.sandboxTestCode),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = otpInput,
-                        onValueChange = { raw ->
-                            val digits = raw.filter { it.isDigit() }.take(SandboxAuthVerificationManager.OTP_LENGTH)
-                            otpInput = digits
-                            errorMessage = null
-                        },
-                        label = { Text(stringResource(R.string.auth_code_label)) },
-                        placeholder = { Text("••••••") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        singleLine = true,
-                        isError = errorMessage != null,
-                        supportingText = errorMessage?.let { msg -> { Text(msg) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = if (resendSecondsLeft > 0) {
-                                stringResource(R.string.auth_resend_in, resendSecondsLeft)
-                            } else {
-                                stringResource(R.string.auth_didnt_receive)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        TextButton(
-                            enabled = resendSecondsLeft == 0 && challenge != null && !isAuthBusy,
-                            onClick = {
-                                if (challenge != null) {
-                                    isAuthBusy = true
-                                    scope.launch {
-                                        when (val res = authGateway.requestVerificationChallenge(provider, challenge.normalizedIdentifier)) {
-                                            is OtpChallengeResult.Sent -> {
-                                                activeChallenge = res.challenge
-                                                resendSecondsLeft = SandboxAuthVerificationManager.RESEND_COOLDOWN_SECONDS
-                                                otpInput = ""
-                                                errorMessage = null
-                                            }
-                                            is OtpChallengeResult.RateLimited -> {
-                                                errorMessage = context.getString(R.string.auth_wait_resend, res.retryAfterSeconds)
-                                            }
-                                            is OtpChallengeResult.BackendUnavailable -> errorMessage = res.message
-                                            is OtpChallengeResult.Error -> errorMessage = res.message
-                                        }
-                                        isAuthBusy = false
-                                    }
-                                }
-                            },
-                        ) {
-                            Text(stringResource(R.string.auth_resend_code))
-                        }
-                    }
-
-                    Button(
-                        onClick = {
-                            if (challenge == null) {
-                                errorMessage = context.getString(R.string.auth_session_expired)
-                                return@Button
-                            }
-                            isAuthBusy = true
-                            scope.launch {
-                                when (val result = authGateway.verifyCode(challenge.challengeId, otpInput)) {
-                                    is OtpVerificationResult.Verified -> {
-                                        verifiedIdentifier = result.normalizedIdentifier
-                                        verifiedAtEpochMs = result.verifiedAtEpochMs
-                                        isBackendVerified = result.isBackendVerified
-                                        val baseSuggestion = result.normalizedIdentifier
-                                            .substringBefore("@")
-                                            .removePrefix("@")
-                                            .replace(Regex("[^A-Za-z0-9]"), "")
-                                        if (accountNameInput.isBlank() && baseSuggestion.isNotBlank() && provider != AuthProvider.PHONE) {
-                                            accountNameInput = baseSuggestion.replaceFirstChar { it.uppercase() }
-                                        }
-                                        if (usernameInput.isBlank() && baseSuggestion.isNotBlank() && provider != AuthProvider.PHONE) {
-                                            usernameInput = baseSuggestion.lowercase()
-                                        }
-                                        errorMessage = null
-                                        step = AuthStep.SETUP_PROFILE
-                                    }
-                                    is OtpVerificationResult.InvalidCode -> {
-                                        errorMessage = context.resources.getQuantityString(
-                                            R.plurals.auth_invalid_code_attempts,
-                                            result.attemptsRemaining,
-                                            result.attemptsRemaining,
-                                        )
-                                    }
-                                    OtpVerificationResult.Expired -> {
-                                        errorMessage = context.getString(R.string.auth_code_expired)
-                                    }
-                                    OtpVerificationResult.TooManyAttempts -> {
-                                        errorMessage = context.getString(R.string.auth_too_many_attempts)
-                                    }
-                                    is OtpVerificationResult.RateLimited -> {
-                                        errorMessage = context.getString(R.string.auth_rate_limited_wait, result.retryAfterSeconds)
-                                    }
-                                    is OtpVerificationResult.Error -> {
-                                        errorMessage = result.message
-                                    }
-                                }
-                                isAuthBusy = false
-                            }
-                        },
-                        enabled = !isAuthBusy && otpInput.length == SandboxAuthVerificationManager.OTP_LENGTH,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Text(stringResource(R.string.auth_verify_continue), fontWeight = FontWeight.SemiBold)
-                    }
-                }
-
-                AuthStep.SETUP_PROFILE -> {
-                    val provider = selectedProvider ?: AuthProvider.PHONE
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = CircleShape,
-                            color = BrandEmerald.copy(alpha = 0.16f),
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CheckCircle,
-                                    contentDescription = stringResource(R.string.auth_verified_cd),
-                                    tint = BrandEmerald,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text(stringResource(R.string.auth_setup_title), style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                text = stringResource(R.string.auth_step_3, provider.localizedDisplayName(), verifiedIdentifier),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = BrandEmerald,
-                            )
-                        }
-                    }
-
-                    // Avatar Picker (Pinterest-style)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(68.dp)
-                                .clip(CircleShape)
-                                .border(2.dp, BrandEmerald, CircleShape)
-                                .clickable {
-                                    avatarPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                    )
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (!avatarPath.isNullOrBlank() && File(avatarPath!!).exists()) {
-                                AsyncImage(
-                                    model = File(avatarPath!!),
-                                    contentDescription = stringResource(R.string.auth_selected_avatar_cd),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Outlined.Person,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(30.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        OutlinedButton(
-                            onClick = {
-                                avatarPicker.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                )
-                            },
-                        ) {
-                            Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (avatarPath == null) stringResource(R.string.auth_choose_photo) else stringResource(R.string.auth_change_photo))
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = accountNameInput,
-                        onValueChange = {
-                            accountNameInput = it
-                            if (usernameInput.isBlank()) {
-                                usernameInput = it.lowercase().replace(Regex("[^a-z0-9._]"), "")
-                            }
-                            errorMessage = null
-                        },
-                        label = { Text(stringResource(R.string.auth_account_name_label)) },
-                        placeholder = { Text(stringResource(R.string.auth_account_name_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    OutlinedTextField(
-                        value = usernameInput,
-                        onValueChange = {
-                            usernameInput = it.lowercase().replace(Regex("[^a-z0-9._]"), "")
-                            errorMessage = null
-                        },
-                        label = { Text(stringResource(R.string.auth_username_label)) },
-                        prefix = { Text("@") },
-                        placeholder = { Text(stringResource(R.string.auth_username_hint)) },
-                        singleLine = true,
-                        isError = errorMessage != null,
-                        supportingText = errorMessage?.let { msg -> { Text(msg) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Text(stringResource(R.string.onboarding_home_city), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SeedDataLoader.moroccoCities.forEach { city ->
-                            FilterChip(
-                                selected = homeCity == city.name,
-                                onClick = { homeCity = city.name },
-                                label = { Text(city.name) },
-                            )
-                        }
-                    }
-
-                    Text(stringResource(R.string.auth_love_discovering), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PlaceCategory.entries.forEach { cat ->
-                            val selected = cat in preferredCategories
-                            FilterChip(
-                                selected = selected,
+                            OutlinedButton(
                                 onClick = {
-                                    preferredCategories = if (selected && preferredCategories.size > 1) {
-                                        preferredCategories - cat
-                                    } else {
-                                        preferredCategories + cat
+                                    val emailIntent = Intent(Intent.ACTION_MAIN).apply {
+                                        addCategory(Intent.CATEGORY_APP_EMAIL)
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    val launched = runCatching {
+                                        context.startActivity(emailIntent)
+                                        true
+                                    }.getOrDefault(false)
+                                    if (!launched) {
+                                        errorMessage = context.getString(R.string.auth_no_email_app)
                                     }
                                 },
-                                label = { Text(cat.localizedPluralName()) },
-                            )
-                        }
-                    }
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(52.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.auth_open_email_app),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                )
+                            }
 
-                    Button(
-                        onClick = {
-                            val cleanName = accountNameInput.trim()
-                            val cleanHandle = usernameInput.trim().removePrefix("@")
-                            if (cleanName.length < 2) {
-                                errorMessage = context.getString(R.string.auth_name_min_err)
-                                return@Button
+                            Button(
+                                onClick = { verifyEmailCode() },
+                                enabled = !isWorking && codeInput.length == SandboxAuthVerificationManager.OTP_LENGTH,
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.onBackground,
+                                    contentColor = MaterialTheme.colorScheme.background,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(52.dp),
+                            ) {
+                                if (isWorking) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.background,
+                                    )
+                                } else {
+                                    Text(
+                                        text = stringResource(R.string.auth_continue_btn),
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    )
+                                }
                             }
-                            if (cleanHandle.length < 3) {
-                                errorMessage = context.getString(R.string.auth_username_min_err)
-                                return@Button
-                            }
-                            onCompleteVerifiedSignIn(
-                                provider,
-                                cleanName,
-                                "@$cleanHandle",
-                                verifiedIdentifier,
-                                avatarPath,
-                                homeCity,
-                                preferredCategories,
-                                verifiedAtEpochMs,
-                                isBackendVerified,
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Text(stringResource(R.string.auth_create_account), fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
         }
     }
-
-    pendingCropUri?.let { uri ->
-        AvatarCropDialog(
-            imageUri = uri,
-            onDecodeBitmap = onDecodeAvatarPreview,
-            onCropAndSave = onCropAndSaveAvatar,
-            onResult = { cropped ->
-                pendingCropUri = null
-                if (!cropped.isNullOrBlank()) {
-                    avatarPath = cropped
-                }
-            },
-            onDismiss = { pendingCropUri = null },
-        )
-    }
 }
 
 @Composable
-private fun AuthProviderButton(
-    icon: ImageVector,
+private fun PerplexityAuthPillButton(
     label: String,
-    accentColor: Color,
+    enabled: Boolean,
+    leadingContent: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp),
+            .height(54.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accentColor,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(10.dp))
+            leadingContent()
+            Spacer(Modifier.width(12.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
+    }
+}
+
+/**
+ * Clean 4-color Google "G" emblem drawn in Compose Canvas (zero external drawable bloat).
+ */
+@Composable
+private fun GoogleGMark(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val strokeWidth = size.minDimension * 0.2f
+        val inset = strokeWidth / 2f
+        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+        val topLeft = Offset(inset, inset)
+
+        drawArc(
+            color = Color(0xFFEA4335),
+            startAngle = -145f,
+            sweepAngle = 105f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt),
+        )
+        drawArc(
+            color = Color(0xFFFBBC05),
+            startAngle = 145f,
+            sweepAngle = 70f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt),
+        )
+        drawArc(
+            color = Color(0xFF34A853),
+            startAngle = 45f,
+            sweepAngle = 100f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt),
+        )
+        drawArc(
+            color = Color(0xFF4285F4),
+            startAngle = -10f,
+            sweepAngle = 60f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt),
+        )
+        drawLine(
+            color = Color(0xFF4285F4),
+            start = Offset(size.width * 0.52f, size.height * 0.5f),
+            end = Offset(size.width * 0.94f, size.height * 0.5f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Butt,
+        )
     }
 }

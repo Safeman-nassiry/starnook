@@ -39,14 +39,15 @@ android {
         applicationId = "com.starnook.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "3.0.0"
+        versionCode = 4
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", resolveOptionalConfig("SUPABASE_URL").asBuildConfigString())
         buildConfigField("String", "SUPABASE_ANON_KEY", resolveOptionalConfig("SUPABASE_ANON_KEY").asBuildConfigString())
         buildConfigField("String", "SENTRY_DSN", resolveOptionalConfig("SENTRY_DSN").asBuildConfigString())
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", resolveOptionalConfig("GOOGLE_WEB_CLIENT_ID").asBuildConfigString())
     }
 
     androidResources {
@@ -149,6 +150,9 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.google.identity.googleid)
 
     implementation(libs.maplibre.android.opengl)
 

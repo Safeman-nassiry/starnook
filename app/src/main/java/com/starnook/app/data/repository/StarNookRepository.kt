@@ -283,6 +283,10 @@ class StarNookRepository(
         return true
     }
 
+    suspend fun markProfileSetupPrompted() {
+        preferencesStore.update { it.copy(hasPromptedProfileSetup = true) }
+    }
+
     suspend fun updateProfile(
         displayName: String,
         handle: String,
@@ -304,6 +308,7 @@ class StarNookRepository(
                 homeCity = homeCity.trim().take(48).ifEmpty { "Casablanca" },
                 preferredCategories = preferredCategories,
                 avatarPath = safeAvatar,
+                hasPromptedProfileSetup = true,
             )
         }
     }

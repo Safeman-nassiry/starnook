@@ -29,6 +29,7 @@ class SupabaseAuthGateway(
     private val supabaseUrl: String,
     private val supabaseAnonKey: String,
     private val tokenStorage: SessionTokenStorage,
+    override val googleWebClientId: String = "",
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
@@ -37,14 +38,20 @@ class SupabaseAuthGateway(
     private val quotaGuard: CostAndQuotaGuard? = null,
     private val errorTracker: ErrorTracker? = null,
     private val timeProvider: () -> Long = { System.currentTimeMillis() },
+    private val allowInsecureLocalhostForTesting: Boolean = false,
 ) : AuthGateway {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val baseUrl = supabaseUrl.trimEnd('/')
     private val pendingChallenges = ConcurrentHashMap<String, Pair<AuthProvider, String>>()
 
-    override val isLiveBackendConnected: Boolean = baseUrl.startsWith("https://") && supabaseAnonKey.isNotBlank()
+    override val isLiveBackendConnected: Boolean = run {
+        val validScheme = baseUrl.startsWith("https://") ||
+            (allowInsecureLocalhostForTesting && (baseUrl.startsWith("http://localhost") || baseUrl.startsWith("http://127.0.0.1")))
+        validScheme && supabaseAnonKey.isNotBlank()
+    }
     override val isSandboxEnabled: Boolean = false
+    override val isGoogleSignInConfigured: Boolean = isLiveBackendConnected && googleWebClientId.isNotBlank()
 
     override fun validateIdentifier(provider: AuthProvider, rawInput: String): Result<String> =
         IdentifierValidator.validate(provider, rawInput)
@@ -91,7 +98,9 @@ class SupabaseAuthGateway(
                     return@withContext OtpChallengeResult.RateLimited(60)
                 }
                 if (!response.isSuccessful) {
-                    val errMsg = extractSupabaseError(raw) ?: "Auth service rejected OTP request (HTTP ${response.code})"
+                    val rawErr = extractSupabaseError(raw)
+                    errorTracker?.recordMessage("supabase_otp_rejected", "HTTP ${response.code}: ${rawErr ?: "unknown"}", severity = "warning")
+                    val errMsg = rawErr ?: "Auth service rejected OTP request (HTTP ${response.code})"
                     return@withContext OtpChallengeResult.Error(errMsg)
                 }
                 val now = timeProvider()
@@ -188,6 +197,75 @@ class SupabaseAuthGateway(
                 OtpVerificationResult.Error("Verification failed due to a network error.")
             }
         }
+
+    override suspend fun signInWithGoogleIdToken(
+        idToken: String,
+        rawNonce: String?,
+        email: String?,
+        displayName: String?,
+        photoUrl: String?,
+    ): OtpVerificationResult = withContext(Dispatchers.IO) {
+        if (!isLiveBackendConnected) {
+            return@withContext OtpVerificationResult.Error("Live backend is not configured")
+        }
+        if (quotaGuard != null && !quotaGuard.tryConsumeSupabaseCall()) {
+            return@withContext OtpVerificationResult.Error("Daily API quota limit reached")
+        }
+
+        val noncePart = rawNonce?.takeIf { it.isNotBlank() }?.let { ""","nonce":"${jsonEscape(it)}"""" }.orEmpty()
+        val payload = """{"provider":"google","id_token":"${jsonEscape(idToken)}"$noncePart}"""
+
+        val request = Request.Builder()
+            .url("$baseUrl/auth/v1/token?grant_type=id_token")
+            .post(payload.toRequestBody("application/json".toMediaType()))
+            .header("apikey", supabaseAnonKey)
+            .header("Content-Type", "application/json")
+            .build()
+
+        runCatching {
+            httpClient.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (response.code == 429) {
+                    return@withContext OtpVerificationResult.RateLimited(60)
+                }
+                if (!response.isSuccessful) {
+                    val errMsg = extractSupabaseError(raw) ?: "Google sign-in rejected (HTTP ${response.code})"
+                    errorTracker?.recordMessage("supabase_google_id_token", "HTTP ${response.code}: $errMsg", severity = "warning")
+                    return@withContext OtpVerificationResult.Error(errMsg)
+                }
+                val root = json.parseToJsonElement(raw).jsonObject
+                val accessToken = root["access_token"]?.jsonPrimitive?.content.orEmpty()
+                val refreshToken = root["refresh_token"]?.jsonPrimitive?.content.orEmpty()
+                val expiresIn = root["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
+                val userObj = root["user"]?.jsonObject
+                val userId = userObj?.get("id")?.jsonPrimitive?.content.orEmpty()
+                val resolvedEmail = userObj?.get("email")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+                    ?: email.orEmpty()
+                val now = timeProvider()
+                if (accessToken.isNotBlank() && userId.isNotBlank()) {
+                    tokenStorage.saveSession(
+                        CloudSessionTokens(
+                            userId = userId,
+                            accessToken = accessToken,
+                            refreshToken = refreshToken,
+                            expiresAtEpochMs = now + (expiresIn * 1000L),
+                        ),
+                    )
+                }
+                OtpVerificationResult.Verified(
+                    provider = AuthProvider.GOOGLE,
+                    normalizedIdentifier = resolvedEmail,
+                    verifiedAtEpochMs = now,
+                    isBackendVerified = true,
+                    suggestedDisplayName = displayName,
+                    suggestedAvatarUrl = photoUrl,
+                )
+            }
+        }.getOrElse { err ->
+            errorTracker?.recordError("supabase_google_signin", err)
+            OtpVerificationResult.Error("Unable to complete Google sign-in. Check your connection.")
+        }
+    }
 
     override suspend fun signOutRemote() {
         withContext(Dispatchers.IO) {

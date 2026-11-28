@@ -6,8 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,29 +18,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.CollectionsBookmark
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,56 +46,55 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.starnook.app.R
-import com.starnook.app.data.seed.SeedDataLoader
-import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.ui.components.StarNookBrandWordmark
-import com.starnook.app.ui.components.iconVector
-import com.starnook.app.ui.i18n.localizedPluralName
 import kotlinx.coroutines.launch
 
 private data class OnboardingSlide(
-    val icon: ImageVector,
+    val badgeIcon: ImageVector,
     val titleRes: Int,
     val bodyRes: Int,
-    val heroDrawableRes: Int? = null,
-    val heroBadgeRes: Int? = null,
+    val heroDrawableRes: Int,
+    val heroBadgeRes: Int,
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * 3-slide visual editorial onboarding — every slide showcases authentic Moroccan café & dining
+ * photography. No pre-auth name form: finishing or skipping leads directly to account sign-in
+ * (with optional guest browsing), followed by an Instagram-style first-time profile setup prompt.
+ */
 @Composable
 fun OnboardingScreen(
-    onComplete: (displayName: String, homeCity: String, categories: Set<PlaceCategory>) -> Unit,
+    onFinishToAuth: () -> Unit,
 ) {
     val slides = remember {
         listOf(
             OnboardingSlide(
-                icon = Icons.Outlined.Explore,
+                badgeIcon = Icons.Outlined.Coffee,
                 titleRes = R.string.onboarding_slide1_title,
                 bodyRes = R.string.onboarding_slide1_body,
                 heroDrawableRes = R.drawable.onboarding_cafe_friends,
                 heroBadgeRes = R.string.onboarding_slide1_badge,
             ),
             OnboardingSlide(
-                icon = Icons.Outlined.SwapVert,
+                badgeIcon = Icons.Outlined.SwapVert,
                 titleRes = R.string.onboarding_slide2_title,
                 bodyRes = R.string.onboarding_slide2_body,
+                heroDrawableRes = R.drawable.onboarding_rank_taste,
+                heroBadgeRes = R.string.onboarding_slide2_badge,
             ),
             OnboardingSlide(
-                icon = Icons.Outlined.CollectionsBookmark,
+                badgeIcon = Icons.Outlined.CollectionsBookmark,
                 titleRes = R.string.onboarding_slide3_title,
                 bodyRes = R.string.onboarding_slide3_body,
+                heroDrawableRes = R.drawable.onboarding_map_lists,
+                heroBadgeRes = R.string.onboarding_slide3_badge,
             ),
         )
     }
 
-    val pagerState = rememberPagerState(pageCount = { slides.size + 1 })
+    val pagerState = rememberPagerState(pageCount = { slides.size })
     val scope = rememberCoroutineScope()
-
-    var displayName by remember { mutableStateOf("") }
-    var selectedCity by remember { mutableStateOf("Rabat") }
-    var selectedCategories by remember {
-        mutableStateOf(setOf(PlaceCategory.CAFE, PlaceCategory.RESTAURANT))
-    }
+    val isLastSlide = pagerState.currentPage == slides.lastIndex
 
     Column(
         modifier = Modifier
@@ -123,12 +111,8 @@ fun OnboardingScreen(
             StarNookBrandWordmark(
                 tint = MaterialTheme.colorScheme.onBackground,
             )
-            if (pagerState.currentPage < slides.size) {
-                TextButton(
-                    onClick = {
-                        scope.launch { pagerState.animateScrollToPage(slides.size) }
-                    },
-                ) {
+            if (!isLastSlide) {
+                TextButton(onClick = onFinishToAuth) {
                     Text(
                         text = stringResource(R.string.onboarding_skip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -143,222 +127,98 @@ fun OnboardingScreen(
                 .weight(1f)
                 .fillMaxWidth(),
         ) { page ->
-            if (page < slides.size) {
-                val slide = slides[page]
-                if (slide.heroDrawableRes != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(26.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-                            shadowElevation = 6.dp,
+            val slide = slides[page]
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .heightIn(min = 260.dp, max = 420.dp),
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painterResource(id = slide.heroDrawableRes),
+                            contentDescription = stringResource(slide.titleRes),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(26.dp)),
+                        )
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .heightIn(min = 240.dp, max = 390.dp),
-                        ) {
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                Image(
-                                    painter = painterResource(id = slide.heroDrawableRes),
-                                    contentDescription = stringResource(slide.titleRes),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(26.dp)),
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(92.dp)
-                                        .align(Alignment.BottomCenter)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                colors = listOf(
-                                                    Color.Transparent,
-                                                    Color.Black.copy(alpha = 0.56f),
-                                                ),
-                                            ),
+                                .height(96.dp)
+                                .align(Alignment.BottomCenter)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.62f),
                                         ),
-                                )
-                                if (slide.heroBadgeRes != null) {
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = Color.Black.copy(alpha = 0.58f),
-                                        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.28f)),
-                                        modifier = Modifier
-                                            .align(Alignment.BottomStart)
-                                            .padding(14.dp),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Coffee,
-                                                contentDescription = null,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(15.dp),
-                                            )
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(
-                                                text = stringResource(slide.heroBadgeRes),
-                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                                color = Color.White,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(22.dp))
-                        Text(
-                            text = stringResource(slide.titleRes),
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                lineHeight = 31.sp,
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 8.dp),
+                                    ),
+                                ),
                         )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = stringResource(slide.bodyRes),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 15.sp,
-                                lineHeight = 22.sp,
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 10.dp),
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
                         Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.size(104.dp),
+                            shape = RoundedCornerShape(50),
+                            color = Color.Black.copy(alpha = 0.60f),
+                            border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.28f)),
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(14.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 Icon(
-                                    imageVector = slide.icon,
+                                    imageVector = slide.badgeIcon,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(44.dp),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(slide.heroBadgeRes),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color.White,
                                 )
                             }
                         }
-                        Spacer(Modifier.height(28.dp))
-                        Text(
-                            text = stringResource(slide.titleRes),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = stringResource(slide.bodyRes),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
                     }
                 }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.onboarding_setup_title),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_setup_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(20.dp))
 
-                    OutlinedTextField(
-                        value = displayName,
-                        onValueChange = { displayName = it },
-                        label = { Text(stringResource(R.string.onboarding_name_label)) },
-                        placeholder = { Text(stringResource(R.string.onboarding_name_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Spacer(Modifier.height(20.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_home_city),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        SeedDataLoader.moroccoCities.forEach { city ->
-                            FilterChip(
-                                selected = selectedCity == city.name,
-                                onClick = { selectedCity = city.name },
-                                label = { Text(city.name) },
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(20.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_love_exploring),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        PlaceCategory.entries.forEach { category ->
-                            val isSelected = category in selectedCategories
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    selectedCategories = if (isSelected && selectedCategories.size > 1) {
-                                        selectedCategories - category
-                                    } else {
-                                        selectedCategories + category
-                                    }
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = category.iconVector(),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                },
-                                label = { Text(category.localizedPluralName()) },
-                            )
-                        }
-                    }
-                }
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = stringResource(slide.titleRes),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 31.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(slide.bodyRes),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
             }
         }
 
@@ -371,19 +231,19 @@ fun OnboardingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(slides.size + 1) { index ->
+                repeat(slides.size) { index ->
                     val active = pagerState.currentPage == index
                     Box(
                         modifier = Modifier
                             .height(8.dp)
-                            .width(if (active) 22.dp else 8.dp)
+                            .width(if (active) 24.dp else 8.dp)
                             .background(
                                 color = if (active) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.outline
+                                    MaterialTheme.colorScheme.outlineVariant
                                 },
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(50),
                             ),
                     )
                 }
@@ -391,23 +251,21 @@ fun OnboardingScreen(
 
             Button(
                 onClick = {
-                    if (pagerState.currentPage < slides.size) {
+                    if (!isLastSlide) {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     } else {
-                        onComplete(
-                            displayName.ifBlank { "Food Explorer" },
-                            selectedCity,
-                            selectedCategories,
-                        )
+                        onFinishToAuth()
                     }
                 },
+                shape = RoundedCornerShape(50),
             ) {
                 Text(
-                    text = if (pagerState.currentPage < slides.size) {
+                    text = if (!isLastSlide) {
                         stringResource(R.string.onboarding_next)
                     } else {
-                        stringResource(R.string.onboarding_start)
+                        stringResource(R.string.onboarding_get_started)
                     },
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                 )
             }
         }

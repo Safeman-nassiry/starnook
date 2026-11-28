@@ -36,6 +36,8 @@ sealed interface OtpVerificationResult {
         val normalizedIdentifier: String,
         val verifiedAtEpochMs: Long,
         val isBackendVerified: Boolean,
+        val suggestedDisplayName: String? = null,
+        val suggestedAvatarUrl: String? = null,
     ) : OtpVerificationResult
 
     data class InvalidCode(val attemptsRemaining: Int) : OtpVerificationResult
@@ -48,6 +50,10 @@ sealed interface OtpVerificationResult {
 interface AuthGateway {
     val isLiveBackendConnected: Boolean
     val isSandboxEnabled: Boolean
+    val isGoogleSignInConfigured: Boolean
+        get() = false
+    val googleWebClientId: String
+        get() = ""
 
     fun validateIdentifier(provider: AuthProvider, rawInput: String): Result<String>
 
@@ -60,6 +66,14 @@ interface AuthGateway {
         challengeId: String,
         enteredCode: String,
     ): OtpVerificationResult
+
+    suspend fun signInWithGoogleIdToken(
+        idToken: String,
+        rawNonce: String?,
+        email: String?,
+        displayName: String?,
+        photoUrl: String?,
+    ): OtpVerificationResult = OtpVerificationResult.Error("Google Sign-In is not configured")
 
     suspend fun signOutRemote() {}
 }

@@ -156,16 +156,16 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">تخطي</string>
     <string name="onboarding_next">التالي</string>
-    <string name="onboarding_start">ابدأ الاستكشاف</string>
+    <string name="onboarding_get_started">ابدأ الآن</string>
     <string name="onboarding_slide1_badge">مقاهي مختارة وجلسات أصدقاء</string>
     <string name="onboarding_slide1_title">اكتشف أماكن تستحق اللقاء</string>
     <string name="onboarding_slide1_body">استكشف أفضل المقاهي والمطاعم والجلسات الدافئة في مدينتك بتجربة بصرية أنيقة وتقييمات صادقة.</string>
+    <string name="onboarding_slide2_badge">تقييم شخصي صادق من 0 إلى 10</string>
     <string name="onboarding_slide2_title">رتّب تجاربك بطريقتك</string>
     <string name="onboarding_slide2_body">قارن الأماكن التي زرتها وجهاً لوجه للحصول على تقييم شخصي صادق بدلاً من النجوم العشوائية.</string>
+    <string name="onboarding_slide3_badge">أدلة المدن وقوائمك الخاصة</string>
     <string name="onboarding_slide3_title">احفظ كل تفصيل يهمّك</string>
     <string name="onboarding_slide3_body">اجمع أماكن التجربة وأطباقك المفضلة واكتب ملاحظاتك الخاصة ضمن قوائم مرتّبة.</string>
-    <string name="onboarding_setup_title">خصّص حسابك</string>
-    <string name="onboarding_setup_body">بياناتك محفوظة بخصوصية على جهازك، ويمكنك تعديل كل ذلك لاحقاً.</string>
 
     <!-- Notifications -->
     <string name="notif_channel_nearby_title">أماكن قريبة ورائجة</string>
@@ -230,7 +230,7 @@
     <string name="top_rated_spotlight_title">الأماكن الأعلى تقييماً</string>
     <string name="settings_no_matches">لا توجد إعدادات مطابقة لبحثك</string>
     <string name="settings_sign_in_title">تسجيل الدخول إلى starnook</string>
-    <string name="settings_sign_in_sub">وثّق حسابك عبر الهاتف أو Gmail أو Google أو Facebook</string>
+    <string name="settings_sign_in_sub">سجّل الدخول عبر Google أو البريد الإلكتروني</string>
     <string name="settings_notif_sub">التنبيهات الفورية والتعليقات والملخص الأسبوعي</string>
     <plurals name="settings_feed_sub">
         <item quantity="zero">%1$s · بدون اهتمامات</item>
@@ -242,7 +242,7 @@
     </plurals>
     <string name="settings_privacy_sub">ظهور الحساب، المزامنة، الأرشيف وحذف البيانات</string>
     <string name="settings_labs_sub">جرّب ميزات الإصدار الثاني القادمة</string>
-    <string name="settings_add_account_empty">اربط الهاتف أو Gmail أو Google أو Facebook</string>
+    <string name="settings_add_account_empty">اربط حساب Google أو البريد الإلكتروني</string>
     <plurals name="settings_add_account_count">
         <item quantity="zero">لا توجد حسابات موثقة مربوطة</item>
         <item quantity="one">حساب موثق واحد مربوط</item>
@@ -308,7 +308,7 @@
     <string name="settings_sec_2fa_sub">طلب رمز OTP عند إضافة أو تبديل أي حساب</string>
     <string name="settings_sec_linked">الحسابات المرتبطة (%1$d)</string>
     <string name="settings_sec_linked_empty_title">لا توجد حسابات مرتبطة بعد</string>
-    <string name="settings_sec_linked_empty_sub">اضغط إضافة حساب لتوثيق هاتفك أو Gmail أو Google أو Facebook.</string>
+    <string name="settings_sec_linked_empty_sub">اضغط إضافة حساب لتسجيل الدخول عبر Google أو البريد الإلكتروني.</string>
     <string name="settings_about_summary">الإصدار %1$s (البناء %2$d)\n\nمنصة اكتشاف وتقييم بصري للأماكن في المغرب — تجمع بين اللوحات البصرية على طريقة Pinterest وتبادل التجارب والردود الحية على طريقة X.\n\n• بيانات الخرائط والبحث الحي: © مساهمو OpenStreetMap (ODbL) و Photon.\n• عرض الخرائط: MapLibre و OpenFreeMap.\n• الصور: مساهمات المستخدمين و Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
@@ -345,40 +345,30 @@
     <string name="auth_reason_want_list">سجّل الدخول لتحديث قائمة التجربة</string>
     <string name="auth_reason_log_visit">سجّل الدخول لتوثيق الزيارات وتقييمها</string>
     <string name="auth_reason_create_collections">سجّل الدخول لإنشاء مجموعات مخصصة</string>
-    <string name="auth_reason_sign_in_providers">سجّل الدخول عبر Google أو Gmail أو Facebook أو الهاتف</string>
+    <string name="auth_reason_sign_in_providers">سجّل الدخول عبر Google أو البريد الإلكتروني</string>
 
-    <!-- Auth Prompt Sheet -->
-    <string name="auth_welcome_title">مرحباً بك في starnook</string>
+    <!-- Auth Screen (Perplexity-style) & Instagram-style Profile Setup -->
+    <string name="auth_signin_or_signup">سجّل الدخول أو أنشئ\nحساباً في starnook</string>
+    <string name="auth_subtitle_modern">سجّل الدخول لترتيب أماكنك المفضلة وحفظ قوائم مدينتك ومزامنة حسابك.</string>
+    <string name="auth_browse_guest">التصفح كضيف</string>
     <string name="auth_switch_account">التبديل إلى حساب موثّق</string>
     <string name="auth_verified_cd">موثّق</string>
     <string name="auth_use_account">استخدام</string>
-    <string name="auth_connect_intro">اربط ووثّق رقم هاتفك أو Gmail أو Google أو Facebook أولاً — ثم اختر اسمك وصورتك واسم المستخدم.</string>
     <string name="auth_continue_google">المتابعة عبر Google</string>
-    <string name="auth_continue_gmail">المتابعة عبر Gmail</string>
-    <string name="auth_continue_facebook">المتابعة عبر Facebook</string>
-    <string name="auth_continue_phone">المتابعة برقم الهاتف</string>
-    <string name="auth_verify_with">التوثيق عبر %1$s</string>
-    <string name="auth_step_1">الخطوة 1 من 3 · مطلوب التحقق من وسيلة الاتصال</string>
-    <string name="auth_phone_label">رقم الجوال (%1$s)</string>
-    <string name="auth_gmail_label">عنوان Gmail</string>
-    <string name="auth_google_label">بريد Google</string>
-    <string name="auth_facebook_label">بريد أو معرف Facebook</string>
-    <string name="auth_account_label">الحساب</string>
+    <string name="auth_signin_email">تسجيل الدخول بالبريد الإلكتروني</string>
+    <string name="auth_continue_email_title">المتابعة بالبريد الإلكتروني</string>
+    <string name="auth_email_field">البريد الإلكتروني</string>
+    <string name="auth_email_invalid">أدخل عنوان بريد إلكتروني صحيحاً</string>
+    <string name="auth_google_failed">تعذر تسجيل الدخول عبر Google. جرّب البريد الإلكتروني.</string>
+    <string name="auth_continue_btn">متابعة</string>
+    <string name="auth_check_email_title">تحقّق من بريدك الإلكتروني</string>
+    <string name="auth_check_email_body">أرسلنا رمز تحقق مكوّناً من 6 أرقام إلى %1$s</string>
+    <string name="auth_enter_code_label">أدخل الرمز</string>
+    <string name="auth_open_email_app">فتح تطبيق البريد</string>
+    <string name="auth_no_email_app">لم يُعثر على تطبيق بريد على هذا الجهاز</string>
     <string name="auth_rate_limited_wait">محاولات كثيرة جداً. أعد المحاولة بعد %1$d ث.</string>
-    <string name="auth_invalid_contact">بيانات الاتصال غير صالحة</string>
-    <string name="auth_sending">جارٍ الإرسال…</string>
-    <string name="auth_send_code">إرسال رمز التحقق</string>
-    <string name="auth_continue_offline">المتابعة بملف محلي (دون اتصال)</string>
-    <string name="auth_enter_code_title">أدخل رمز التحقق</string>
-    <string name="auth_step_2">الخطوة 2 من 3 · تأكيد ملكية %1$s</string>
-    <string name="auth_sandbox_title">رمز OTP تجريبي (لا يوجد خادم SMS/SMTP مربوط بعد)</string>
-    <string name="auth_sandbox_code">استخدم رمز الاختبار: %1$s</string>
-    <string name="auth_code_label">رمز التحقق المكوّن من 6 أرقام</string>
     <string name="auth_resend_in">إعادة الإرسال خلال %1$d ث</string>
-    <string name="auth_didnt_receive">لم يصلك الرمز؟</string>
-    <string name="auth_wait_resend">يرجى الانتظار %1$d ث قبل إعادة الإرسال.</string>
     <string name="auth_resend_code">إعادة إرسال الرمز</string>
-    <string name="auth_session_expired">انتهت جلسة التحقق. اطلب رمزاً جديداً.</string>
     <plurals name="auth_invalid_code_attempts">
         <item quantity="zero">رمز غير صحيح (لا توجد محاولات متبقية)</item>
         <item quantity="one">رمز غير صحيح (متبقية محاولة واحدة)</item>
@@ -389,21 +379,16 @@
     </plurals>
     <string name="auth_code_expired">انتهت صلاحية الرمز — اضغط إعادة إرسال الرمز</string>
     <string name="auth_too_many_attempts">محاولات خاطئة كثيرة — اضغط إعادة إرسال الرمز</string>
-    <string name="auth_verify_continue">تأكيد ومتابعة</string>
-    <string name="auth_setup_title">إعداد ملفك الشخصي في starnook</string>
-    <string name="auth_step_3">الخطوة 3 من 3 · موثّق عبر %1$s (%2$s)</string>
     <string name="auth_selected_avatar_cd">الصورة الشخصية المختارة</string>
-    <string name="auth_choose_photo">اختيار صورة شخصية</string>
     <string name="auth_change_photo">تغيير الصورة</string>
-    <string name="auth_account_name_label">اسم الحساب *</string>
-    <string name="auth_account_name_hint">مثال: سلمى بنعلي</string>
-    <string name="auth_username_label">اسم المستخدم *</string>
-    <string name="auth_username_hint">salma.rabat</string>
+    <string name="auth_username_label">اسم المستخدم</string>
     <string name="onboarding_home_city">المدينة الرئيسية</string>
-    <string name="auth_love_discovering">ما الذي تحب استكشافه؟</string>
-    <string name="auth_name_min_err">أدخل اسم الحساب (حرفين على الأقل)</string>
-    <string name="auth_username_min_err">اختر اسم مستخدم من 3 أحرف على الأقل</string>
-    <string name="auth_create_account">إنشاء حساب موثّق</string>
+    <string name="profile_setup_title">أكمل ملفك الشخصي</string>
+    <string name="profile_setup_subtitle">أضف صورة شخصية واسمك ونبذة قصيرة ليتعرف عليك الآخرون في تقييماتك.</string>
+    <string name="profile_setup_add_photo">إضافة صورة شخصية</string>
+    <string name="profile_setup_bio_hint">عاشق للقهوة المختصة والمقاهي الهادئة في الرباط…</string>
+    <string name="profile_setup_save_btn">حفظ الملف الشخصي</string>
+    <string name="profile_setup_not_now">ليس الآن</string>
 
     <!-- Avatar Crop Dialog -->
     <string name="avatar_adjust_title">ضبط الصورة الشخصية</string>
@@ -537,9 +522,6 @@
     <string name="cd_center_location">توسيط الخريطة على موقعي الدقيق</string>
     <string name="cd_toggle_want">تبديل حالة للتجربة</string>
     <string name="cd_dismiss_area">إغلاق نتائج المنطقة</string>
-    <string name="onboarding_name_label">اسمك (اختياري)</string>
-    <string name="onboarding_name_hint">مستكشف نكهات</string>
-    <string name="onboarding_love_exploring">ما الذي تحب استكشافه؟</string>
 
     <!-- Place Detail -->
     <string name="place_unavailable_title">المكان غير متاح</string>

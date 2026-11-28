@@ -150,16 +150,16 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_next">Suivant</string>
-    <string name="onboarding_start">Commencer</string>
+    <string name="onboarding_get_started">Commencer</string>
     <string name="onboarding_slide1_badge">Cafés choisis &amp; belles tables</string>
     <string name="onboarding_slide1_title">Découvrez des lieux où se retrouver</string>
     <string name="onboarding_slide1_body">Explorez cafés, brunchs et restaurants chaleureux au Maroc grâce à des avis sincères et visuels.</string>
+    <string name="onboarding_slide2_badge">Classement personnel 0–10</string>
     <string name="onboarding_slide2_title">Classez vos visites à votre façon</string>
     <string name="onboarding_slide2_body">Comparez vos adresses visitées pour bâtir une note personnelle juste, loin des notes gonflées.</string>
+    <string name="onboarding_slide3_badge">Guides de villes &amp; listes</string>
     <string name="onboarding_slide3_title">Gardez chaque détail en mémoire</string>
     <string name="onboarding_slide3_body">Enregistrez vos adresses à tester, vos plats favoris et vos notes privées dans vos listes.</string>
-    <string name="onboarding_setup_title">Personnalisez votre profil</string>
-    <string name="onboarding_setup_body">Vos données restent privées sur votre appareil. Vous pourrez tout modifier plus tard.</string>
 
     <!-- Notifications -->
     <string name="notif_channel_nearby_title">Lieux proches &amp; tendances</string>
@@ -221,7 +221,7 @@
     <string name="top_rated_spotlight_title">Les mieux notés</string>
     <string name="settings_no_matches">Aucun paramètre correspondant</string>
     <string name="settings_sign_in_title">Se connecter à starnook</string>
-    <string name="settings_sign_in_sub">Vérifiez téléphone, Gmail, Google ou Facebook</string>
+    <string name="settings_sign_in_sub">Connectez-vous avec Google ou par e-mail</string>
     <string name="settings_notif_sub">Alertes, commentaires et récapitulatif hebdomadaire</string>
     <plurals name="settings_feed_sub">
         <item quantity="one">%1$s · %2$d thème</item>
@@ -230,7 +230,7 @@
     </plurals>
     <string name="settings_privacy_sub">Visibilité, synchronisation cloud, archive et suppression</string>
     <string name="settings_labs_sub">Aperçu des nouveautés v2 starnook</string>
-    <string name="settings_add_account_empty">Lier Téléphone, Gmail, Google ou Facebook</string>
+    <string name="settings_add_account_empty">Lier Google ou E-mail</string>
     <plurals name="settings_add_account_count">
         <item quantity="one">%1$d compte vérifié</item>
         <item quantity="many">%1$d comptes vérifiés</item>
@@ -293,7 +293,7 @@
     <string name="settings_sec_2fa_sub">Toujours demander un code OTP lors de l\'ajout ou changement de compte</string>
     <string name="settings_sec_linked">Comptes liés (%1$d)</string>
     <string name="settings_sec_linked_empty_title">Aucun compte lié</string>
-    <string name="settings_sec_linked_empty_sub">Utilisez Ajouter un compte pour vérifier téléphone, Gmail, Google ou Facebook.</string>
+    <string name="settings_sec_linked_empty_sub">Utilisez Ajouter un compte pour vous connecter avec Google ou par e-mail.</string>
     <string name="settings_about_summary">Version %1$s (Build %2$d)\n\nDécouverte culinaire visuelle et classement personnel au Maroc — alliant tableaux Pinterest et fils d\'avis X.\n\n• Cartes et recherche en direct : © Contributeurs OpenStreetMap (ODbL) &amp; Photon.\n• Rendu vectoriel : MapLibre &amp; OpenFreeMap.\n• Photos : communauté et Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
@@ -327,40 +327,30 @@
     <string name="auth_reason_want_list">Connectez-vous pour modifier votre liste À tester</string>
     <string name="auth_reason_log_visit">Connectez-vous pour noter vos visites</string>
     <string name="auth_reason_create_collections">Connectez-vous pour créer des collections</string>
-    <string name="auth_reason_sign_in_providers">Connexion avec Google, Gmail, Facebook ou Téléphone</string>
+    <string name="auth_reason_sign_in_providers">Connexion avec Google ou E-mail</string>
 
-    <!-- Auth Prompt Sheet -->
-    <string name="auth_welcome_title">Bienvenue sur starnook</string>
+    <!-- Auth Screen (Perplexity-style) & Instagram-style Profile Setup -->
+    <string name="auth_signin_or_signup">Connexion ou inscription\nà starnook</string>
+    <string name="auth_subtitle_modern">Connectez-vous pour classer vos adresses, sauvegarder vos listes et synchroniser votre compte.</string>
+    <string name="auth_browse_guest">Mode invité</string>
     <string name="auth_switch_account">Changer de compte vérifié</string>
     <string name="auth_verified_cd">Vérifié</string>
     <string name="auth_use_account">Utiliser</string>
-    <string name="auth_connect_intro">Connectez et vérifiez d\'abord votre téléphone, Gmail, Google ou Facebook — puis choisissez votre nom, identifiant et photo.</string>
     <string name="auth_continue_google">Continuer avec Google</string>
-    <string name="auth_continue_gmail">Continuer avec Gmail</string>
-    <string name="auth_continue_facebook">Continuer avec Facebook</string>
-    <string name="auth_continue_phone">Continuer avec un numéro</string>
-    <string name="auth_verify_with">Vérifier avec %1$s</string>
-    <string name="auth_step_1">Étape 1 sur 3 · Vérification du contact requise</string>
-    <string name="auth_phone_label">Numéro de mobile (%1$s)</string>
-    <string name="auth_gmail_label">Adresse Gmail</string>
-    <string name="auth_google_label">E-mail Google</string>
-    <string name="auth_facebook_label">E-mail ou identifiant Facebook</string>
-    <string name="auth_account_label">Compte</string>
+    <string name="auth_signin_email">Continuer par e-mail</string>
+    <string name="auth_continue_email_title">Continuer par e-mail</string>
+    <string name="auth_email_field">Adresse e-mail</string>
+    <string name="auth_email_invalid">Saisissez une adresse e-mail valide</string>
+    <string name="auth_google_failed">Connexion Google impossible. Essayez par e-mail.</string>
+    <string name="auth_continue_btn">Continuer</string>
+    <string name="auth_check_email_title">Vérifiez vos e-mails</string>
+    <string name="auth_check_email_body">Nous avons envoyé un code à 6 chiffres à %1$s</string>
+    <string name="auth_enter_code_label">Saisir le code</string>
+    <string name="auth_open_email_app">Ouvrir la messagerie</string>
+    <string name="auth_no_email_app">Aucune application e-mail trouvée sur cet appareil</string>
     <string name="auth_rate_limited_wait">Trop de tentatives. Réessayez dans %1$ds.</string>
-    <string name="auth_invalid_contact">Coordonnées invalides</string>
-    <string name="auth_sending">Envoi…</string>
-    <string name="auth_send_code">Envoyer le code de vérification</string>
-    <string name="auth_continue_offline">Continuer en profil local (hors ligne)</string>
-    <string name="auth_enter_code_title">Saisir le code de vérification</string>
-    <string name="auth_step_2">Étape 2 sur 3 · Confirmez %1$s</string>
-    <string name="auth_sandbox_title">OTP Sandbox (aucun backend SMS/SMTP lié)</string>
-    <string name="auth_sandbox_code">Utiliser le code de test : %1$s</string>
-    <string name="auth_code_label">Code à 6 chiffres</string>
     <string name="auth_resend_in">Renvoyer dans %1$ds</string>
-    <string name="auth_didnt_receive">Code non reçu ?</string>
-    <string name="auth_wait_resend">Patientez %1$ds avant de renvoyer.</string>
     <string name="auth_resend_code">Renvoyer le code</string>
-    <string name="auth_session_expired">Session expirée. Demandez un nouveau code.</string>
     <plurals name="auth_invalid_code_attempts">
         <item quantity="one">Code incorrect (%1$d essai restant)</item>
         <item quantity="many">Code incorrect (%1$d essais restants)</item>
@@ -368,21 +358,16 @@
     </plurals>
     <string name="auth_code_expired">Code expiré — appuyez sur Renvoyer le code</string>
     <string name="auth_too_many_attempts">Trop d\'échecs — appuyez sur Renvoyer le code</string>
-    <string name="auth_verify_continue">Vérifier et continuer</string>
-    <string name="auth_setup_title">Configurer votre profil starnook</string>
-    <string name="auth_step_3">Étape 3 sur 3 · Vérifié via %1$s (%2$s)</string>
     <string name="auth_selected_avatar_cd">Avatar sélectionné</string>
-    <string name="auth_choose_photo">Choisir une photo de profil</string>
     <string name="auth_change_photo">Changer de photo</string>
-    <string name="auth_account_name_label">Nom du compte *</string>
-    <string name="auth_account_name_hint">ex. Salma Benali</string>
-    <string name="auth_username_label">Nom d\'utilisateur *</string>
-    <string name="auth_username_hint">salma.rabat</string>
+    <string name="auth_username_label">Nom d\'utilisateur</string>
     <string name="onboarding_home_city">Ville principale</string>
-    <string name="auth_love_discovering">Qu\'aimez-vous découvrir ?</string>
-    <string name="auth_name_min_err">Saisissez au moins 2 caractères pour le nom</string>
-    <string name="auth_username_min_err">Choisissez un identifiant d\'au moins 3 caractères</string>
-    <string name="auth_create_account">Créer un compte vérifié</string>
+    <string name="profile_setup_title">Complétez votre profil</string>
+    <string name="profile_setup_subtitle">Ajoutez une photo, votre nom et une courte bio pour personnaliser vos avis.</string>
+    <string name="profile_setup_add_photo">Ajouter une photo de profil</string>
+    <string name="profile_setup_bio_hint">Amateur de cafés de spécialité et de brunchs…</string>
+    <string name="profile_setup_save_btn">Enregistrer le profil</string>
+    <string name="profile_setup_not_now">Plus tard</string>
 
     <!-- Avatar Crop Dialog -->
     <string name="avatar_adjust_title">Ajuster la photo</string>
@@ -504,9 +489,6 @@
     <string name="cd_center_location">Centrer sur ma position exacte</string>
     <string name="cd_toggle_want">Basculer À tester</string>
     <string name="cd_dismiss_area">Fermer les résultats de zone</string>
-    <string name="onboarding_name_label">Votre prénom (optionnel)</string>
-    <string name="onboarding_name_hint">Explorateur culinaire</string>
-    <string name="onboarding_love_exploring">Qu\'aimez-vous explorer ?</string>
 
     <!-- Place Detail -->
     <string name="place_unavailable_title">Lieu indisponible</string>
