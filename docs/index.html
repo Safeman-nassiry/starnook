@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>starnook — Visual Café &amp; Restaurant Discovery</title>
-  <meta name="description" content="starnook — The visual-first café and restaurant discovery app built on honest community star ratings, personal taste ranking, and open interactive maps." />
+  <title>starnook — Find the Table Worth Remembering</title>
+  <meta name="description" content="Where friends gather over warm dinners, couples celebrate quiet milestones, and travelers discover the cafés and restaurants locals truly love — anywhere in the world." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="starnook — Discover, Rank &amp; Share Standout Cafés &amp; Restaurants" />
-  <meta property="og:description" content="Global open-source Android app combining editorial photography, pairwise personal taste ranking, MapLibre open maps, and Supabase cloud sync in 8 languages." />
+  <meta property="og:title" content="starnook — Tables Worth Sharing, Worldwide" />
+  <meta property="og:description" content="Discover unforgettable cafés, date-night restaurants, and neighborhood dining rooms curated by real people across cities worldwide." />
   <meta property="og:image" content="https://safeman-nassiry.github.io/starnook/assets/github/social-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://safeman-nassiry.github.io/starnook/assets/github/social-preview.jpg" />
@@ -37,14 +37,14 @@
   <!-- Custom Floating Cursor Badge -->
   <div id="cursorBadge" class="custom-cursor" aria-hidden="true">VIEW</div>
 
-  <!-- Sticky Editorial Header with Exact Unmodified App Launcher Icon -->
+  <!-- Sticky Editorial Header -->
   <header class="site-header">
     <div class="wrap header-grid">
       <div class="header-start">
         <button id="menuOpen" class="menu-trigger" type="button" aria-label="Menu">☰</button>
         <nav class="header-nav">
-          <a href="#showcase" data-i18n="navShowcase">App Screens</a>
-          <a href="#partners" data-i18n="navPartners">For Cafés</a>
+          <a href="#showcase" data-i18n="navShowcase">The Experience</a>
+          <a href="#partners" data-i18n="navPartners">For Hosts</a>
           <a href="#cities" data-i18n="navCities">Cities</a>
           <a href="#legal" data-i18n="navLegal">Privacy</a>
         </nav>
@@ -52,7 +52,6 @@
 
       <a class="header-center" href="#top">
         <span class="logo-emblem" aria-label="starnook app icon">
-          <!-- Exact Android Adaptive Launcher Icon (ic_launcher_background + ic_launcher_foreground) -->
           <svg viewBox="14 14 80 80" xmlns="http://www.w3.org/2000/svg">
             <path fill="#0C4137" d="M0,0h108v108h-108z"/>
             <path fill="#06D6A0" fill-opacity="0.22" d="M0,72 Q54,54 108,72 L108,108 L0,108 Z"/>
@@ -63,7 +62,7 @@
         </span>
         <span class="brand-stack">
           <span class="brand-name">starnook</span>
-          <span class="brand-sub" data-i18n="brandSub">CAFÉ &amp; DINING STANDARD</span>
+          <span class="brand-sub" data-i18n="brandSub">FIND YOUR LITTLE PLACE</span>
         </span>
       </a>
 
@@ -84,8 +83,8 @@
   <!-- Full-Screen Blurred Overlay Navigation -->
   <div id="menuOverlay" class="menu-overlay" aria-hidden="true">
     <button id="menuClose" class="menu-close" type="button" aria-label="Close">✕</button>
-    <a href="#showcase" data-i18n="navShowcase">App Screens</a>
-    <a href="#partners" data-i18n="navPartners">For Cafés</a>
+    <a href="#showcase" data-i18n="navShowcase">The Experience</a>
+    <a href="#partners" data-i18n="navPartners">For Hosts</a>
     <a href="#cities" data-i18n="navCities">Cities</a>
     <a href="#legal" data-i18n="navLegal">Privacy</a>
   </div>
@@ -97,52 +96,45 @@
         <div class="hero-kicker">
           <span class="kicker-live">
             <span class="pulse-dot"></span>
-            <span data-i18n="kickerLeft">OPEN SOURCE · GLOBAL CAFÉ &amp; DINING STANDARD</span>
+            <span data-i18n="kickerLeft">FOR EVERY TABLE WORTH REMEMBERING</span>
           </span>
-          <span data-i18n="kickerRight">WORLDWIDE · 2026</span>
+          <span data-i18n="kickerRight">WORLDWIDE · 8 LANGUAGES</span>
         </div>
 
         <h1 id="heroDisplay" class="hero-display">
           <span id="heroRow1" class="display-row">
-            <span class="word-mask"><span class="display-word" data-i18n="row1WordA">TASTE</span></span>
+            <span class="word-mask"><span class="display-word" data-i18n="row1WordA">TABLES</span></span>
             <span class="inline-capsule" aria-hidden="true">
-              <img src="assets/hero-cafe.jpg" alt="Specialty Café Table" />
-              <img src="assets/marrakech.jpg" alt="Sunlit Courtyard Roastery" />
-              <img src="assets/casablanca.jpg" alt="Artisan Pastry & Matcha" />
+              <img src="assets/friends-dining.jpg" alt="Friends laughing over dinner" />
+              <img src="assets/date-night-table.jpg" alt="Couple sharing a cozy table" />
+              <img src="assets/weekend-ritual.jpg" alt="Warm café table moment" />
             </span>
-            <span class="word-mask"><span class="display-word" data-i18n="row1WordB">WITHOUT</span></span>
+            <span class="word-mask"><span class="display-word" data-i18n="row1WordB">WORTH</span></span>
           </span>
           <span id="heroRow2" class="display-row">
             <span class="inline-capsule inline-capsule--delay" aria-hidden="true">
-              <img src="assets/tangier.jpg" alt="Rooftop Café Terrace" />
-              <img src="assets/rabat.jpg" alt="Morning Espresso & Brunch" />
-              <img src="assets/fes.jpg" alt="Evening Dining Atmosphere" />
+              <img src="assets/date-night-table.jpg" alt="Evening celebration for two" />
+              <img src="assets/friends-dining.jpg" alt="Friends gathering at a neighborhood restaurant" />
+              <img src="assets/weekend-ritual.jpg" alt="Morning coffee ritual" />
             </span>
-            <span class="word-mask"><span class="display-word display-word--accent" data-i18n="row2Word">COMPROMISE</span></span>
+            <span class="word-mask"><span class="display-word display-word--accent" data-i18n="row2Word">SHARING</span></span>
           </span>
         </h1>
 
         <div class="hero-manifesto-grid">
           <p class="hero-manifesto" data-i18n="heroManifesto">
-            We didn't build another cluttered directory — we built a global visual standard that puts remarkable cafés and restaurants in the spotlight. Real photography, honest community star ratings, and live open maps for any neighborhood around the world.
+            Whether it's a long-overdue dinner with old friends, a quiet anniversary table for two, or your Sunday morning espresso ritual — StarNook leads you to the places that turn ordinary outings into evenings you'll remember for years, in any city around the world.
           </p>
           <div class="hero-actions">
             <a class="c-btn c-btn--primary" href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener">
-              <span>Download Latest APK</span>
+              <span data-i18n="ctaGetApp">Get StarNook Free</span>
               <span class="c-btn__circle" aria-hidden="true">
                 <span class="c-btn__arrow c-btn__arrow--main">↓</span>
                 <span class="c-btn__arrow c-btn__arrow--clone">↓</span>
               </span>
             </a>
-            <a class="c-btn" href="https://github.com/Safeman-nassiry/starnook" target="_blank" rel="noopener">
-              <span>GitHub</span>
-              <span class="c-btn__circle" aria-hidden="true">
-                <span class="c-btn__arrow c-btn__arrow--main">↗</span>
-                <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
-              </span>
-            </a>
             <a class="c-btn" href="#showcase">
-              <span data-i18n="ctaDownload">Explore Screens</span>
+              <span data-i18n="ctaDownload">See the Experience</span>
               <span class="c-btn__circle" aria-hidden="true">
                 <span class="c-btn__arrow c-btn__arrow--main">↗</span>
                 <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
@@ -153,70 +145,70 @@
       </div>
     </section>
 
-    <!-- Full-Bleed Café Scene + Dual Live Simulator Mockup Stage -->
+    <!-- Full-Bleed Human Moment Stage + Dual App Preview -->
     <section class="stage-section">
       <div class="wrap">
         <div class="stage-frame clip-reveal" data-cursor="true">
-          <img class="stage-bg" src="assets/rabat.jpg" alt="Specialty Café Table" />
+          <img class="stage-bg" src="assets/friends-dining.jpg" alt="Friends enjoying an unforgettable evening at a warm restaurant" />
           <div class="stage-scrim"></div>
           <div class="stage-inner">
             <div>
               <div class="stage-copy-badge">
                 <span class="pulse-dot"></span>
-                <span data-i18n="stageBadge">REAL ANDROID SIMULATOR CAPTURES</span>
+                <span data-i18n="stageBadge">MADE FOR REAL MOMENTS TOGETHER</span>
               </div>
-              <h2 class="stage-title" data-i18n="stageTitle">Visual Speed Meets Honest Quality Scoring</h2>
+              <h2 class="stage-title" data-i18n="stageTitle">The Right Table Changes the Whole Evening</h2>
               <p class="stage-sub" data-i18n="stageSub">
-                Designed with gallery-grade restraint: a stories shelf for Top Rated spots, live neighborhood heatmaps anywhere in the world, and deep place cards.
+                No inflated 5-star hype or noisy ads — only genuine recommendations from people who care about atmosphere, conversation, and a memorable meal.
               </p>
             </div>
 
             <div class="stage-phones">
               <div class="stage-phone">
-                <img src="assets/screens/discover.png" alt="starnook Discover live screen" />
+                <img src="assets/screens/discover.png" alt="StarNook curated spots feed" />
               </div>
               <div class="stage-phone stage-phone--alt">
-                <img src="assets/screens/detail.png" alt="starnook Place Detail live screen" />
+                <img src="assets/screens/detail.png" alt="StarNook place atmosphere and honest rating" />
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 3-Column Sharp Square-Bullet Capability Strip -->
+        <!-- 3-Column Human Experience Service Strip -->
         <div class="pillars-strip">
           <div class="pillar-item">
             <span class="sq-bullet" aria-hidden="true"></span>
             <div>
-              <strong data-i18n="pillar1Title">Honest 1–5 Star Credibility</strong>
-              <span data-i18n="pillar1Desc">Clean ratings and pairwise ranking surface standout cafés and dining rooms in every district.</span>
+              <strong data-i18n="pillar1Title">Nights Out With Friends</strong>
+              <span data-i18n="pillar1Desc">Skip the endless "where should we eat?" debate and land on a table everyone will love.</span>
             </div>
           </div>
           <div class="pillar-item">
             <span class="sq-bullet" aria-hidden="true"></span>
             <div>
-              <strong data-i18n="pillar2Title">Global Open Maps &amp; Heatmap</strong>
-              <span data-i18n="pillar2Desc">Works across cities and neighborhoods worldwide powered by OpenStreetMap &amp; MapLibre.</span>
+              <strong data-i18n="pillar2Title">Dates &amp; Quiet Celebrations</strong>
+              <span data-i18n="pillar2Desc">Candlelit dining rooms, warm terraces, and intimate cafés made for anniversaries and evenings for two.</span>
             </div>
           </div>
           <div class="pillar-item">
             <span class="sq-bullet" aria-hidden="true"></span>
             <div>
-              <strong data-i18n="pillar3Title">Native Café Promotions</strong>
-              <span data-i18n="pillar3Desc">Sponsored discovery placements connect cafés and restaurants directly with local guests.</span>
+              <strong data-i18n="pillar3Title">Your Personal Taste Circle</strong>
+              <span data-i18n="pillar3Desc">Remember every gem you've loved and share trusted spots whenever friends visit your city or travel abroad.</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- GSAP ScrollTrigger Pinned Horizontal Simulator Gallery -->
+    <!-- GSAP ScrollTrigger Pinned Horizontal Experience Tour -->
     <section id="showcase" class="h-showcase">
       <div class="wrap h-head">
         <div>
-          <span class="h-overline" data-i18n="featuredOverline">INTERACTIVE TOUR</span>
-          <h2 class="h-title" data-i18n="featuredTitle">INSIDE STARNOOK</h2>
+          <span class="h-overline" data-i18n="featuredOverline">HOW IT FEELS</span>
+          <h2 class="h-title" data-i18n="featuredTitle">EVERY OUTING, ELEVATED</h2>
         </div>
-        <span class="h-hint" data-i18n="scrollHint">Scroll to browse live simulator screens →</span>
+        <span class="h-hint" data-i18n="scrollHint">Scroll to explore the experience →</span>
       </div>
 
       <div id="screensViewport" class="h-viewport">
@@ -224,7 +216,7 @@
       </div>
     </section>
 
-    <!-- 50/50 Ledger Framed by Architectural Print Cropmarks -->
+    <!-- 50/50 Global Cities & Hospitality Partners Framed by Print Cropmarks -->
     <section id="partners" class="outro-section">
       <div id="cities" class="wrap">
         <div class="cropbox">
@@ -235,11 +227,11 @@
 
           <div class="outro-grid">
             <div>
-              <h2 class="outro-col-title" data-i18n="citiesTitle">GLOBAL NEIGHBORHOODS</h2>
+              <h2 class="outro-col-title" data-i18n="citiesTitle">AROUND THE WORLD</h2>
               <div id="citiesRoster" class="cities-roster"></div>
             </div>
             <div>
-              <h2 class="outro-col-title" data-i18n="partnersTitle">CAFÉ &amp; RESTAURANT PARTNERS</h2>
+              <h2 class="outro-col-title" data-i18n="partnersTitle">FOR CAFÉS, RESTAURANTS &amp; CREATORS</h2>
               <div id="partnersLedger" class="ledger-list"></div>
             </div>
           </div>
@@ -256,18 +248,18 @@
 
     <div class="wrap footer-body">
       <div class="footer-contact">
-        <h3 data-i18n="footerTitle">Ready to explore or showcase your café?</h3>
-        <p data-i18n="footerSub">Open-source today under MIT, engineered to meet Google Play safety, signing, and privacy requirements worldwide.</p>
+        <h3 data-i18n="footerTitle">Your next favorite evening is waiting.</h3>
+        <p data-i18n="footerSub">Join friends, couples, food lovers, and independent cafés sharing honest places worth gathering at — across 8 languages worldwide.</p>
         <div class="footer-btns">
-          <a class="c-btn c-btn--primary" href="privacy.html">
-            <span data-i18n="btnPrivacy">Privacy Policy</span>
+          <a class="c-btn c-btn--primary" href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener">
+            <span data-i18n="ctaGetApp">Get StarNook Free</span>
             <span class="c-btn__circle" aria-hidden="true">
-              <span class="c-btn__arrow c-btn__arrow--main">↗</span>
-              <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
+              <span class="c-btn__arrow c-btn__arrow--main">↓</span>
+              <span class="c-btn__arrow c-btn__arrow--clone">↓</span>
             </span>
           </a>
-          <a class="c-btn" href="delete-account.html">
-            <span data-i18n="btnDelete">Delete Account Data</span>
+          <a class="c-btn" href="privacy.html">
+            <span data-i18n="btnPrivacy">Privacy Policy</span>
             <span class="c-btn__circle" aria-hidden="true">
               <span class="c-btn__arrow c-btn__arrow--main">↗</span>
               <span class="c-btn__arrow c-btn__arrow--clone">↗</span>
@@ -284,16 +276,16 @@
       </div>
 
       <div class="footer-stack">
-        <a href="https://github.com/Safeman-nassiry/starnook" target="_blank" rel="noopener">GitHub Repository ↗</a>
-        <a href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener">Download v3.0.0 APK ↗</a>
+        <a href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener" data-i18n="linkDownload">Download for Android ↗</a>
         <a href="privacy.html" data-i18n="btnPrivacy">Privacy Policy</a>
         <a href="delete-account.html" data-i18n="btnDelete">Delete Account Data</a>
+        <a href="https://github.com/Safeman-nassiry/starnook" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </div>
 
     <div class="wrap footer-colophon">
-      <span data-i18n="colophonLeft">© 2026 starnook — Open Source (MIT License)</span>
-      <span data-i18n="colophonRight">Global Open Data: MapLibre &amp; OpenStreetMap</span>
+      <span data-i18n="colophonLeft">© 2026 StarNook • Find your little place</span>
+      <span data-i18n="colophonRight">Made for memorable tables worldwide</span>
     </div>
   </footer>
 </body>

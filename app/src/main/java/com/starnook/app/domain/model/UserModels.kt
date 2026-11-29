@@ -81,6 +81,12 @@ data class LinkedAccount(
     val avatarPath: String? = null,
     val isVerified: Boolean = true,
     val linkedAtEpochMs: Long = 0L,
+    val bio: String = "",
+    val homeCountry: String = "",
+    val homeCity: String = "Rabat",
+    val preferredCategories: Set<PlaceCategory> = emptySet(),
+    val professionalProfile: ProfessionalProfile = ProfessionalProfile(),
+    val hasPromptedProfileSetup: Boolean = false,
 )
 
 @Serializable

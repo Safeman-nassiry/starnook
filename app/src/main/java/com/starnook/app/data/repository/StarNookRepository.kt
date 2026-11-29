@@ -159,6 +159,54 @@ class StarNookRepository(
         }
     }
 
+    private fun snapshotActiveAccountIntoLinked(current: UserPreferences): List<LinkedAccount> {
+        if (!current.isSignedIn) return current.linkedAccounts
+        val activeId = current.authIdentifier?.takeIf { it.isNotBlank() } ?: current.handle
+        val snapshot = LinkedAccount(
+            provider = current.authProvider,
+            identifier = activeId,
+            displayName = current.displayName,
+            handle = current.handle,
+            avatarPath = current.avatarPath,
+            isVerified = current.isVerified,
+            linkedAtEpochMs = current.verifiedAtEpochMs ?: System.currentTimeMillis(),
+            bio = current.bio,
+            homeCountry = current.homeCountry,
+            homeCity = current.homeCity,
+            preferredCategories = current.preferredCategories,
+            professionalProfile = current.professionalProfile,
+            hasPromptedProfileSetup = current.hasPromptedProfileSetup,
+        )
+        return current.linkedAccounts.filterNot {
+            it.provider == current.authProvider && it.identifier.equals(activeId, ignoreCase = true)
+        } + snapshot
+    }
+
+    private suspend fun enqueueProfileSync(prefs: UserPreferences) {
+        if (!prefs.isSignedIn) return
+        val payload = kotlinx.serialization.json.buildJsonObject {
+            put("handle", kotlinx.serialization.json.JsonPrimitive(prefs.handle))
+            put("displayName", kotlinx.serialization.json.JsonPrimitive(prefs.displayName))
+            put("bio", kotlinx.serialization.json.JsonPrimitive(prefs.bio))
+            put("homeCity", kotlinx.serialization.json.JsonPrimitive(prefs.homeCity))
+            prefs.avatarPath?.let { put("avatarPath", kotlinx.serialization.json.JsonPrimitive(it)) }
+            put(
+                "preferredCategories",
+                kotlinx.serialization.json.JsonArray(
+                    prefs.preferredCategories.map { kotlinx.serialization.json.JsonPrimitive(it.name) },
+                ),
+            )
+            put("isPrivate", kotlinx.serialization.json.JsonPrimitive(prefs.isPrivateAccount))
+            put("showTasteScore", kotlinx.serialization.json.JsonPrimitive(prefs.showTasteScoreOnProfile))
+        }
+        enqueueOutbox(
+            entityType = "PROFILE",
+            entityId = prefs.handle,
+            operation = SyncOutboxEntity.OP_UPSERT,
+            payloadJson = compactJson.encodeToString(payload),
+        )
+    }
+
     suspend fun signIn(
         provider: AuthProvider,
         displayName: String,
@@ -170,19 +218,48 @@ class StarNookRepository(
         verifiedAtEpochMs: Long = System.currentTimeMillis(),
         isBackendVerified: Boolean = false,
     ) {
+        var latestPrefs: UserPreferences? = null
         preferencesStore.update { current ->
-            val cleanName = displayName.trim().take(60).ifEmpty {
-                identifier.substringBefore("@").trim().take(60).ifEmpty { "starnook explorer" }
-            }
-            val rawHandle = handle.trim().removePrefix("@").lowercase()
-                .replace(Regex("[^a-z0-9._]+"), "")
-                .take(30)
-                .ifEmpty {
-                    cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "").take(24).ifEmpty { "explorer" }
-                }
-            val cleanHandle = "@$rawHandle"
+            // 1. Always preserve the outgoing active account's own avatar, bio, city & pro profile
+            val preservedAccounts = snapshotActiveAccountIntoLinked(current)
+
             val cleanIdentifier = identifier.trim().take(120)
-            val resolvedAvatar = avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) } ?: current.avatarPath
+            // 2. Check if this email/account was previously linked on this device
+            val existingAccount = preservedAccounts.firstOrNull {
+                it.identifier.equals(cleanIdentifier, ignoreCase = true) && it.provider == provider
+            } ?: preservedAccounts.firstOrNull {
+                cleanIdentifier.isNotBlank() && it.identifier.equals(cleanIdentifier, ignoreCase = true)
+            }
+
+            val cleanName = existingAccount?.displayName?.takeIf { it.isNotBlank() }
+                ?: displayName.trim().take(60).ifEmpty {
+                    cleanIdentifier.substringBefore("@").trim().take(60).ifEmpty { "StarNook Explorer" }
+                }
+            val cleanHandle = existingAccount?.handle?.takeIf { it.isNotBlank() } ?: run {
+                val rawHandle = handle.trim().removePrefix("@").lowercase()
+                    .replace(Regex("[^a-z0-9._]+"), "")
+                    .take(30)
+                    .ifEmpty {
+                        cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "").take(24).ifEmpty { "explorer" }
+                    }
+                "@$rawHandle"
+            }
+
+            // 3. Strictly isolate avatar, bio, city, professional profile & setup prompt per account:
+            //    NEVER inherit the previous account's avatarPath, bio, or professional profile!
+            val incomingAvatar = avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+            val resolvedAvatar = incomingAvatar ?: existingAccount?.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+            val resolvedBio = existingAccount?.bio ?: ""
+            val resolvedCountry = existingAccount?.homeCountry ?: ""
+            val resolvedCity = homeCity?.trim()?.take(48)?.takeIf { it.isNotBlank() }
+                ?: existingAccount?.homeCity?.takeIf { it.isNotBlank() }
+                ?: "Rabat"
+            val resolvedCats = preferredCategories?.takeIf { it.isNotEmpty() }
+                ?: existingAccount?.preferredCategories
+                ?: emptySet()
+            val resolvedPro = existingAccount?.professionalProfile ?: com.starnook.app.domain.model.ProfessionalProfile()
+            val resolvedPrompted = existingAccount?.hasPromptedProfileSetup ?: false
+
             val newAccount = LinkedAccount(
                 provider = provider,
                 identifier = cleanIdentifier,
@@ -191,11 +268,17 @@ class StarNookRepository(
                 avatarPath = resolvedAvatar,
                 isVerified = isBackendVerified,
                 linkedAtEpochMs = verifiedAtEpochMs,
+                bio = resolvedBio,
+                homeCountry = resolvedCountry,
+                homeCity = resolvedCity,
+                preferredCategories = resolvedCats,
+                professionalProfile = resolvedPro,
+                hasPromptedProfileSetup = resolvedPrompted,
             )
-            val updatedAccounts = current.linkedAccounts
+            val updatedAccounts = preservedAccounts
                 .filterNot { it.provider == provider && it.identifier.equals(cleanIdentifier, ignoreCase = true) } +
                 newAccount
-            current.copy(
+            val next = current.copy(
                 onboardingCompleted = true,
                 authProvider = provider,
                 authIdentifier = cleanIdentifier.takeIf { it.isNotEmpty() },
@@ -204,34 +287,67 @@ class StarNookRepository(
                 linkedAccounts = updatedAccounts,
                 displayName = cleanName,
                 handle = cleanHandle,
+                bio = resolvedBio,
+                homeCountry = resolvedCountry,
+                homeCity = resolvedCity,
                 avatarPath = resolvedAvatar,
-                homeCity = homeCity?.trim()?.take(48)?.takeIf { it.isNotBlank() } ?: current.homeCity,
-                preferredCategories = preferredCategories?.takeIf { it.isNotEmpty() } ?: current.preferredCategories,
+                preferredCategories = resolvedCats,
+                professionalProfile = resolvedPro,
+                businessAccountName = if (resolvedPro.isProfessional) resolvedPro.businessName.ifBlank { cleanName } else null,
+                businessAccountCity = if (resolvedPro.isProfessional) resolvedPro.city.ifBlank { resolvedCity } else null,
+                hasPromptedProfileSetup = resolvedPrompted,
             )
+            latestPrefs = next
+            next
         }
+        latestPrefs?.let { enqueueProfileSync(it) }
     }
 
     suspend fun switchAccount(account: LinkedAccount) {
         preferencesStore.update { current ->
+            val preservedAccounts = snapshotActiveAccountIntoLinked(current)
+            val target = preservedAccounts.firstOrNull {
+                it.provider == account.provider && it.identifier.equals(account.identifier, ignoreCase = true)
+            } ?: account
+            val targetAvatar = target.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+            val targetPro = target.professionalProfile
             current.copy(
-                authProvider = account.provider,
-                authIdentifier = account.identifier,
-                isVerified = account.isVerified,
-                verifiedAtEpochMs = account.linkedAtEpochMs,
-                displayName = account.displayName,
-                handle = account.handle,
-                avatarPath = account.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) } ?: current.avatarPath,
+                authProvider = target.provider,
+                authIdentifier = target.identifier,
+                isVerified = target.isVerified,
+                verifiedAtEpochMs = target.linkedAtEpochMs,
+                linkedAccounts = preservedAccounts,
+                displayName = target.displayName,
+                handle = target.handle,
+                bio = target.bio,
+                homeCountry = target.homeCountry,
+                homeCity = target.homeCity,
+                avatarPath = targetAvatar,
+                preferredCategories = target.preferredCategories,
+                professionalProfile = targetPro,
+                businessAccountName = if (targetPro.isProfessional) targetPro.businessName.ifBlank { target.displayName } else null,
+                businessAccountCity = if (targetPro.isProfessional) targetPro.city.ifBlank { target.homeCity } else null,
+                hasPromptedProfileSetup = target.hasPromptedProfileSetup,
             )
         }
     }
 
     suspend fun signOut() {
         preferencesStore.update { current ->
+            val preservedAccounts = snapshotActiveAccountIntoLinked(current)
             current.copy(
                 authProvider = AuthProvider.GUEST,
                 authIdentifier = null,
                 isVerified = false,
                 verifiedAtEpochMs = null,
+                linkedAccounts = preservedAccounts,
+                displayName = "Food Explorer",
+                handle = "@explorer",
+                bio = "",
+                avatarPath = null,
+                professionalProfile = com.starnook.app.domain.model.ProfessionalProfile(),
+                businessAccountName = null,
+                businessAccountCity = null,
             )
         }
     }
@@ -284,7 +400,10 @@ class StarNookRepository(
     }
 
     suspend fun markProfileSetupPrompted() {
-        preferencesStore.update { it.copy(hasPromptedProfileSetup = true) }
+        preferencesStore.update { current ->
+            val updated = current.copy(hasPromptedProfileSetup = true)
+            updated.copy(linkedAccounts = snapshotActiveAccountIntoLinked(updated))
+        }
     }
 
     suspend fun updateProfile(
@@ -296,21 +415,26 @@ class StarNookRepository(
         avatarPath: String?,
     ) {
         val safeAvatar = avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+        var latestPrefs: UserPreferences? = null
         preferencesStore.update { current ->
             val sanitizedHandle = handle.trim().removePrefix("@").lowercase()
                 .replace(Regex("[^a-z0-9._]+"), "")
                 .take(30)
                 .ifEmpty { current.handle.removePrefix("@") }
-            current.copy(
+            val updated = current.copy(
                 displayName = displayName.trim().take(60).ifEmpty { "Food Explorer" },
                 handle = "@$sanitizedHandle",
                 bio = bio.trim().take(240),
-                homeCity = homeCity.trim().take(48).ifEmpty { "Casablanca" },
+                homeCity = homeCity.trim().take(48).ifEmpty { current.homeCity },
                 preferredCategories = preferredCategories,
                 avatarPath = safeAvatar,
                 hasPromptedProfileSetup = true,
             )
+            val withSnapshot = updated.copy(linkedAccounts = snapshotActiveAccountIntoLinked(updated))
+            latestPrefs = withSnapshot
+            withSnapshot
         }
+        latestPrefs?.let { enqueueProfileSync(it) }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -501,11 +625,12 @@ class StarNookRepository(
                 venuePhotoPaths = profile.venuePhotoPaths.take(10),
                 menuItems = profile.menuItems.take(40),
             )
-            current.copy(
+            val updated = current.copy(
                 professionalProfile = sanitized,
                 businessAccountName = if (sanitized.isProfessional) sanitized.businessName.ifBlank { current.displayName } else null,
                 businessAccountCity = if (sanitized.isProfessional) sanitized.city.ifBlank { current.homeCity } else null,
             )
+            updated.copy(linkedAccounts = snapshotActiveAccountIntoLinked(updated))
         }
     }
 

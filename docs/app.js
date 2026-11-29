@@ -2,278 +2,281 @@ const i18n = {
   en: {
     dir: "ltr",
     lang: "en",
-    brandSub: "CAFÉ & DINING STANDARD",
-    navShowcase: "App Screens",
-    navPartners: "For Cafés",
+    brandSub: "FIND YOUR LITTLE PLACE",
+    navShowcase: "The Experience",
+    navPartners: "For Hosts",
     navCities: "Cities",
     navLegal: "Privacy",
     themeLight: "Day Mode",
     themeDark: "Dark Mode",
-    kickerLeft: "OPEN SOURCE · GLOBAL CAFÉ & DINING STANDARD",
-    kickerRight: "WORLDWIDE · 2026",
-    row1WordA: "TASTE",
-    row1WordB: "WITHOUT",
-    row2Word: "COMPROMISE",
+    kickerLeft: "FOR EVERY TABLE WORTH REMEMBERING",
+    kickerRight: "WORLDWIDE · 8 LANGUAGES",
+    row1WordA: "TABLES",
+    row1WordB: "WORTH",
+    row2Word: "SHARING",
     heroManifesto:
-      "We didn't build another cluttered directory — we built a global visual standard that puts remarkable cafés and restaurants in the spotlight. Real photography, honest community star ratings, and live open maps for any neighborhood around the world.",
-    ctaDownload: "Explore Screens",
-    ctaPartner: "Promote Your Café",
-    stageBadge: "REAL ANDROID SIMULATOR CAPTURES",
-    stageTitle: "Visual Speed Meets Honest Quality Scoring",
+      "Whether it's a long-overdue dinner with old friends, a quiet anniversary table for two, or your Sunday morning espresso ritual — StarNook leads you to the places that turn ordinary outings into evenings you'll remember for years, in any city around the world.",
+    ctaGetApp: "Get StarNook Free",
+    ctaDownload: "See the Experience",
+    linkDownload: "Download for Android ↗",
+    stageBadge: "MADE FOR REAL MOMENTS TOGETHER",
+    stageTitle: "The Right Table Changes the Whole Evening",
     stageSub:
-      "Designed with gallery-grade restraint: a stories shelf for Top Rated spots, live neighborhood heatmaps anywhere in the world, and deep place cards.",
-    pillar1Title: "Honest 1–5 Star Credibility",
-    pillar1Desc: "Clean ratings and pairwise ranking surface standout cafés and dining rooms in every district.",
-    pillar2Title: "Global Open Maps & Heatmap",
-    pillar2Desc: "Works across cities and neighborhoods worldwide powered by OpenStreetMap & MapLibre.",
-    pillar3Title: "Native Café Promotions",
-    pillar3Desc: "Sponsored discovery placements connect cafés and restaurants directly with local guests.",
-    featuredOverline: "INTERACTIVE TOUR",
-    featuredTitle: "INSIDE STARNOOK",
-    scrollHint: "Scroll to browse live simulator screens →",
+      "No inflated 5-star hype or noisy ads — only genuine recommendations from people who care about atmosphere, conversation, and a memorable meal.",
+    pillar1Title: "Nights Out With Friends",
+    pillar1Desc: "Skip the endless 'where should we eat?' debate and land on a table everyone will love.",
+    pillar2Title: "Dates & Quiet Celebrations",
+    pillar2Desc: "Candlelit dining rooms, warm terraces, and intimate cafés made for anniversaries and evenings for two.",
+    pillar3Title: "Your Personal Taste Circle",
+    pillar3Desc: "Remember every gem you've loved and share trusted spots whenever friends visit your city or travel abroad.",
+    featuredOverline: "HOW IT FEELS",
+    featuredTitle: "EVERY OUTING, ELEVATED",
+    scrollHint: "Scroll to explore the experience →",
     cursorText: "VIEW",
     screens: [
       {
-        tag: "01 · DISCOVER & TOP RATED",
-        title: "Your Neighborhood Standouts First",
-        desc: "A clean Instagram-proportioned header paired with a horizontal Top Rated shelf and visual daily posts.",
+        tag: "01 · TONIGHT'S TABLE",
+        title: "Choose Tonight's Spot Without Second-Guessing",
+        desc: "See the neighborhood cafés and restaurants real guests genuinely return to — no sponsored clutter.",
         img: "assets/screens/discover.png",
-        alt: "starnook Discover Screen"
+        alt: "StarNook Discover experience"
       },
       {
-        tag: "02 · PLACE DETAILS",
-        title: "Every Detail Before You Walk In",
-        desc: "Rating breakdown, Taste Match pill, instant Directions, Call, Website, and cozy atmosphere tags.",
+        tag: "02 · FEEL THE ATMOSPHERE",
+        title: "Know the Mood Before You Walk In",
+        desc: "Warm photography, honest community ratings, menus, and atmosphere notes so your evening lands just right.",
         img: "assets/screens/detail.png",
-        alt: "starnook Place Detail Screen"
+        alt: "StarNook place mood and details"
       },
       {
-        tag: "03 · SEARCH & VISUAL BOARDS",
-        title: "Filter Any City, Cuisine & Board",
-        desc: "Browse global hubs or local districts, and filter Near Me or Top Rated in crisp two-column boards.",
+        tag: "03 · FOR EVERY OCCASION",
+        title: "Date Night, Brunch, or Late-Night Catch-Ups",
+        desc: "Find cozy corners for two, lively tables for a group of friends, or quiet morning coffee anywhere in the world.",
         img: "assets/screens/search.png",
-        alt: "starnook Search Boards Screen"
+        alt: "StarNook occasion search"
       },
       {
-        tag: "04 · LIVE HEATMAP",
-        title: "See Where Quality Clusters Worldwide",
-        desc: "Color-coded pins and live OpenStreetMap spot sync reveal café hotspots around you wherever you travel.",
+        tag: "04 · LIKE A LOCAL, EVERYWHERE",
+        title: "Discover Hidden Gems Wherever You Travel",
+        desc: "Step off the tourist strip and find the beloved neighborhood spots locals save for their closest friends.",
         img: "assets/screens/heatmap.png",
-        alt: "starnook Heatmap Screen"
+        alt: "StarNook worldwide neighborhood discovery"
       },
       {
-        tag: "05 · COMMUNITY DISH POSTS",
-        title: "Real Food Photography, Zero Fluff",
-        desc: "Save favorites, track visited gems, and build personal lists with zero invasive ad tracking.",
+        tag: "05 · SHARED MEMORIES",
+        title: "Keep & Share the Places That Mean Something",
+        desc: "Build personal lists for celebrations, weekend rituals, and dream trips — always ready when someone asks for a recommendation.",
         img: "assets/screens/feed.png",
-        alt: "starnook Feed Screen"
+        alt: "StarNook community stories"
       }
     ],
-    citiesTitle: "GLOBAL NEIGHBORHOODS",
-    partnersTitle: "CAFÉ & RESTAURANT PARTNERS",
+    citiesTitle: "AROUND THE WORLD",
+    partnersTitle: "FOR CAFÉS, RESTAURANTS & CREATORS",
     ledgerRows: [
-      { title: "Neighborhood Top Placement ↗", desc: "Reach nearby coffee drinkers and diners right when they browse your area." },
-      { title: "Star-Driven Trust ↗", desc: "Real community ratings give independent cafés lasting credibility over hype." },
-      { title: "Rich Showcase Profiles ↗", desc: "Highlight brunch, Wi-Fi, garden seating, photos, and one-tap navigation." },
-      { title: "$0 Hosting & Play Compliant ↗", desc: "Hosted free with public Privacy Policy, Account Deletion & UGC moderation." }
+      { title: "Welcome Guests Who Appreciate Craft ↗", desc: "Connect your café or dining room with people actively looking for atmosphere, hospitality, and real flavor." },
+      { title: "Showcase Your Menu, Hours & Vibe ↗", desc: "Switch to a free Professional Account to present your photos, opening hours, and prices beautifully." },
+      { title: "Trust Built on Real Experiences ↗", desc: "Let happy guests celebrating birthdays, dates, and reunions become your most authentic ambassadors." },
+      { title: "Built for Food & Coffee Creators ↗", desc: "Curate city guides and share your signature taste with explorers in 8 languages worldwide." }
     ],
-    marqueeText: "STARNOOK ✦ THE GLOBAL CAFÉ & RESTAURANT STANDARD ✦ ",
-    footerTitle: "Ready to explore or showcase your café?",
-    footerSub: "Open-source today under MIT, engineered to meet Google Play safety, signing, and privacy requirements worldwide.",
+    marqueeText: "STARNOOK ✦ GOOD COMPANY DESERVES A GREAT TABLE ✦ ",
+    footerTitle: "Your next favorite evening is waiting.",
+    footerSub: "Join friends, couples, food lovers, and independent cafés sharing honest places worth gathering at — across 8 languages worldwide.",
     btnPrivacy: "Privacy Policy",
     btnDelete: "Delete Account Data",
     btnTop: "Back to Top",
-    colophonLeft: "© 2026 starnook — Open Source (MIT License)",
-    colophonRight: "Global Open Data: MapLibre & OpenStreetMap"
+    colophonLeft: "© 2026 StarNook • Find your little place",
+    colophonRight: "Made for memorable tables worldwide"
   },
   ar: {
     dir: "rtl",
     lang: "ar",
-    brandSub: "دليل المقاهي العالمي",
-    navShowcase: "واجهة التطبيق",
-    navPartners: "للمقاهي",
+    brandSub: "اكتشف مكانك المفضّل",
+    navShowcase: "التجربة",
+    navPartners: "لأصحاب الأماكن",
     navCities: "المدن",
     navLegal: "الخصوصية",
     themeLight: "الوضع النهاري",
     themeDark: "الوضع الليلي",
-    kickerLeft: "نسخة مفتوحة المصدر · معيار عالمي للمقاهي والمطاعم",
-    kickerRight: "عالمياً · 2026",
-    row1WordA: "شغفٌ",
-    row1WordB: "بأجود",
-    row2Word: "الأماكن",
+    kickerLeft: "لكل طاولة تستحق أن تُخلَّد في الذاكرة",
+    kickerRight: "حول العالم · 8 لغات",
+    row1WordA: "أماكن",
+    row1WordB: "تُصنع",
+    row2Word: "الذكريات",
     heroManifesto:
-      "لم نبنِ مجرد دليل تقليدي — بنينا معيارًا عالميًا يضع جودة المقهى والمطعم تحت الضوء. صور واقعية من التجربة، تقييم نجوم منصف من المجتمع، وخريطة أحياء مفتوحة تعمل في أي مدينة حول العالم.",
-    ctaDownload: "استكشف الشاشات",
-    ctaPartner: "أعلن عن مقهاك",
-    stageBadge: "لقطات حقيقية من محاكي starnook",
-    stageTitle: "سرعة التصفح مع عمق التقييم الحقيقي",
+      "سواء كانت سهرة طال انتظارها مع الأصدقاء في مطعم دافئ، أو عشاءً رومانسياً يحتفل فيه ثنائي بلحظتهما الخاصة، أو قهوة صباح هادئة في ركن لا يعرفه إلا أهل الحي — StarNook يأخذك إلى الأماكن التي تحوّل كل خروج عادي إلى ذكرى تبقى في البال، في أي مدينة حول العالم.",
+    ctaGetApp: "حمّل StarNook مجاناً",
+    ctaDownload: "اكتشف التجربة",
+    linkDownload: "التحميل لأندرويد ↗",
+    stageBadge: "صُمّم للحظات الحقيقية معاً",
+    stageTitle: "الطاولة المناسبة تصنع الأمسية بأكملها",
     stageSub:
-      "واجهة مستوحاة من أفضل تطبيقات الصور، مع شريط الأعلى تقييمًا بالأحياء، خريطة حرارية حية في أي مدينة، ومقارنة تذوّق ذكية.",
-    pillar1Title: "تقييمات دقيقة ومعيار ثقة",
-    pillar1Desc: "نظام نجوم مع مقارنة ذكية وتصنيف للأحياء يرفع من شأن الأماكن ذات الجودة الفعلية.",
-    pillar2Title: "خرائط عالمية مفتوحة وخريطة حرارية",
-    pillar2Desc: "يعمل في المدن والأحياء حول العالم بالاعتماد على OpenStreetMap وMapLibre.",
-    pillar3Title: "إشهارات موثوقة لأصحاب المقاهي",
-    pillar3Desc: "ظهور أصلي داخل الاكتشاف للمقاهي والمطاعم يربطها مباشرة بمن يبحث عن الجودة.",
-    featuredOverline: "جولة تفاعلية",
-    featuredTitle: "داخل التطبيق",
-    scrollHint: "اسحب أو مرّر لاستعراض شاشات المحاكي ←",
+      "بلا مبالغات وهمية ولا إعلانات مزعجة — فقط توصيات صادقة من أشخاص يهتمون بجمال الأجواء، دفء الحديث، وتجربة تستحق التكرار.",
+    pillar1Title: "سهرات الأصدقاء واللّمة الدافئة",
+    pillar1Desc: "وداعاً لحيرة «أين نخرج الليلة؟» — اختر في ثوانٍ مكاناً يجمع الكل حول طاولة لا تُنسى.",
+    pillar2Title: "المواعيد والاحتفالات الخاصة",
+    pillar2Desc: "مطاعم هادئة، جلسات مسائية أنيقة، ومقاهٍ دافئة مثالية للاحتفال بالذكرى والمناسبات الثنائية.",
+    pillar3Title: "دائرتك الخاصة للذوق",
+    pillar3Desc: "احتفظ بكل مكان أحببته وشارك قوائمك الموثوقة مع أصدقائك كلما سألوك عن أفضل مكان.",
+    featuredOverline: "روح التجربة",
+    featuredTitle: "كل خروجة لها طابعها الخاص",
+    scrollHint: "مرّر لاستكشاف التجربة ←",
     cursorText: "عرض",
     screens: [
       {
-        tag: "01 · الاكتشاف والأعلى تقييماً",
-        title: "أفضل مقاهي حيك في لمحة واحدة",
-        desc: "شريط جانبي سريع يعرض أعلى الأماكن تقييمًا بالنجوم مع تغذية بصرية حديثة للصور اليومية.",
+        tag: "01 · طاولة الليلة",
+        title: "اختر وجهتك الليلة بكل ثقة",
+        desc: "تعرّف فوراً على المقاهي والمطاعم التي يعود إليها الناس فعلاً في محيطك دون إعلانات مضلّلة.",
         img: "assets/screens/discover.png",
-        alt: "شاشة الاكتشاف في تطبيق starnook"
+        alt: "اكتشاف الأماكن في StarNook"
       },
       {
-        tag: "02 · تفاصيل المكان الكاملة",
-        title: "كل ما تحتاجه قبل أن تقرر الزيارة",
-        desc: "عدد النجوم والمراجعات، توافق الذوق، الاتصال المباشر، المسار، ووسوم الأجواء مثل الجلسات الهادئة والحدائق.",
+        tag: "02 · عش الأجواء قبل الوصول",
+        title: "اعرف روح المكان قبل أن تدخله",
+        desc: "صور حقيقية من التجربة، تقييمات منصفة، قوائم طعام، وتفاصيل الأجواء لتضمن أمسية مثالية.",
         img: "assets/screens/detail.png",
-        alt: "شاشة تفاصيل المقهى في تطبيق starnook"
+        alt: "أجواء وتفاصيل المكان في StarNook"
       },
       {
-        tag: "03 · البحث الذكي واللوحات",
-        title: "فلترة دقيقة حسب المدينة والحي والذوق",
-        desc: "ابحث بالاسم أو المنطقة في أي مدينة، أو صفّ الأماكن الأقرب إليك بضغطة واحدة.",
+        tag: "03 · لكل مناسبة مكانها",
+        title: "عشاء رومانسي، فطور صباحي، أو سهرة أصدقاء",
+        desc: "اعثر على ركن هادئ لشخصين أو طاولة حيوية لمجموعة أصدقاء في أي مدينة حول العالم.",
         img: "assets/screens/search.png",
-        alt: "شاشة البحث ولوحات الأماكن في starnook"
+        alt: "البحث حسب المناسبة في StarNook"
       },
       {
-        tag: "04 · الخريطة الحرارية الحية",
-        title: "شاهد نبض المقاهي والمطاعم حولك",
-        desc: "دبابيس ملوّنة حسب التقييم مع دعم المزامنة الحية من الخرائط المفتوحة أينما سافرت.",
+        tag: "04 · كأنك من أهل المدينة",
+        title: "اكتشف الجواهر المخفية أينما سافرت",
+        desc: "ابتعد عن الأماكن السياحية التقليدية واكتشف الزوايا التي يفضّلها السكان المحليون فعلاً.",
         img: "assets/screens/heatmap.png",
-        alt: "الخريطة الحرارية للمقاهي في تطبيق starnook"
+        alt: "استكشاف الأحياء حول العالم في StarNook"
       },
       {
-        tag: "05 · تجارب المجتمع بالصور",
-        title: "صور حقيقية للأطباق والقهوة بدون مجاملة",
-        desc: "شارك لحظتك، قيّم التجربة، وأضف الأماكن لقائمتك الخاصة لتعود إليها مع أصدقائك.",
+        tag: "05 · ذكريات تُشارك",
+        title: "احفظ الأماكن التي صنعت لحظاتك الجميلة",
+        desc: "أنشئ قوائم لمناسباتك الخاصة وسهرات نهاية الأسبوع ورحلاتك القادمة وشاركها بلمسة واحدة.",
         img: "assets/screens/feed.png",
-        alt: "منشورات المجتمع وتقييم الأطباق في starnook"
+        alt: "قصص وتجارب المجتمع في StarNook"
       }
     ],
-    citiesTitle: "مدن وأحياء حول العالم",
-    partnersTitle: "لأصحاب المقاهي والمطاعم (شركاء الإشهار)",
+    citiesTitle: "مدن حول العالم",
+    partnersTitle: "لأصحاب المقاهي والمطاعم وصنّاع المحتوى",
     ledgerRows: [
-      { title: "إبراز المقهى في صدارة الحي ↗", desc: "بطاقة إشهارية أنيقة تصل للمستخدم القريب لحظة بحثه عن قهوة أو وجبة." },
-      { title: "مصداقية النجوم والآراء الواقعية ↗", desc: "المستخدم يثق بالنجوم والتجارب المصورة أكثر من الإعلانات التقليدية." },
-      { title: "بيانات متكاملة وصور احترافية ↗", desc: "عرض ساعات العمل، الواي فاي، الفطور، والربط المباشر بالخريطة." },
-      { title: "جاهز عالمياً ومتوافق مع المتاجر ↗", desc: "استضافة مجانية للسياسات وامتثال كامل لشروط Google Play." }
+      { title: "استقبل ضيوفاً يقدّرون جودة التجربة ↗", desc: "تواصل مع أشخاص يبحثون فعلاً عن الأجواء الراقية والضيافة الصادقة والنكهة الحقيقية." },
+      { title: "اعرض صور محلك وأوقات العمل والأسعار ↗", desc: "حوّل حسابك مجاناً إلى حساب احترافي لعرض معرض صورك وقائمة طعامك وساعات الاستقبال بأناقة." },
+      { title: "سمعة تبنيها اللحظات الجميلة ↗", desc: "دع الضيوف الذين يحتفلون بمناسباتهم وأمسياتهم في مكانك يكونون أصدق سفراء لك." },
+      { title: "مساحة لصنّاع محتوى القهوة والطعام ↗", desc: "شارك ذائقتك وأدلة مدينتك مع مستكشفين بـ 8 لغات في مختلف أنحاء العالم." }
     ],
-    marqueeText: "STARNOOK ✦ المعيار العالمي لاكتشاف أفضل المقاهي والمطاعم ✦ ",
-    footerTitle: "اجعل مشروعك أو مقهاك جزءًا من المعيار الجديد",
-    footerSub: "مفتوح المصدر الآن مجانًا، ومتوافق بالكامل مع متطلبات الخصوصية وإزالة المحتوى وحذف البيانات عالميًا.",
+    marqueeText: "STARNOOK ✦ الصحبة الجميلة تستحق طاولة رائعة ✦ ",
+    footerTitle: "أمسيتك المفضّلة القادمة بانتظارك.",
+    footerSub: "انضم إلى الأصدقاء والثنائيات وعشّاق المقاهي والمطاعم المستقلة حول العالم — متاح الآن بـ 8 لغات.",
     btnPrivacy: "سياسة الخصوصية",
     btnDelete: "حذف البيانات",
     btnTop: "العودة للأعلى",
-    colophonLeft: "© 2026 starnook — مشروع مفتوح المصدر (MIT)",
-    colophonRight: "بيانات عالمية مفتوحة: MapLibre & OpenStreetMap"
+    colophonLeft: "© 2026 StarNook • اكتشف مكانك المفضّل",
+    colophonRight: "صُمّم لطاولات وأمسيات لا تُنسى حول العالم"
   },
   fr: {
     dir: "ltr",
     lang: "fr",
-    brandSub: "RÉFÉRENCE CAFÉS & TABLES",
-    navShowcase: "Écrans",
-    navPartners: "Partenaires",
+    brandSub: "TROUVEZ VOTRE PETIT COIN",
+    navShowcase: "L'Expérience",
+    navPartners: "Pour les Lieux",
     navCities: "Villes",
     navLegal: "Confidentialité",
     themeLight: "Mode Jour",
     themeDark: "Mode Nuit",
-    kickerLeft: "OPEN SOURCE · RÉFÉRENCE MONDIALE CAFÉS & RESTAURANTS",
-    kickerRight: "INTERNATIONAL · 2026",
-    row1WordA: "GOÛT",
-    row1WordB: "SANS",
-    row2Word: "COMPROMIS",
+    kickerLeft: "POUR CHAQUE TABLE INOUBLIABLE",
+    kickerRight: "DANS LE MONDE · 8 LANGUES",
+    row1WordA: "TABLES",
+    row1WordB: "À VIVRE",
+    row2Word: "ENSEMBLE",
     heroManifesto:
-      "Bien plus qu'un simple annuaire — une référence visuelle mondiale qui met la qualité des cafés et restaurants en pleine lumière. Photos réelles, notes communautaires fiables et cartes ouvertes pour n'importe quel quartier dans le monde.",
-    ctaDownload: "Voir les écrans",
-    ctaPartner: "Promouvoir un café",
-    stageBadge: "CAPTURES RÉELLES DE L'ÉMULATEUR",
-    stageTitle: "Fluidité visuelle et notation authentique",
+      "Qu'il s'agisse d'un dîner retrouvailles entre amis, d'un tête-à-tête pour célébrer un moment à deux, ou d'un espresso matinal dans un coin secret — StarNook vous guide vers les lieux qui transforment chaque sortie en souvenir durable, partout dans le monde.",
+    ctaGetApp: "Télécharger gratuitement",
+    ctaDownload: "Découvrir l'expérience",
+    linkDownload: "Télécharger pour Android ↗",
+    stageBadge: "PENSÉ POUR VOS VRAIS MOMENTS",
+    stageTitle: "La Bonne Table Change Toute la Soirée",
     stageSub:
-      "Une interface épurée avec les meilleures adresses en tête, une carte thermique vivante partout dans le monde et des fiches lieux détaillées.",
-    pillar1Title: "Notes fiables de 1 à 5 étoiles",
-    pillar1Desc: "Classement honnête et affinité gustative pour révéler les pépites de chaque quartier.",
-    pillar2Title: "Cartes ouvertes mondiales & Heatmap",
-    pillar2Desc: "Fonctionne dans les villes du monde entier grâce à OpenStreetMap et MapLibre.",
-    pillar3Title: "Visibilité locale pour gérants",
-    pillar3Desc: "Des mises en avant intégrées qui connectent les cafés directement aux voisins curieux.",
-    featuredOverline: "VISITE GUIDÉE",
-    featuredTitle: "DANS STARNOOK",
-    scrollHint: "Faites défiler pour explorer les écrans →",
+      "Sans fausses notes 5 étoiles ni publicités envahissantes — uniquement des adresses sincères recommandées par ceux qui aiment l'atmosphère et les belles rencontres.",
+    pillar1Title: "Soirées Entre Amis",
+    pillar1Desc: "Fini le débat interminable « on mange où ce soir ? » — trouvez en quelques secondes la table qui met tout le monde d'accord.",
+    pillar2Title: "Rendez-vous & Célébrations à Deux",
+    pillar2Desc: "Dîners aux chandelles, terrasses chaleureuses et cafés intimes parfaits pour un anniversaire ou une soirée romantique.",
+    pillar3Title: "Votre Cercle de Bonnes Adresses",
+    pillar3Desc: "Gardez une trace de chaque coup de cœur et partagez vos adresses sûres dès qu'un proche cherche où sortir.",
+    featuredOverline: "L'ESPRIT STARNOOK",
+    featuredTitle: "CHAQUE SORTIE SUBLIMÉE",
+    scrollHint: "Faites défiler pour découvrir l'expérience →",
     cursorText: "VOIR",
     screens: [
       {
-        tag: "01 · DÉCOUVERTE & TOP NOTÉS",
-        title: "Les meilleures tables d'un coup d'œil",
-        desc: "Bandeau compact et carrousel des adresses les mieux notées du quartier avec publications quotidiennes.",
+        tag: "01 · LA TABLE DE CE SOIR",
+        title: "Choisissez Ce Soir Sans Hésiter",
+        desc: "Découvrez les cafés et restaurants où les habitués reviennent vraiment, sans bruit sponsorisé.",
         img: "assets/screens/discover.png",
-        alt: "Écran Découverte starnook"
+        alt: "Expérience découverte StarNook"
       },
       {
-        tag: "02 · FICHE ÉTABLISSEMENT",
-        title: "Tout savoir avant d'entrer",
-        desc: "Note globale, compatibilité, itinéraire, appel, site web et tags d'ambiance vérifiés.",
+        tag: "02 · RESSENTIR L'AMBIANCE",
+        title: "Sentez l'Atmosphère Avant d'Entrer",
+        desc: "Photos authentiques, notes sincères, cartes et ambiance pour que votre soirée soit exactement comme vous l'imaginiez.",
         img: "assets/screens/detail.png",
-        alt: "Écran Détail starnook"
+        alt: "Ambiance et fiche lieu StarNook"
       },
       {
-        tag: "03 · RECHERCHE & TABLEAUX",
-        title: "Filtrez par ville et envie",
-        desc: "Parcourez les villes du monde, filtrez À proximité ou Meilleures notes en grille éditoriale.",
+        tag: "03 · POUR CHAQUE ENVIE",
+        title: "Dîner à Deux, Brunch ou Café Tardif",
+        desc: "Trouvez une table intime, un lieu convivial pour un groupe d'amis ou un café calme partout dans le monde.",
         img: "assets/screens/search.png",
-        alt: "Écran Recherche starnook"
+        alt: "Recherche par envie StarNook"
       },
       {
-        tag: "04 · CARTE THERMIQUE",
-        title: "Le pouls des cafés partout où vous allez",
-        desc: "Marqueurs colorés par note et synchronisation OpenStreetMap en temps réel.",
+        tag: "04 · COMME UN LOCAL PARTOUT",
+        title: "Dénichez les Pépites en Voyage",
+        desc: "Sortez des sentiers battus et découvrez les adresses de quartier que les locaux se confient entre eux.",
         img: "assets/screens/heatmap.png",
-        alt: "Écran Carte Thermique starnook"
+        alt: "Découverte locale mondiale StarNook"
       },
       {
-        tag: "05 · AVIS PHOTOGRAPHIÉS",
-        title: "Plats réels, zéro fioriture",
-        desc: "Enregistrez vos favoris et composez vos listes personnelles sans pistage publicitaire.",
+        tag: "05 · SOUVENIRS PARTAGÉS",
+        title: "Conservez les Lieux Qui Comptent",
+        desc: "Créez vos listes pour vos célébrations, rituels du week-end et prochains voyages.",
         img: "assets/screens/feed.png",
-        alt: "Écran Fil starnook"
+        alt: "Histoires de la communauté StarNook"
       }
     ],
-    citiesTitle: "QUARTIERS DU MONDE",
-    partnersTitle: "CAFÉS & RESTAURANTS PARTENAIRES",
+    citiesTitle: "À TRAVERS LE MONDE",
+    partnersTitle: "POUR CAFÉS, RESTAURANTS & CRÉATEURS",
     ledgerRows: [
-      { title: "Mise en avant par quartier ↗", desc: "Touchez les amateurs de café juste au moment où ils explorent votre secteur." },
-      { title: "Crédibilité portée par les étoiles ↗", desc: "Des avis honnêtes qui valorisent durablement les établissements de qualité." },
-      { title: "Fiches riches et pratiques ↗", desc: "Photos, brunch, Wi-Fi, terrasse et itinéraire direct vers votre porte." },
-      { title: "Hébergement 0€ & conforme Play ↗", desc: "Pages légales gratuites, modération UGC et suppression des données intégrées." }
+      { title: "Accueillez des Clients Qui Aiment le Savoir-Faire ↗", desc: "Rencontrez des convives qui recherchent l'ambiance, l'accueil sincère et les saveurs mémorables." },
+      { title: "Présentez Vos Photos, Horaires et Menus ↗", desc: "Passez gratuitement en Compte Professionnel pour mettre en valeur votre carte et votre atmosphère." },
+      { title: "Une Réputation Née de Vrais Moments ↗", desc: "Vos invités qui célèbrent un anniversaire ou une soirée réussie deviennent vos meilleurs ambassadeurs." },
+      { title: "Conçu pour les Créateurs Culinaires ↗", desc: "Partagez vos coups de cœur et guides urbains avec une communauté internationale en 8 langues." }
     ],
-    marqueeText: "STARNOOK ✦ LA RÉFÉRENCE MONDIALE CAFÉS & RESTAURANTS ✦ ",
-    footerTitle: "Prêt à explorer ou mettre en avant votre lieu ?",
-    footerSub: "Projet open-source MIT conçu dès le départ selon les exigences mondiales de confidentialité Google Play.",
+    marqueeText: "STARNOOK ✦ LES BEAUX MOMENTS MÉRITENT UNE BELLE TABLE ✦ ",
+    footerTitle: "Votre prochaine belle soirée vous attend.",
+    footerSub: "Rejoignez amis, couples, curieux et cafés indépendants qui partagent des lieux authentiques dans 8 langues à travers le monde.",
     btnPrivacy: "Confidentialité",
     btnDelete: "Supprimer les données",
     btnTop: "Haut de page",
-    colophonLeft: "© 2026 starnook — Open Source (Licence MIT)",
-    colophonRight: "Données ouvertes mondiales : MapLibre & OpenStreetMap"
+    colophonLeft: "© 2026 StarNook • Trouvez votre petit coin",
+    colophonRight: "Conçu pour des tables mémorables dans le monde entier"
   }
 };
 
 const globalCities = [
-  { ar: "لندن", en: "London", tag: "Soho · Shoreditch" },
-  { ar: "باريس", en: "Paris", tag: "Le Marais · Canal" },
+  { ar: "باريس", en: "Paris", tag: "Le Marais · Saint-Germain" },
   { ar: "طوكيو", en: "Tokyo", tag: "Shibuya · Aoyama" },
-  { ar: "نيويورك", en: "New York", tag: "SoHo · Village" },
-  { ar: "الدار البيضاء", en: "Casablanca", tag: "Maarif · Anfa" },
+  { ar: "نيويورك", en: "New York", tag: "West Village · SoHo" },
+  { ar: "لندن", en: "London", tag: "Soho · Shoreditch" },
+  { ar: "إسطنبول", en: "Istanbul", tag: "Karaköy · Moda" },
+  { ar: "لشبونة", en: "Lisbon", tag: "Chiado · Príncipe Real" },
   { ar: "برشلونة", en: "Barcelona", tag: "El Born · Gràcia" },
   { ar: "سيول", en: "Seoul", tag: "Seongsu · Hannam" },
-  { ar: "ميلانو", en: "Milan", tag: "Brera · Porta Venezia" },
-  { ar: "إسطنبول", en: "Istanbul", tag: "Karaköy · Moda" },
+  { ar: "روما", en: "Rome", tag: "Trastevere · Monti" },
   { ar: "دبي", en: "Dubai", tag: "DIFC · Alserkal" },
-  { ar: "لشبونة", en: "Lisbon", tag: "Chiado · Príncipe" },
+  { ar: "مراكش", en: "Marrakech", tag: "Guéliz · Medina" },
   { ar: "برلين", en: "Berlin", tag: "Mitte · Kreuzberg" }
 ];
 
@@ -317,7 +320,7 @@ function renderScreensAndLedger() {
   ledger.innerHTML = t.ledgerRows
     .map(
       (r) => `
-      <a class="ledger-row" href="mailto:support@starnook.app?subject=starnook%20Partner" data-cursor="true">
+      <a class="ledger-row" href="https://github.com/Safeman-nassiry/starnook/releases/latest" target="_blank" rel="noopener" data-cursor="true">
         <div>
           <strong>${r.title}</strong>
           <span>${r.desc}</span>
@@ -342,28 +345,30 @@ function setupScrollAnimations() {
     pinTrigger = null;
   }
 
-  // Hero split-row kinetic scroll parallax
-  window.gsap.to("#heroRow1", {
-    xPercent: 4,
-    ease: "none",
-    scrollTrigger: {
-      trigger: ".hero-editorial",
-      start: "top top",
-      end: "bottom top",
-      scrub: true
-    }
-  });
+  // Only enable subtle kinetic parallax & pinned horizontal scroll on wide desktop viewports
+  if (window.innerWidth >= 1024) {
+    window.gsap.to("#heroRow1", {
+      xPercent: 3,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".hero-editorial",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
 
-  window.gsap.to("#heroRow2", {
-    xPercent: -4,
-    ease: "none",
-    scrollTrigger: {
-      trigger: ".hero-editorial",
-      start: "top top",
-      end: "bottom top",
-      scrub: true
-    }
-  });
+    window.gsap.to("#heroRow2", {
+      xPercent: -3,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".hero-editorial",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  }
 
   const section = document.getElementById("showcase");
   const viewport = document.getElementById("screensViewport");
@@ -372,7 +377,7 @@ function setupScrollAnimations() {
   window.gsap.set(track, { x: 0 });
 
   const distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
-  if (distance <= 40 || window.innerWidth < 768) return;
+  if (distance <= 40 || window.innerWidth < 1024) return;
 
   const isRtl = document.documentElement.dir === "rtl";
   const targetX = isRtl ? distance : -distance;
@@ -400,85 +405,124 @@ function applyLanguage(lang) {
   document.documentElement.dir = t.dir;
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const k = el.getAttribute("data-i18n");
-    if (t[k]) el.textContent = t[k];
+    const key = el.getAttribute("data-i18n");
+    if (t[key]) el.textContent = t[key];
   });
 
-  document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.lang === lang);
+  document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.lang === lang);
   });
 
-  document.getElementById("cursorBadge").textContent = t.cursorText;
-  updateThemeButtonLabel();
+  const cursorEl = document.getElementById("cursorBadge");
+  if (cursorEl) cursorEl.textContent = t.cursorText;
+
+  updateThemeLabel();
   renderScreensAndLedger();
-  setTimeout(setupScrollAnimations, 60);
+
+  requestAnimationFrame(() => {
+    setupScrollAnimations();
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  });
 }
 
-function updateThemeButtonLabel() {
-  const t = i18n[activeLang];
+function updateThemeLabel() {
+  const isNight = document.documentElement.classList.contains("is-night");
   const label = document.getElementById("themeLabel");
   const icon = document.getElementById("themeIcon");
-  const isNight = document.documentElement.classList.contains("is-night");
-  label.textContent = isNight ? t.themeLight : t.themeDark;
-  icon.textContent = isNight ? "☀" : "☾";
+  const t = i18n[activeLang];
+  if (label) label.textContent = isNight ? t.themeLight : t.themeDark;
+  if (icon) icon.textContent = isNight ? "☀" : "☾";
 }
 
-function toggleTheme() {
-  document.documentElement.classList.toggle("is-night");
-  updateThemeButtonLabel();
+function initTheme() {
+  const saved = localStorage.getItem("starnook-theme");
+  const isNight = saved ? saved === "night" : true;
+  document.documentElement.classList.toggle("is-night", isNight);
+  updateThemeLabel();
+
+  document.getElementById("themeToggle")?.addEventListener("click", () => {
+    const next = !document.documentElement.classList.contains("is-night");
+    document.documentElement.classList.toggle("is-night", next);
+    localStorage.setItem("starnook-theme", next ? "night" : "day");
+    updateThemeLabel();
+  });
+}
+
+function initCustomCursor() {
+  const badge = document.getElementById("cursorBadge");
+  if (!badge || window.matchMedia("(pointer: coarse)").matches) return;
+
+  let mx = -100, my = -100, cx = -100, cy = -100;
+  window.addEventListener("mousemove", (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+  });
+
+  function tick() {
+    cx += (mx - cx) * 0.18;
+    cy += (my - cy) * 0.18;
+    badge.style.transform = `translate3d(${cx + 14}px, ${cy - 14}px, 0) scale(${badge.classList.contains("is-visible") ? 1 : 0.5})`;
+    requestAnimationFrame(tick);
+  }
+  tick();
 }
 
 function bindCursorTargets() {
-  const cursor = document.getElementById("cursorBadge");
+  const badge = document.getElementById("cursorBadge");
+  if (!badge || window.matchMedia("(pointer: coarse)").matches) return;
   document.querySelectorAll("[data-cursor='true']").forEach((el) => {
-    el.addEventListener("mouseenter", () => cursor.classList.add("is-visible"));
-    el.addEventListener("mouseleave", () => cursor.classList.remove("is-visible"));
+    el.addEventListener("mouseenter", () => badge.classList.add("is-visible"));
+    el.addEventListener("mouseleave", () => badge.classList.remove("is-visible"));
   });
 }
 
-window.addEventListener("mousemove", (e) => {
-  const cursor = document.getElementById("cursorBadge");
-  cursor.style.transform = `translate3d(${e.clientX + 14}px, ${e.clientY + 14}px, 0) scale(1)`;
-});
+function initMenuOverlay() {
+  const overlay = document.getElementById("menuOverlay");
+  document.getElementById("menuOpen")?.addEventListener("click", () => {
+    overlay?.classList.add("is-open");
+    overlay?.setAttribute("aria-hidden", "false");
+  });
+  const close = () => {
+    overlay?.classList.remove("is-open");
+    overlay?.setAttribute("aria-hidden", "true");
+  };
+  document.getElementById("menuClose")?.addEventListener("click", close);
+  overlay?.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+}
 
-document.querySelectorAll(".lang-btn").forEach((btn) => {
-  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
-});
-
-document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-
-// Mobile Blurred Overlay Menu
-const menuOverlay = document.getElementById("menuOverlay");
-document.getElementById("menuOpen").addEventListener("click", () => menuOverlay.classList.add("is-open"));
-document.getElementById("menuClose").addEventListener("click", () => menuOverlay.classList.remove("is-open"));
-menuOverlay.querySelectorAll("a").forEach((a) => {
-  a.addEventListener("click", () => menuOverlay.classList.remove("is-open"));
-});
-
-// Initialize Page in Day White Mode + English Default
-window.addEventListener("DOMContentLoaded", () => {
-  document.documentElement.classList.remove("is-night");
-  applyLanguage("en");
-
-  if (window.Lenis) {
-    const lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
+function initLenis() {
+  if (!window.Lenis || window.innerWidth < 1024) return;
+  const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true });
+  function raf(time) {
+    lenis.raf(time);
     requestAnimationFrame(raf);
   }
+  requestAnimationFrame(raf);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  initMenuOverlay();
+  initCustomCursor();
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+  });
+
+  applyLanguage("en");
 
   setTimeout(() => {
-    document.getElementById("preloader").classList.add("is-done");
+    document.getElementById("preloader")?.classList.add("is-done");
     document.body.classList.add("hero-ready");
-    setupScrollAnimations();
+    initLenis();
   }, 550);
-});
 
-window.addEventListener("resize", () => {
-  if (window.ScrollTrigger) {
-    setupScrollAnimations();
-    window.ScrollTrigger.refresh();
-  }
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      setupScrollAnimations();
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }, 220);
+  });
 });

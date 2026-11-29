@@ -516,6 +516,35 @@ class SupabaseCloudSyncGateway(
                 Triple("$baseUrl/rest/v1/rpc/submit_violation_report", "POST", json.encodeToString(body))
             }
 
+            "PROFILE" -> {
+                val rawObj = json.parseToJsonElement(item.payloadJson).jsonObject
+                val localAvatar = rawObj.str("avatarPath")
+                val remoteAvatar = if (!localAvatar.isNullOrBlank()) {
+                    resolveRemotePhotoPaths(
+                        rawPaths = listOf(localAvatar),
+                        subFolder = "avatars",
+                        userId = userId,
+                        accessToken = accessToken,
+                    ).getOrNull()?.firstOrNull()
+                } else {
+                    null
+                }
+                val body = buildJsonObject {
+                    put("id", userId)
+                    put("handle", rawObj.str("handle") ?: "@explorer")
+                    put("display_name", rawObj.str("displayName") ?: "StarNook Explorer")
+                    put("bio", rawObj.str("bio").orEmpty())
+                    put("home_city", rawObj.str("homeCity") ?: "Rabat")
+                    remoteAvatar?.let { put("avatar_path", it) }
+                    putJsonArray("preferred_categories") {
+                        rawObj.strList("preferredCategories").forEach { add(it) }
+                    }
+                    put("is_private", rawObj["isPrivate"]?.jsonPrimitive?.booleanOrNull ?: false)
+                    put("show_taste_score", rawObj["showTasteScore"]?.jsonPrimitive?.booleanOrNull ?: true)
+                }
+                Triple("$baseUrl/rest/v1/profiles", "POST", json.encodeToString(body))
+            }
+
             else -> null
         }
     }
