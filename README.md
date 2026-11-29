@@ -1,14 +1,14 @@
 <div align="center">
 
 <a href="https://safeman-nassiry.github.io/starnook/">
-  <img src="docs/assets/github/hero-banner.jpg" alt="starnook — Visual Café & Restaurant Discovery Across Morocco" width="100%" />
+  <img src="docs/assets/github/hero-banner.jpg" alt="starnook — Global Visual Café & Restaurant Discovery" width="100%" />
 </a>
 
 <br />
 
 # starnook
 
-**Visual-first café & restaurant discovery across Morocco — built on editorial photography, pairwise personal taste ranking, open maps, and local-first cloud sync.**
+**Global visual-first café & restaurant discovery — built on editorial photography, pairwise personal taste ranking, open worldwide maps, and local-first cloud sync.**
 
 <p>
   <a href="https://github.com/Safeman-nassiry/starnook/releases/latest">
@@ -79,7 +79,7 @@ Most food apps drown great places in inflated 5-star noise, ad-heavy lists, and 
 | Capability | What Makes It Different |
 | :--- | :--- |
 | **⚖️ Pairwise Personal Ranking (0–10)** | Instead of guessing arbitrary star ratings, log a visit into a sentiment tier (*Loved it*, *It was good*, *Wasn't for me*) and compare head-to-head to compute an honest, calibrated **0–10 personal score**. |
-| **🗺️ Open Interactive Maps & Heatmap** | Powered by **MapLibre GL** + **OpenFreeMap** + **OpenStreetMap** — browse clustered neighborhood pins, toggle live activity heatmaps, and pull live spots around any Moroccan city with zero paid map API bills. |
+| **🗺️ Open Interactive Maps & Heatmap** | Powered by **MapLibre GL** + **OpenFreeMap** + **OpenStreetMap** — browse clustered neighborhood pins, toggle live activity heatmaps, and pull live spots around any city worldwide with zero paid map API bills. |
 | **⚡ Offline-First + Bi-Directional Cloud Sync** | Instant local reads via **Room (WAL)** and **DataStore**, paired with a durable transactional **Sync Outbox**, compressed **Supabase Storage** photo uploads (`starnook-photos`), and **keyset-paginated Pull Sync** with batched `IN(...)` comment loading (**zero N+1 queries**). |
 | **🌍 Native 8-Language UX (`EN` · `AR` · `FR` · `ES` · `DE` · `PT` · `IT` · `TR`)** | **515 translatable strings + 14 CLDR plural rules** localized across 8 global languages — including full Arabic RTL layout & plurals — switch languages live in Settings without restarting. |
 | **🔒 Privacy-First & Zero-Trust Security** | Personal visit `private_note` entries stay **strictly on-device** (never synced to cloud), tokens are encrypted in **Android Keystore (AES-256-GCM)**, PostgreSQL enforces strict **Row-Level Security (RLS)**, and diagnostics automatically redact PII & tokens. |
@@ -121,14 +121,14 @@ flowchart LR
 
 ---
 
-## ✅ Engineering & Quality Scorecard (v3.3.0)
+## ✅ Engineering & Quality Scorecard (v3.5.0)
 
 | Check | Status | Details |
 | :--- | :---: | :--- |
-| **Unit, Room Concurrency & MockWebServer Tests** | ![45/45](https://img.shields.io/badge/45%2F45_Passing-10B981?style=flat-square) | Migrations v1→v6, concurrent ranking, Storage upload, keyset Pull Sync, 10k-row scale benchmark |
+| **Unit, Room Concurrency & MockWebServer Tests** | ![49/49](https://img.shields.io/badge/49%2F49_Passing-10B981?style=flat-square) | Migrations v1→v6, concurrent ranking, Direct Updater, Storage upload, keyset Pull Sync, 10k-row benchmark |
 | **Android Emulator End-to-End UI Tests** | ![5/5](https://img.shields.io/badge/5%2F5_Passing-10B981?style=flat-square) | Verified on Android 16 (API 36) against live Supabase (`error_events.json = []`) |
 | **Android Lint (Code / Resources / Manifest)** | ![0 Warnings](https://img.shields.io/badge/0_Code%2FRes_Warnings-10B981?style=flat-square) | 0 errors, 0 hints, 0 unused resources, full CLDR plural parity across all 8 locales |
-| **Release Build & Signature** | ![v3.3.0](https://img.shields.io/badge/Signed_v3.3.0_APK-0C4137?style=flat-square) | R8-minified, resource-optimized, verified with `apksigner` (APK Signature Scheme v2) |
+| **Release Build & Signature** | ![v3.5.0](https://img.shields.io/badge/Signed_v3.5.0_APK-0C4137?style=flat-square) | R8-minified, resource-optimized, verified with `apksigner` (APK Signature Scheme v2) |
 
 ---
 
@@ -143,7 +143,7 @@ git clone https://github.com/Safeman-nassiry/starnook.git
 cd starnook
 ./gradlew assembleDebug
 ```
-> Works immediately with **zero API keys or secrets** using local Room storage, bundled Morocco city guides, and open maps.
+> Works immediately with **zero API keys or secrets** using local Room storage, global OpenStreetMap live search, and open vector maps.
 
 ### 3. Connect Your Own Free Cloud Backend (Optional)
 1. Create a free project on [Supabase](https://supabase.com) and run the 3 SQL migrations in order from [`backend/supabase/migrations/`](backend/supabase/migrations/):
@@ -176,7 +176,7 @@ cd starnook
 
 <div align="center">
 
-Made with craft in **Morocco** 🇲🇦 · Released under the [MIT License](LICENSE).
+Built for coffee & food explorers **worldwide** 🌍 · Released under the [MIT License](LICENSE).
 
 <sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL) · Vector tiles via <a href="https://openfreemap.org/">OpenFreeMap</a></sub>
 

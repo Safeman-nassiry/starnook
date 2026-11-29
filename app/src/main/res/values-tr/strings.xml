@@ -128,7 +128,6 @@
     <string name="settings_language">Dil</string>
     <string name="settings_language_desc">starnook için görüntüleme dilini seçin</string>
     <string name="settings_theme_desc">starnook\'un bu cihazda nasıl görüneceğini seçin</string>
-    <string name="settings_add_account">Hesap ekle</string>
     <string name="settings_log_out">Çıkış yap</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">Sistem varsayılanı</string>
@@ -143,7 +142,7 @@
     <string name="onboarding_get_started">Başla</string>
     <string name="onboarding_slide1_badge">Seçkin kafeler &amp; sosyal masalar</string>
     <string name="onboarding_slide1_title">Buluşmaya değer mekânları keşfet</string>
-    <string name="onboarding_slide1_body">Fas genelindeki gerçek kafeleri, brunch masalarını ve mahalle restoranlarını keşfet — gerçekten gidenler tarafından derlendi.</string>
+    <string name="onboarding_slide1_body">Dünyanın her yerinde gerçek kafeleri, brunch masalarını ve mahalle restoranlarını keşfet — gerçekten gidenlerin seçimleriyle.</string>
     <string name="onboarding_slide2_badge">Dürüst 0–10 kişisel sıralama</string>
     <string name="onboarding_slide2_title">Ziyaretlerini kendi tarzında sırala</string>
     <string name="onboarding_slide2_body">Abartılmış 5 yıldızlı puanlar yerine, yeni ziyaret ettiğin mekânları bire bir karşılaştırarak dürüst bir kişisel puan oluştur.</string>
@@ -201,7 +200,7 @@
     <string name="choose_board_title">Bir panoya sabitle</string>
     <string name="no_boards_hint">Kayıtlı mekânları düzenlemek için Listeler\'de panolar oluşturun.</string>
     <string name="comments_sheet_title">Yorumlar &amp; Yanıtlar</string>
-    <string name="search_trending_title">Fas\'ta Trend Olanlar</string>
+    <string name="search_trending_title">Yakındaki Trendler</string>
     <string name="search_recent_title">Son aramalar</string>
     <string name="search_clear_recent">Temizle</string>
     <string name="search_view_boards">Panolar</string>
@@ -255,7 +254,7 @@
     <string name="settings_delete_confirm_btn">Her Şeyi Sil</string>
     <string name="settings_delete_done">Tüm hesap verileri silindi</string>
     <string name="settings_reports_title">Topluluk Güvenliği &amp; Mekân Doğruluğu</string>
-    <string name="settings_reports_desc">Fas genelindeki kapanmış mekânları, hatalı konumları, spam yorumları veya politika ihlallerini bildirin.</string>
+    <string name="settings_reports_desc">Dünya genelinde kapalı mekanları, hatalı konumları, spam yorumları veya kural ihlallerini bildir.</string>
     <string name="settings_reports_btn">Bildirim Gönder</string>
     <string name="settings_reports_mine">Gönderdiğiniz Bildirimler (%1$d)</string>
     <string name="settings_reports_empty_title">Etkin ihlal veya bildirim yok</string>
@@ -277,7 +276,7 @@
     <string name="settings_sec_linked">Bağlı Hesaplar (%1$d)</string>
     <string name="settings_sec_linked_empty_title">Henüz bağlı hesap yok</string>
     <string name="settings_sec_linked_empty_sub">Google veya E-posta ile giriş yapmak için Giriş ayarlarında Hesap ekle\'ye dokunun.</string>
-    <string name="settings_about_summary">Sürüm %1$s (Yapı %2$d)\n\nFas genelinde görsel öncelikli gastronomi keşfi &amp; kişisel sıralama — Pinterest tarzı görsel panoları X tarzı sohbet odaklı mekân başlıklarıyla birleştirir.\n\n• Mekân koordinatları &amp; canlı arama: © OpenStreetMap katkıda bulunanlar (ODbL) &amp; Photon.\n• Vektör harita işleme: MapLibre &amp; OpenFreeMap.\n• Fotoğraflar: Kullanıcı katkıları &amp; Wikimedia Commons.</string>
+    <string name="settings_about_summary">Sürüm %1$s (Yapı %2$d)\n\nKüresel görsel kafe ve restoran keşfi ile kişisel sıralama deneyimi.\n\n• Konum verileri ve canlı arama: © OpenStreetMap katkıcıları (ODbL) ve Photon.\n• Vektör haritalar: MapLibre ve OpenFreeMap.\n• Fotoğraflar: Topluluk katkıları ve Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
     <string name="post_more_options">Diğer seçenekler</string>
@@ -346,7 +345,7 @@
     <string name="profile_setup_title">Profilinizi tamamlayın</string>
     <string name="profile_setup_subtitle">İnsanların yorumlarınızı tanıması için bir fotoğraf, adınızı ve kısa bir biyografi ekleyin.</string>
     <string name="profile_setup_add_photo">Profil fotoğrafı ekle</string>
-    <string name="profile_setup_bio_hint">Kahve tutkunu, brunch avcısı, Rabat kaşifi…</string>
+    <string name="profile_setup_bio_hint">Kahve tutkunu, brunch sever, gizli mekan kâşifi…</string>
     <string name="profile_setup_save_btn">Profili Kaydet</string>
     <string name="profile_setup_not_now">Şimdi değil</string>
 
@@ -554,8 +553,8 @@
     <string name="settings_faq_a2">Google veya E-posta hesabınızı doğrulamak, kullanıcı adlarının gerçek kişilere ait olmasını sağlar ve sahte hesapları önler.</string>
     <string name="settings_faq_q3">Bir mekân nasıl hem Kafe hem de Restoran olabilir?</string>
     <string name="settings_faq_a3">Mekân eklerken birden fazla mekân türü seçebilirsiniz (örneğin Kafe + Restoran + Brunch); böylece eşleşen her filtrede doğru şekilde görünür.</string>
-    <string name="settings_faq_q4">Fas mekân listeleri &amp; canlı mekânlar nereden geliyor?</string>
-    <string name="settings_faq_a4">Şehir rehberleri; OpenStreetMap canlı koordinatlarını (Rabat, Kazablanka, Marakeş, Tanca, Fes, Agadir), yerel topluluk ipuçlarını ve seçkin fotoğrafları bir araya getirir.</string>
+    <string name="settings_faq_q4">Mekan listeleri ve canlı noktalar nereden geliyor?</string>
+    <string name="settings_faq_a4">Küresel şehir keşfi, dünya genelindeki canlı OpenStreetMap koordinatlarını, yerel topluluk ipuçlarını ve özenli fotoğrafları birleştirir.</string>
     <string name="settings_report_issue_btn">Sorun veya Hatalı Mekân Bildir</string>
     <string name="settings_terms_title">starnook Kullanım Koşulları</string>
     <string name="settings_terms_body">1. Özgün Katkılar: Yalnızca gerçek deneyimleri, doğru mekân türlerini ve paylaşma hakkına sahip olduğunuz fotoğrafları yayınlayın.\n\n2. Saygılı Topluluk: Taciz, nefret söylemi, spam tanıtımlar ve kimliğe bürünme yasaktır.\n\n3. Hesap Sahipliği: Doğrulanmış telefon/e-posta kimlik bilgilerinizi güvende tutmaktan siz sorumlusunuz.\n\n4. Harita &amp; Açık Veriler: Coğrafi koordinatlar ve harita döşemeleri OpenStreetMap (ODbL) ve OpenFreeMap koşulları kapsamında sağlanır.</string>
@@ -604,7 +603,6 @@
     <string name="tag_fast_service">Hızlı Servis</string>
     <string name="tag_quiet">Sakin</string>
     <string name="tag_must_order">Mutlaka Denenmeli</string>
-    <string name="profile_signed_in_via">%1$s ile giriş yapıldı</string>
     <string name="place_match_home_city">Yaşadığınız %2$s şehrinde %1$s</string>
     <string name="place_match_interest">%1$s ilginizle eşleşiyor</string>
     <string name="theme_dark_desc">Saf siyah tuval &amp; nötr antrasit yüzeyler</string>
@@ -638,15 +636,6 @@
     <string name="settings_saved_collections_title">Kaydedilen Yerler ve Koleksiyonlar</string>
     <string name="settings_saved_collections_sub">Kaydedilen kafeleri, restoranları ve listeleri yönet</string>
     <string name="settings_saved_collections_badge">Kayıtlı: %1$d · Liste: %2$d</string>
-    <string name="settings_business_title">İşletme Hesabı</string>
-    <string name="settings_business_sub">Bir işletmeyi yönet veya kaydet</string>
-    <string name="settings_business_hero_title">Kafeler ve Restoranlar için StarNook</string>
-    <string name="settings_business_hero_desc">Saatleri güncel tutmak, özel lezzetleri öne çıkarmak ve yerel kâşiflere ulaşmak için mekanınızı ücretsiz kaydedin.</string>
-    <string name="settings_business_venue_label">Kafe veya restoran adı</string>
-    <string name="settings_business_city_label">Şehir</string>
-    <string name="settings_business_register_btn">İşletme Hesabını Kaydet</string>
-    <string name="settings_business_registered_badge">Kayıtlı</string>
-    <string name="settings_business_saved_toast">İşletme profili kaydedildi</string>
 
     <string name="settings_premium_title">StarNook Premium</string>
     <string name="settings_premium_sub">Abonelik ve üyelik</string>
@@ -656,7 +645,7 @@
     <string name="settings_premium_perk_1">Sınırsız kişisel 0–10 sıralamalar ve damak tadı analizi</string>
     <string name="settings_premium_perk_2">Canlı bulut eşitleme, fotoğraf yükleme ve JSON yedekleme</string>
     <string name="settings_premium_perk_3">Anında geçişli 8 küresel dil ve tam RTL desteği</string>
-    <string name="settings_premium_perk_4">Reklamsız açık haritalar ve seçkin Fas şehir rehberleri</string>
+    <string name="settings_premium_perk_4">Reklamsız açık haritalar ve dünya çapında canlı şehir keşfi</string>
 
     <string name="settings_updates_title">Güncellemeleri Denetle</string>
     <string name="settings_updates_sub">Uygulama içi doğrudan güncelleme · v%1$s</string>
@@ -683,4 +672,47 @@
     <string name="settings_about_brand_sub">Sürüm, geliştirici, emeği geçenler</string>
     <string name="settings_open_website">Resmi Web Sitesini Aç</string>
     <string name="settings_footer_tagline">StarNook • Kendi küçük yerini bul</string>
+
+    <!-- v3.5 Account Switcher, Global Location Picker & Professional Account -->
+    <string name="account_switcher_title">Hesap değiştir</string>
+    <string name="account_switcher_add">StarNook hesabı ekle</string>
+    <string name="location_section_header">Ülke ve Şehir</string>
+    <string name="location_use_gps_btn">Mevcut konumu kullan (GPS)</string>
+    <string name="location_detecting_gps">Konumunuz belirleniyor…</string>
+    <string name="location_gps_unavailable">Konum alınamadı. GPS\'i açın veya manuel seçin.</string>
+    <string name="location_select_country">Ülke Seç</string>
+    <string name="location_country_selected">Ülke: %1$s</string>
+    <string name="location_city_input_label">Şehir</string>
+    <string name="location_city_input_hint">Dünyadaki herhangi bir şehri yazın…</string>
+    <string name="location_search_country_hint">Ülke veya şehir ara…</string>
+    <string name="location_use_custom_country">"%1$s" kullan</string>
+    <string name="settings_pro_title">Profesyonel Hesap</string>
+    <string name="settings_pro_sub">Kafe, Restoran veya İçerik Üreticisi ol</string>
+    <string name="settings_pro_hero_title">Profesyonel Hesaba Geç</string>
+    <string name="settings_pro_hero_desc">Kafe ve restoranınız için fotoğraf, çalışma saatleri, menü ve fiyatlar ekleyin — veya içerik üreticisi rozeti alın.</string>
+    <string name="settings_pro_choose_type">Hesap Kategorisi</string>
+    <string name="settings_pro_type_venue">Kafe / Restoran</string>
+    <string name="settings_pro_type_creator">İçerik Üreticisi</string>
+    <string name="settings_pro_badge_venue">Mekan Pro</string>
+    <string name="settings_pro_badge_creator">Üretici</string>
+    <string name="settings_pro_venue_name_label">Kafe veya restoran adı</string>
+    <string name="settings_pro_address_label">Adres</string>
+    <string name="settings_pro_hours_label">Çalışma saatleri</string>
+    <string name="settings_pro_phone_label">Telefon numarası</string>
+    <string name="settings_pro_website_label">Web sitesi veya sosyal bağlantı</string>
+    <string name="settings_pro_photos_header">Mekan Fotoğrafları</string>
+    <string name="settings_pro_add_photos_btn">Mekan Fotoğrafı Ekle</string>
+    <string name="settings_pro_menu_header">Menü ve Fiyatlar</string>
+    <string name="settings_pro_menu_item_label">Yemek veya içecek adı</string>
+    <string name="settings_pro_menu_price_label">Fiyat</string>
+    <string name="settings_pro_add_menu_btn">Ekle</string>
+    <string name="settings_pro_creator_specialty_label">Üretici uzmanlığı</string>
+    <string name="settings_pro_creator_coffee">Kahve Kâşifi</string>
+    <string name="settings_pro_creator_critic">Gurme Eleştirmen</string>
+    <string name="settings_pro_creator_guide">Şehir Rehberi</string>
+    <string name="settings_pro_creator_photo">Yemek Fotoğrafçısı</string>
+    <string name="settings_pro_save_btn">Profesyonel Hesabı Kaydet</string>
+    <string name="settings_pro_saved_toast">Profesyonel hesap güncellendi</string>
+    <string name="settings_pro_switch_personal_btn">Kişisel Hesaba Dön</string>
+    <string name="settings_pro_switched_personal">Kişisel hesaba geçildi</string>
 </resources>

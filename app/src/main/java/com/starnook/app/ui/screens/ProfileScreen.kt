@@ -26,9 +26,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.outlined.Add
@@ -36,10 +39,14 @@ import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.RestaurantMenu
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -75,15 +82,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.starnook.app.R
+import com.starnook.app.domain.model.LinkedAccount
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
+import com.starnook.app.domain.model.ProfessionalAccountType
 import com.starnook.app.ui.StarNookUiState
+import com.starnook.app.ui.components.AccountSwitcherSheet
 import com.starnook.app.ui.components.AvatarCropDialog
 import com.starnook.app.ui.components.EmptyStateView
+import com.starnook.app.ui.components.GlobalLocationPicker
 import com.starnook.app.ui.components.PersonalScoreBadge
 import com.starnook.app.ui.components.PlaceArtworkBanner
 import com.starnook.app.ui.i18n.localizedCategoryLabel
-import com.starnook.app.ui.i18n.localizedDisplayName
 import com.starnook.app.ui.i18n.localizedName
 import com.starnook.app.ui.i18n.localizedPluralName
 import com.starnook.app.ui.theme.BrandBrunswick
@@ -108,8 +118,10 @@ fun ProfileScreen(
     onOpenAddPlace: () -> Unit,
     onOpenPlace: (String) -> Unit,
     onOpenSignIn: () -> Unit,
+    onSwitchAccount: (LinkedAccount) -> Unit = {},
     onDecodeAvatarPreview: suspend (Uri) -> Bitmap?,
     onCropAndSaveAvatar: suspend (Uri, Float, Float, Float, Float) -> String?,
+    onUpdateHomeCountry: (String) -> Unit = {},
     onUpdateProfile: (
         displayName: String,
         handle: String,
@@ -123,6 +135,7 @@ fun ProfileScreen(
     val prefs = state.preferences
     val taste = state.tasteProfile
     var showEditDialog by remember { mutableStateOf(false) }
+    var showAccountSwitcher by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -144,25 +157,35 @@ fun ProfileScreen(
             .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        // Top header bar
+        // Top header bar (clean Instagram-style @handle switcher — never shows "Signed in via Google")
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable {
+                            if (prefs.isSignedIn || prefs.linkedAccounts.isNotEmpty()) {
+                                showAccountSwitcher = true
+                            } else {
+                                onOpenSignIn()
+                            }
+                        }
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(prefs.handle, style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        text = if (prefs.isSignedIn) {
-                            stringResource(R.string.profile_signed_in_via, prefs.authProvider.localizedDisplayName())
-                        } else {
-                            stringResource(R.string.settings_sec_guest)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (prefs.isVerified) BrandEmerald else MaterialTheme.colorScheme.onSurfaceVariant,
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.account_switcher_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
                 Row {
@@ -266,15 +289,135 @@ fun ProfileScreen(
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Text(prefs.displayName, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                val pro = prefs.professionalProfile
                 Text(
-                    text = prefs.homeCity + (prefs.authIdentifier?.let { " · $it" } ?: ""),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = if (pro.accountType == ProfessionalAccountType.VENUE && pro.businessName.isNotBlank()) {
+                        pro.businessName
+                    } else {
+                        prefs.displayName
+                    },
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
+                if (pro.isProfessional) {
+                    Spacer(Modifier.height(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = BrandEmerald.copy(alpha = 0.14f),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Storefront,
+                                contentDescription = null,
+                                tint = BrandEmerald,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = if (pro.accountType == ProfessionalAccountType.VENUE) {
+                                    pro.category.localizedName()
+                                } else {
+                                    pro.creatorSpecialty.ifBlank { stringResource(R.string.settings_pro_badge_creator) }
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = BrandEmerald,
+                            )
+                        }
+                    }
+                }
+                val locationSubtitle = buildString {
+                    val cityVal = if (pro.isProfessional && pro.city.isNotBlank()) pro.city else prefs.homeCity
+                    val countryVal = if (pro.isProfessional && pro.country.isNotBlank()) pro.country else prefs.homeCountry
+                    append(cityVal)
+                    if (countryVal.isNotBlank()) {
+                        append(", ")
+                        append(countryVal)
+                    }
+                }
+                if (locationSubtitle.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = locationSubtitle,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (prefs.bio.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(prefs.bio, style = MaterialTheme.typography.bodyMedium)
+                }
+
+                // Professional Venue Showcase: Opening hours, address, gallery photos & menu prices
+                if (pro.accountType == ProfessionalAccountType.VENUE &&
+                    (pro.openingHours.isNotBlank() || pro.address.isNotBlank() || pro.venuePhotoPaths.isNotEmpty() || pro.menuItems.isNotEmpty())
+                ) {
+                    Spacer(Modifier.height(12.dp))
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (pro.openingHours.isNotBlank()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = BrandEmerald, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(pro.openingHours, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            if (pro.address.isNotBlank()) {
+                                Text(
+                                    text = pro.address + (pro.phone.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (pro.venuePhotoPaths.isNotEmpty()) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(pro.venuePhotoPaths) { path ->
+                                        AsyncImage(
+                                            model = File(path),
+                                            contentDescription = pro.businessName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(76.dp)
+                                                .clip(RoundedCornerShape(10.dp)),
+                                        )
+                                    }
+                                }
+                            }
+                            if (pro.menuItems.isNotEmpty()) {
+                                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.RestaurantMenu, contentDescription = null, tint = BrandEmerald, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = stringResource(R.string.settings_pro_menu_header),
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    )
+                                }
+                                pro.menuItems.take(6).forEach { entry ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(entry.name, style = MaterialTheme.typography.bodySmall)
+                                        Text(
+                                            text = "${entry.price} ${entry.currency}",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                            color = BrandEmerald,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -498,10 +641,20 @@ fun ProfileScreen(
         )
     }
 
+    if (showAccountSwitcher) {
+        AccountSwitcherSheet(
+            preferences = prefs,
+            onSwitchAccount = onSwitchAccount,
+            onAddAccount = onOpenSignIn,
+            onDismiss = { showAccountSwitcher = false },
+        )
+    }
+
     if (showEditDialog) {
         var name by remember { mutableStateOf(prefs.displayName) }
         var handle by remember { mutableStateOf(prefs.handle) }
         var bio by remember { mutableStateOf(prefs.bio) }
+        var country by remember { mutableStateOf(prefs.homeCountry) }
         var city by remember { mutableStateOf(prefs.homeCity) }
         var cats by remember { mutableStateOf(prefs.preferredCategories) }
 
@@ -509,7 +662,10 @@ fun ProfileScreen(
             onDismissRequest = { showEditDialog = false },
             title = { Text(stringResource(R.string.profile_edit)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     OutlinedButton(
                         onClick = {
                             showEditDialog = false
@@ -529,10 +685,17 @@ fun ProfileScreen(
                             },
                         )
                     }
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.profile_field_name)) }, singleLine = true)
-                    OutlinedTextField(value = handle, onValueChange = { handle = it }, label = { Text(stringResource(R.string.profile_field_handle)) }, singleLine = true)
-                    OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text(stringResource(R.string.onboarding_home_city)) }, singleLine = true)
-                    OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text(stringResource(R.string.profile_field_bio)) }, minLines = 2)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.profile_field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = handle, onValueChange = { handle = it }, label = { Text(stringResource(R.string.profile_field_handle)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    GlobalLocationPicker(
+                        country = country,
+                        city = city,
+                        onLocationChanged = { nextCountry, nextCity ->
+                            country = nextCountry
+                            city = nextCity
+                        },
+                    )
+                    OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text(stringResource(R.string.profile_field_bio)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         PlaceCategory.entries.forEach { cat ->
                             FilterChip(
@@ -547,6 +710,7 @@ fun ProfileScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        onUpdateHomeCountry(country)
                         onUpdateProfile(name, handle, bio, city, cats, prefs.avatarPath)
                         showEditDialog = false
                     },

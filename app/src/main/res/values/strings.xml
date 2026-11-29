@@ -128,7 +128,6 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_desc">Choose the display language for starnook</string>
     <string name="settings_theme_desc">Choose how starnook looks on this device</string>
-    <string name="settings_add_account">Add account</string>
     <string name="settings_log_out">Log out</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">System default</string>
@@ -143,7 +142,7 @@
     <string name="onboarding_get_started">Get Started</string>
     <string name="onboarding_slide1_badge">Curated cafés &amp; social tables</string>
     <string name="onboarding_slide1_title">Discover places worth gathering at</string>
-    <string name="onboarding_slide1_body">Explore real cafés, brunch tables, and neighborhood restaurants across Morocco — curated by people who actually go.</string>
+    <string name="onboarding_slide1_body">Explore real cafés, brunch tables, and neighborhood restaurants anywhere in the world — curated by people who actually go.</string>
     <string name="onboarding_slide2_badge">Honest 0–10 personal ranking</string>
     <string name="onboarding_slide2_title">Rank visits your own way</string>
     <string name="onboarding_slide2_body">Compare newly visited spots head-to-head to build an honest personal score—never inflated 5-star ratings.</string>
@@ -201,7 +200,7 @@
     <string name="choose_board_title">Pin to a board</string>
     <string name="no_boards_hint">Create boards in Lists to organize saved places.</string>
     <string name="comments_sheet_title">Reviews &amp; Replies</string>
-    <string name="search_trending_title">Trending in Morocco</string>
+    <string name="search_trending_title">Trending Nearby</string>
     <string name="search_recent_title">Recent searches</string>
     <string name="search_clear_recent">Clear</string>
     <string name="search_view_boards">Boards</string>
@@ -255,7 +254,7 @@
     <string name="settings_delete_confirm_btn">Delete Everything</string>
     <string name="settings_delete_done">All account data erased</string>
     <string name="settings_reports_title">Community Safety &amp; Place Accuracy</string>
-    <string name="settings_reports_desc">Report closed venues, inaccurate locations, spam comments, or policy violations across Morocco.</string>
+    <string name="settings_reports_desc">Report closed venues, inaccurate locations, spam comments, or policy violations worldwide.</string>
     <string name="settings_reports_btn">Submit a Report</string>
     <string name="settings_reports_mine">Your Submitted Reports (%1$d)</string>
     <string name="settings_reports_empty_title">No active violations or reports</string>
@@ -277,7 +276,7 @@
     <string name="settings_sec_linked">Linked Accounts (%1$d)</string>
     <string name="settings_sec_linked_empty_title">No linked accounts yet</string>
     <string name="settings_sec_linked_empty_sub">Tap Add account in Login settings to sign in with Google or Email.</string>
-    <string name="settings_about_summary">Version %1$s (Build %2$d)\n\nVisual-first culinary discovery &amp; personal ranking across Morocco — pairing Pinterest-style visual boards with X-style conversational place threads.\n\n• Place coordinates &amp; live search: © OpenStreetMap contributors (ODbL) &amp; Photon.\n• Vector map rendering: MapLibre &amp; OpenFreeMap.\n• Photography: User-contributed &amp; Wikimedia Commons.</string>
+    <string name="settings_about_summary">Version %1$s (Build %2$d)\n\nGlobal visual-first café &amp; restaurant discovery &amp; personal ranking — pairing Pinterest-style visual boards with conversational place threads.\n\n• Place coordinates &amp; live search: © OpenStreetMap contributors (ODbL) &amp; Photon.\n• Vector map rendering: MapLibre &amp; OpenFreeMap.\n• Photography: User-contributed &amp; Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
     <string name="post_more_options">More options</string>
@@ -346,7 +345,7 @@
     <string name="profile_setup_title">Complete your profile</string>
     <string name="profile_setup_subtitle">Add a photo, your name, and a short bio so people recognize your reviews.</string>
     <string name="profile_setup_add_photo">Add profile photo</string>
-    <string name="profile_setup_bio_hint">Coffee lover, brunch hunter, Rabat explorer…</string>
+    <string name="profile_setup_bio_hint">Coffee lover, brunch hunter, hidden-gem explorer…</string>
     <string name="profile_setup_save_btn">Save Profile</string>
     <string name="profile_setup_not_now">Not now</string>
 
@@ -554,8 +553,8 @@
     <string name="settings_faq_a2">Verifying your Google or Email account ensures real people own their usernames and prevents fake accounts.</string>
     <string name="settings_faq_q3">How can a place be both a Café and a Restaurant?</string>
     <string name="settings_faq_a3">When adding a place, you can select multiple place types (for example Café + Restaurant + Brunch) so it appears accurately in every matching filter.</string>
-    <string name="settings_faq_q4">Where do Morocco place listings &amp; live spots come from?</string>
-    <string name="settings_faq_a4">City guides combine OpenStreetMap live coordinates (Rabat, Casablanca, Marrakech, Tangier, Fes, Agadir), local community tips, and curated photography.</string>
+    <string name="settings_faq_q4">Where do place listings &amp; live spots come from?</string>
+    <string name="settings_faq_a4">Global city discovery combines live OpenStreetMap coordinates worldwide, local community tips, and curated photography.</string>
     <string name="settings_report_issue_btn">Report an Issue or Inaccurate Spot</string>
     <string name="settings_terms_title">starnook Terms of Service</string>
     <string name="settings_terms_body">1. Authentic Contributions: Only post genuine experiences, accurate place types, and photos you have the right to share.\n\n2. Respectful Community: Harassment, hate speech, spam promotions, and impersonation are prohibited.\n\n3. Account Ownership: You are responsible for keeping your verified phone/email credentials secure.\n\n4. Map &amp; Open Data: Geographic coordinates and map tiles are provided under OpenStreetMap (ODbL) and OpenFreeMap terms.</string>
@@ -604,7 +603,6 @@
     <string name="tag_fast_service">Fast Service</string>
     <string name="tag_quiet">Quiet</string>
     <string name="tag_must_order">Must Order</string>
-    <string name="profile_signed_in_via">Signed in via %1$s</string>
     <string name="place_match_home_city">%1$s in your home city %2$s</string>
     <string name="place_match_interest">Matches your interest in %1$s</string>
     <string name="theme_dark_desc">Pure black canvas &amp; neutral charcoal surfaces</string>
@@ -638,15 +636,6 @@
     <string name="settings_saved_collections_title">Saved Places &amp; Collections</string>
     <string name="settings_saved_collections_sub">Manage saved cafés, restaurants and lists</string>
     <string name="settings_saved_collections_badge">Saved: %1$d · Lists: %2$d</string>
-    <string name="settings_business_title">Business Account</string>
-    <string name="settings_business_sub">Manage or register a business</string>
-    <string name="settings_business_hero_title">StarNook for Cafés &amp; Restaurants</string>
-    <string name="settings_business_hero_desc">Claim your venue for free to keep hours accurate, highlight signature dishes, and connect with local explorers.</string>
-    <string name="settings_business_venue_label">Café or restaurant name</string>
-    <string name="settings_business_city_label">City</string>
-    <string name="settings_business_register_btn">Register Business Account</string>
-    <string name="settings_business_registered_badge">Registered</string>
-    <string name="settings_business_saved_toast">Business profile saved</string>
 
     <string name="settings_premium_title">StarNook Premium</string>
     <string name="settings_premium_sub">Subscription and membership</string>
@@ -656,7 +645,7 @@
     <string name="settings_premium_perk_1">Unlimited pairwise 0–10 personal rankings &amp; taste analytics</string>
     <string name="settings_premium_perk_2">Live cloud sync, photo uploads &amp; JSON backup/restore</string>
     <string name="settings_premium_perk_3">8 global languages with instant switching &amp; full RTL support</string>
-    <string name="settings_premium_perk_4">Ad-free open maps &amp; curated Moroccan city guides</string>
+    <string name="settings_premium_perk_4">Ad-free open maps &amp; live city discovery worldwide</string>
 
     <string name="settings_updates_title">Check for Updates</string>
     <string name="settings_updates_sub">Direct in-app updates · v%1$s</string>
@@ -683,4 +672,47 @@
     <string name="settings_about_brand_sub">Version, developer, credits</string>
     <string name="settings_open_website">Open Official Website</string>
     <string name="settings_footer_tagline">StarNook • Find your little place</string>
+
+    <!-- v3.5 Account Switcher, Global Location Picker & Professional Account -->
+    <string name="account_switcher_title">Switch account</string>
+    <string name="account_switcher_add">Add StarNook account</string>
+    <string name="location_section_header">Country &amp; City</string>
+    <string name="location_use_gps_btn">Use current location (GPS)</string>
+    <string name="location_detecting_gps">Detecting your location…</string>
+    <string name="location_gps_unavailable">Unable to detect location. Check GPS or choose manually.</string>
+    <string name="location_select_country">Select Country</string>
+    <string name="location_country_selected">Country: %1$s</string>
+    <string name="location_city_input_label">City</string>
+    <string name="location_city_input_hint">Type any city worldwide…</string>
+    <string name="location_search_country_hint">Search country or city…</string>
+    <string name="location_use_custom_country">Use "%1$s"</string>
+    <string name="settings_pro_title">Professional Account</string>
+    <string name="settings_pro_sub">Switch to Café, Restaurant or Creator</string>
+    <string name="settings_pro_hero_title">Switch to a Professional Account</string>
+    <string name="settings_pro_hero_desc">Unlock venue photos, opening hours, menu &amp; prices for cafés and restaurants — or a Creator badge for food &amp; coffee storytellers.</string>
+    <string name="settings_pro_choose_type">Account Category</string>
+    <string name="settings_pro_type_venue">Café / Restaurant</string>
+    <string name="settings_pro_type_creator">Content Creator</string>
+    <string name="settings_pro_badge_venue">Venue Pro</string>
+    <string name="settings_pro_badge_creator">Creator</string>
+    <string name="settings_pro_venue_name_label">Café or restaurant name</string>
+    <string name="settings_pro_address_label">Street address</string>
+    <string name="settings_pro_hours_label">Opening hours</string>
+    <string name="settings_pro_phone_label">Phone number</string>
+    <string name="settings_pro_website_label">Website or social link</string>
+    <string name="settings_pro_photos_header">Venue Gallery Photos</string>
+    <string name="settings_pro_add_photos_btn">Add Venue Photos</string>
+    <string name="settings_pro_menu_header">Menu &amp; Prices</string>
+    <string name="settings_pro_menu_item_label">Dish or drink name</string>
+    <string name="settings_pro_menu_price_label">Price</string>
+    <string name="settings_pro_add_menu_btn">Add</string>
+    <string name="settings_pro_creator_specialty_label">Creator specialty</string>
+    <string name="settings_pro_creator_coffee">Coffee Explorer</string>
+    <string name="settings_pro_creator_critic">Food Critic</string>
+    <string name="settings_pro_creator_guide">City Guide</string>
+    <string name="settings_pro_creator_photo">Food Photographer</string>
+    <string name="settings_pro_save_btn">Save Professional Account</string>
+    <string name="settings_pro_saved_toast">Professional account updated</string>
+    <string name="settings_pro_switch_personal_btn">Switch back to Personal Account</string>
+    <string name="settings_pro_switched_personal">Switched to Personal Account</string>
 </resources>

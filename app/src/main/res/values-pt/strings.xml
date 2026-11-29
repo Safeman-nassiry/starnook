@@ -130,7 +130,6 @@
     <string name="settings_language">Idioma</string>
     <string name="settings_language_desc">Escolha o idioma de exibição do starnook</string>
     <string name="settings_theme_desc">Escolha a aparência do starnook neste dispositivo</string>
-    <string name="settings_add_account">Adicionar conta</string>
     <string name="settings_log_out">Sair</string>
     <string name="settings_labs_short">Labs</string>
     <string name="theme_system">Padrão do sistema</string>
@@ -145,7 +144,7 @@
     <string name="onboarding_get_started">Começar</string>
     <string name="onboarding_slide1_badge">Cafés selecionados &amp; mesas sociais</string>
     <string name="onboarding_slide1_title">Descubra lugares que valem o encontro</string>
-    <string name="onboarding_slide1_body">Explore cafés reais, mesas de brunch e restaurantes de bairro pelo Marrocos — recomendados por quem realmente frequenta.</string>
+    <string name="onboarding_slide1_body">Explore cafés reais, mesas de brunch e restaurantes locais em qualquer lugar do mundo — escolhidos por quem realmente frequenta.</string>
     <string name="onboarding_slide2_badge">Ranking pessoal honesto de 0–10</string>
     <string name="onboarding_slide2_title">Classifique visitas do seu jeito</string>
     <string name="onboarding_slide2_body">Compare lugares recém-visitados frente a frente para construir uma pontuação pessoal honesta—nunca notas de 5 estrelas infladas.</string>
@@ -204,7 +203,7 @@
     <string name="choose_board_title">Fixar em um painel</string>
     <string name="no_boards_hint">Crie painéis em Listas para organizar os lugares salvos.</string>
     <string name="comments_sheet_title">Avaliações &amp; respostas</string>
-    <string name="search_trending_title">Em alta no Marrocos</string>
+    <string name="search_trending_title">Em alta por perto</string>
     <string name="search_recent_title">Buscas recentes</string>
     <string name="search_clear_recent">Limpar</string>
     <string name="search_view_boards">Painéis</string>
@@ -260,7 +259,7 @@
     <string name="settings_delete_confirm_btn">Excluir tudo</string>
     <string name="settings_delete_done">Todos os dados da conta foram apagados</string>
     <string name="settings_reports_title">Segurança da comunidade &amp; precisão dos lugares</string>
-    <string name="settings_reports_desc">Denuncie locais fechados, localizações imprecisas, comentários de spam ou violações de política pelo Marrocos.</string>
+    <string name="settings_reports_desc">Relate locais fechados, endereços incorretos, spam ou violações de política em todo o mundo.</string>
     <string name="settings_reports_btn">Enviar uma denúncia</string>
     <string name="settings_reports_mine">Suas denúncias enviadas (%1$d)</string>
     <string name="settings_reports_empty_title">Nenhuma violação ou denúncia ativa</string>
@@ -282,7 +281,7 @@
     <string name="settings_sec_linked">Contas vinculadas (%1$d)</string>
     <string name="settings_sec_linked_empty_title">Nenhuma conta vinculada ainda</string>
     <string name="settings_sec_linked_empty_sub">Toque em Adicionar conta nas configurações de Login para entrar com Google ou E-mail.</string>
-    <string name="settings_about_summary">Versão %1$s (Build %2$d)\n\nDescoberta gastronômica visual &amp; ranking pessoal pelo Marrocos — combinando painéis visuais no estilo Pinterest com conversas sobre lugares no estilo X.\n\n• Coordenadas de lugares &amp; busca ao vivo: © OpenStreetMap contributors (ODbL) &amp; Photon.\n• Renderização vetorial de mapas: MapLibre &amp; OpenFreeMap.\n• Fotografia: Contribuições de usuários &amp; Wikimedia Commons.</string>
+    <string name="settings_about_summary">Versão %1$s (Build %2$d)\n\nDescoberta visual global de cafés e restaurantes com ranking pessoal.\n\n• Coordenadas e busca ao vivo: © Colaboradores do OpenStreetMap (ODbL) e Photon.\n• Mapas vetoriais: MapLibre e OpenFreeMap.\n• Fotografia: Contribuições de usuários e Wikimedia Commons.</string>
 
     <!-- Play Store UGC Safety & Permission Rationales -->
     <string name="post_more_options">Mais opções</string>
@@ -353,7 +352,7 @@
     <string name="profile_setup_title">Complete seu perfil</string>
     <string name="profile_setup_subtitle">Adicione uma foto, seu nome e uma bio curta para que as pessoas reconheçam suas avaliações.</string>
     <string name="profile_setup_add_photo">Adicionar foto de perfil</string>
-    <string name="profile_setup_bio_hint">Amante de café, fã de brunch, explorador de Rabat…</string>
+    <string name="profile_setup_bio_hint">Amante de café, fã de brunch, explorador de joias escondidas…</string>
     <string name="profile_setup_save_btn">Salvar perfil</string>
     <string name="profile_setup_not_now">Agora não</string>
 
@@ -568,8 +567,8 @@
     <string name="settings_faq_a2">Verificar sua conta Google ou de E-mail garante que pessoas reais sejam donas de seus nomes de usuário e evita contas falsas.</string>
     <string name="settings_faq_q3">Como um lugar pode ser Café e Restaurante ao mesmo tempo?</string>
     <string name="settings_faq_a3">Ao adicionar um lugar, você pode selecionar vários tipos de lugar (por exemplo, Café + Restaurante + Brunch) para que ele apareça com precisão em todos os filtros correspondentes.</string>
-    <string name="settings_faq_q4">De onde vêm as listas de lugares do Marrocos &amp; os locais ao vivo?</string>
-    <string name="settings_faq_a4">Os guias das cidades combinam coordenadas ao vivo do OpenStreetMap (Rabat, Casablanca, Marraquexe, Tânger, Fez, Agadir), dicas locais da comunidade e fotografias selecionadas.</string>
+    <string name="settings_faq_q4">De onde vêm os locais e pontos ao vivo?</string>
+    <string name="settings_faq_a4">A descoberta global combina coordenadas ao vivo do OpenStreetMap no mundo todo, dicas locais e fotografia selecionada.</string>
     <string name="settings_report_issue_btn">Relatar um problema ou lugar impreciso</string>
     <string name="settings_terms_title">Termos de serviço do starnook</string>
     <string name="settings_terms_body">1. Contribuições autênticas: Publique apenas experiências genuínas, tipos de lugares corretos e fotos que você tenha o direito de compartilhar.\n\n2. Comunidade respeitosa: Assédio, discurso de ódio, promoções de spam e falsidade ideológica são proibidos.\n\n3. Propriedade da conta: Você é responsável por manter suas credenciais verificadas de telefone/e-mail seguras.\n\n4. Mapa &amp; dados abertos: Coordenadas geográficas e blocos de mapa são fornecidos sob os termos do OpenStreetMap (ODbL) e do OpenFreeMap.</string>
@@ -618,7 +617,6 @@
     <string name="tag_fast_service">Atendimento rápido</string>
     <string name="tag_quiet">Silencioso</string>
     <string name="tag_must_order">Imperdível</string>
-    <string name="profile_signed_in_via">Conectado via %1$s</string>
     <string name="place_match_home_city">%1$s na sua cidade de origem %2$s</string>
     <string name="place_match_interest">Combina com seu interesse em %1$s</string>
     <string name="theme_dark_desc">Tela preta pura &amp; superfícies em carvão neutro</string>
@@ -652,15 +650,6 @@
     <string name="settings_saved_collections_title">Lugares salvos e coleções</string>
     <string name="settings_saved_collections_sub">Gerenciar cafés, restaurantes e listas salvas</string>
     <string name="settings_saved_collections_badge">Salvos: %1$d · Listas: %2$d</string>
-    <string name="settings_business_title">Conta comercial</string>
-    <string name="settings_business_sub">Gerenciar ou registrar um estabelecimento</string>
-    <string name="settings_business_hero_title">StarNook para cafés e restaurantes</string>
-    <string name="settings_business_hero_desc">Registre seu espaço gratuitamente para manter horários atualizados e destacar pratos especiais.</string>
-    <string name="settings_business_venue_label">Nome do café ou restaurante</string>
-    <string name="settings_business_city_label">Cidade</string>
-    <string name="settings_business_register_btn">Registrar conta comercial</string>
-    <string name="settings_business_registered_badge">Registrado</string>
-    <string name="settings_business_saved_toast">Perfil comercial salvo</string>
 
     <string name="settings_premium_title">StarNook Premium</string>
     <string name="settings_premium_sub">Assinatura e associação</string>
@@ -670,7 +659,7 @@
     <string name="settings_premium_perk_1">Rankings pessoais 0–10 ilimitados e análise do seu gosto</string>
     <string name="settings_premium_perk_2">Sincronização em nuvem, fotos e backup JSON</string>
     <string name="settings_premium_perk_3">8 idiomas globais com troca instantânea e suporte RTL</string>
-    <string name="settings_premium_perk_4">Mapas abertos sem anúncios e guias de cidades marroquinas</string>
+    <string name="settings_premium_perk_4">Mapas abertos sem anúncios e descoberta de cidades no mundo todo</string>
 
     <string name="settings_updates_title">Verificar atualizações</string>
     <string name="settings_updates_sub">Atualização direta no app · v%1$s</string>
@@ -697,4 +686,47 @@
     <string name="settings_about_brand_sub">Versão, desenvolvedor, créditos</string>
     <string name="settings_open_website">Abrir site oficial</string>
     <string name="settings_footer_tagline">StarNook • Encontre seu cantinho</string>
+
+    <!-- v3.5 Account Switcher, Global Location Picker & Professional Account -->
+    <string name="account_switcher_title">Trocar de conta</string>
+    <string name="account_switcher_add">Adicionar conta StarNook</string>
+    <string name="location_section_header">País e cidade</string>
+    <string name="location_use_gps_btn">Usar localização atual (GPS)</string>
+    <string name="location_detecting_gps">Detectando sua localização…</string>
+    <string name="location_gps_unavailable">Não foi possível detectar o local. Ative o GPS ou escolha manualmente.</string>
+    <string name="location_select_country">Selecionar país</string>
+    <string name="location_country_selected">País: %1$s</string>
+    <string name="location_city_input_label">Cidade</string>
+    <string name="location_city_input_hint">Digite qualquer cidade do mundo…</string>
+    <string name="location_search_country_hint">Buscar país ou cidade…</string>
+    <string name="location_use_custom_country">Usar "%1$s"</string>
+    <string name="settings_pro_title">Conta profissional</string>
+    <string name="settings_pro_sub">Mudar para Café, Restaurante ou Criador</string>
+    <string name="settings_pro_hero_title">Mudar para conta profissional</string>
+    <string name="settings_pro_hero_desc">Adicione fotos do espaço, horários, cardápio e preços para cafés e restaurantes — ou um selo de Criador.</string>
+    <string name="settings_pro_choose_type">Categoria da conta</string>
+    <string name="settings_pro_type_venue">Café / Restaurante</string>
+    <string name="settings_pro_type_creator">Criador de conteúdo</string>
+    <string name="settings_pro_badge_venue">Local Pro</string>
+    <string name="settings_pro_badge_creator">Criador</string>
+    <string name="settings_pro_venue_name_label">Nome do café ou restaurante</string>
+    <string name="settings_pro_address_label">Endereço</string>
+    <string name="settings_pro_hours_label">Horário de funcionamento</string>
+    <string name="settings_pro_phone_label">Telefone</string>
+    <string name="settings_pro_website_label">Site ou rede social</string>
+    <string name="settings_pro_photos_header">Galeria de fotos do local</string>
+    <string name="settings_pro_add_photos_btn">Adicionar fotos do local</string>
+    <string name="settings_pro_menu_header">Cardápio e preços</string>
+    <string name="settings_pro_menu_item_label">Prato ou bebida</string>
+    <string name="settings_pro_menu_price_label">Preço</string>
+    <string name="settings_pro_add_menu_btn">Adicionar</string>
+    <string name="settings_pro_creator_specialty_label">Especialidade do criador</string>
+    <string name="settings_pro_creator_coffee">Explorador de café</string>
+    <string name="settings_pro_creator_critic">Crítico gastronômico</string>
+    <string name="settings_pro_creator_guide">Guia da cidade</string>
+    <string name="settings_pro_creator_photo">Fotógrafo gastronômico</string>
+    <string name="settings_pro_save_btn">Salvar conta profissional</string>
+    <string name="settings_pro_saved_toast">Conta profissional atualizada</string>
+    <string name="settings_pro_switch_personal_btn">Voltar para conta pessoal</string>
+    <string name="settings_pro_switched_personal">Alterado para conta pessoal</string>
 </resources>

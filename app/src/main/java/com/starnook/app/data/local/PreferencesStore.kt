@@ -15,6 +15,8 @@ import com.starnook.app.domain.model.AuthProvider
 import com.starnook.app.domain.model.ImageQualityMode
 import com.starnook.app.domain.model.LinkedAccount
 import com.starnook.app.domain.model.PlaceCategory
+import com.starnook.app.domain.model.ProfessionalAccountType
+import com.starnook.app.domain.model.ProfessionalProfile
 import com.starnook.app.domain.model.ThemeMode
 import com.starnook.app.domain.model.UserPreferences
 import com.starnook.app.domain.model.ViolationReport
@@ -40,6 +42,7 @@ class PreferencesStore(private val context: Context) {
         val DISPLAY_NAME = stringPreferencesKey("display_name")
         val HANDLE = stringPreferencesKey("handle")
         val BIO = stringPreferencesKey("bio")
+        val HOME_COUNTRY = stringPreferencesKey("home_country")
         val HOME_CITY = stringPreferencesKey("home_city")
         val AVATAR_PATH = stringPreferencesKey("avatar_path")
         val PREFERRED_CATEGORIES = stringSetPreferencesKey("preferred_categories")
@@ -64,6 +67,7 @@ class PreferencesStore(private val context: Context) {
         val DATA_SAVER_MODE = booleanPreferencesKey("data_saver_mode")
         val BUSINESS_ACCOUNT_NAME = stringPreferencesKey("business_account_name")
         val BUSINESS_ACCOUNT_CITY = stringPreferencesKey("business_account_city")
+        val PROFESSIONAL_PROFILE = stringPreferencesKey("professional_profile")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -92,6 +96,7 @@ class PreferencesStore(private val context: Context) {
             mutable[Keys.DISPLAY_NAME] = updated.displayName
             mutable[Keys.HANDLE] = updated.handle
             mutable[Keys.BIO] = updated.bio
+            mutable[Keys.HOME_COUNTRY] = updated.homeCountry
             mutable[Keys.HOME_CITY] = updated.homeCity
             if (updated.avatarPath.isNullOrBlank()) {
                 mutable.remove(Keys.AVATAR_PATH)
@@ -128,6 +133,7 @@ class PreferencesStore(private val context: Context) {
             } else {
                 mutable[Keys.BUSINESS_ACCOUNT_CITY] = updated.businessAccountCity
             }
+            mutable[Keys.PROFESSIONAL_PROFILE] = json.encodeToString(updated.professionalProfile)
         }
     }
 
@@ -166,6 +172,21 @@ class PreferencesStore(private val context: Context) {
             ?.let { runCatching { json.decodeFromString<List<ViolationReport>>(it) }.getOrNull() }
             ?: emptyList()
 
+        val legacyBizName = prefs[Keys.BUSINESS_ACCOUNT_NAME]?.takeIf { it.isNotBlank() }
+        val legacyBizCity = prefs[Keys.BUSINESS_ACCOUNT_CITY]?.takeIf { it.isNotBlank() }
+        val professionalProfile = prefs[Keys.PROFESSIONAL_PROFILE]
+            ?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { json.decodeFromString<ProfessionalProfile>(it) }.getOrNull() }
+            ?: if (legacyBizName != null) {
+                ProfessionalProfile(
+                    accountType = ProfessionalAccountType.VENUE,
+                    businessName = legacyBizName,
+                    city = legacyBizCity ?: (prefs[Keys.HOME_CITY] ?: "Rabat"),
+                )
+            } else {
+                ProfessionalProfile()
+            }
+
         return UserPreferences(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             authProvider = authProvider,
@@ -177,6 +198,7 @@ class PreferencesStore(private val context: Context) {
             displayName = prefs[Keys.DISPLAY_NAME] ?: "Food Explorer",
             handle = prefs[Keys.HANDLE] ?: "@explorer",
             bio = prefs[Keys.BIO] ?: "Collecting favorite cafés, bakeries, and hidden tables.",
+            homeCountry = prefs[Keys.HOME_COUNTRY] ?: "",
             homeCity = prefs[Keys.HOME_CITY] ?: "Rabat",
             avatarPath = prefs[Keys.AVATAR_PATH]?.takeIf { it.isNotBlank() },
             preferredCategories = categories,
@@ -199,8 +221,9 @@ class PreferencesStore(private val context: Context) {
             mediaImageQuality = imageQualityMode,
             mediaAutoplay = prefs[Keys.MEDIA_AUTOPLAY] ?: true,
             dataSaverMode = prefs[Keys.DATA_SAVER_MODE] ?: false,
-            businessAccountName = prefs[Keys.BUSINESS_ACCOUNT_NAME]?.takeIf { it.isNotBlank() },
-            businessAccountCity = prefs[Keys.BUSINESS_ACCOUNT_CITY]?.takeIf { it.isNotBlank() },
+            businessAccountName = legacyBizName,
+            businessAccountCity = legacyBizCity,
+            professionalProfile = professionalProfile,
         )
     }
 }

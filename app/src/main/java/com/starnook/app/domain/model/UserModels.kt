@@ -17,6 +17,40 @@ enum class ImageQualityMode {
 }
 
 @Serializable
+enum class ProfessionalAccountType {
+    PERSONAL,
+    VENUE,
+    CREATOR,
+}
+
+@Serializable
+data class MenuItemEntry(
+    val id: String,
+    val name: String,
+    val price: String,
+    val currency: String = "USD",
+)
+
+@Serializable
+data class ProfessionalProfile(
+    val accountType: ProfessionalAccountType = ProfessionalAccountType.PERSONAL,
+    val businessName: String = "",
+    val category: PlaceCategory = PlaceCategory.CAFE,
+    val creatorSpecialty: String = "",
+    val country: String = "",
+    val city: String = "",
+    val address: String = "",
+    val openingHours: String = "",
+    val phone: String = "",
+    val website: String = "",
+    val venuePhotoPaths: List<String> = emptyList(),
+    val menuItems: List<MenuItemEntry> = emptyList(),
+) {
+    val isProfessional: Boolean
+        get() = accountType != ProfessionalAccountType.PERSONAL
+}
+
+@Serializable
 enum class AppLanguage(val languageTag: String?, val nativeLabel: String) {
     SYSTEM(null, "System"),
     ARABIC("ar", "العربية"),
@@ -71,6 +105,7 @@ data class UserPreferences(
     val displayName: String = "Food Explorer",
     val handle: String = "@explorer",
     val bio: String = "Collecting favorite cafés, bakeries, and hidden tables.",
+    val homeCountry: String = "",
     val homeCity: String = "Rabat",
     val avatarPath: String? = null,
     val preferredCategories: Set<PlaceCategory> = emptySet(),
@@ -95,6 +130,7 @@ data class UserPreferences(
     val dataSaverMode: Boolean = false,
     val businessAccountName: String? = null,
     val businessAccountCity: String? = null,
+    val professionalProfile: ProfessionalProfile = ProfessionalProfile(),
 ) {
     val isSignedIn: Boolean
         get() = authProvider != AuthProvider.GUEST

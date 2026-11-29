@@ -11,8 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +28,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -55,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.starnook.app.R
-import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.UserPreferences
 import com.starnook.app.ui.theme.BrandEmerald
@@ -64,9 +60,9 @@ import java.io.File
 /**
  * Instagram-inspired one-time profile completion prompt shown right after a user's
  * first account sign-in — lets them add a profile photo, refine their name/username,
- * and write a short bio, or skip for later.
+ * pick any country/city worldwide (or GPS), and write a short bio, or skip for later.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileSetupPromptSheet(
     preferences: UserPreferences,
@@ -86,6 +82,7 @@ fun ProfileSetupPromptSheet(
     var displayName by remember(preferences.displayName) { mutableStateOf(preferences.displayName) }
     var handle by remember(preferences.handle) { mutableStateOf(preferences.handle.removePrefix("@")) }
     var bio by remember(preferences.bio) { mutableStateOf("") }
+    var homeCountry by remember(preferences.homeCountry) { mutableStateOf(preferences.homeCountry) }
     var homeCity by remember(preferences.homeCity) { mutableStateOf(preferences.homeCity) }
     var avatarPath by remember(preferences.avatarPath) { mutableStateOf(preferences.avatarPath) }
     var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
@@ -248,18 +245,14 @@ fun ProfileSetupPromptSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                SeedDataLoader.moroccoCities.forEach { city ->
-                    FilterChip(
-                        selected = homeCity.equals(city.name, ignoreCase = true),
-                        onClick = { homeCity = city.name },
-                        label = { Text(city.name) },
-                    )
-                }
-            }
+            GlobalLocationPicker(
+                country = homeCountry,
+                city = homeCity,
+                onLocationChanged = { nextCountry, nextCity ->
+                    homeCountry = nextCountry
+                    homeCity = nextCity
+                },
+            )
 
             Spacer(Modifier.height(22.dp))
 

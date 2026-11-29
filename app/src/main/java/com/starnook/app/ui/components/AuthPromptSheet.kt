@@ -187,7 +187,7 @@ fun AuthPromptSheet(
 
     fun verifyEmailCode() {
         val challenge = activeChallenge ?: return
-        if (isWorking || codeInput.length < SandboxAuthVerificationManager.OTP_LENGTH) return
+        if (isWorking || codeInput.length !in 6..10) return
         isWorking = true
         errorMessage = null
         scope.launch {
@@ -703,10 +703,10 @@ fun AuthPromptSheet(
 
                             Spacer(Modifier.height(10.dp))
 
-                            // Perplexity-style compact centered 6-digit code box
+                            // Perplexity-style centered verification code box (supports 6 to 10-digit OTPs)
                             Box(
                                 modifier = Modifier
-                                    .width(168.dp)
+                                    .width(248.dp)
                                     .height(54.dp)
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
@@ -720,7 +720,7 @@ fun AuthPromptSheet(
                                 BasicTextField(
                                     value = codeInput,
                                     onValueChange = { raw ->
-                                        val digits = raw.filter { it.isDigit() }.take(SandboxAuthVerificationManager.OTP_LENGTH)
+                                        val digits = raw.filter { it.isDigit() }.take(10)
                                         codeInput = digits
                                         errorMessage = null
                                     },
@@ -734,7 +734,7 @@ fun AuthPromptSheet(
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        letterSpacing = 5.sp,
+                                        letterSpacing = 3.sp,
                                         textAlign = TextAlign.Center,
                                     ),
                                     cursorBrush = SolidColor(BrandEmerald),
@@ -742,10 +742,10 @@ fun AuthPromptSheet(
                                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                             if (codeInput.isEmpty()) {
                                                 Text(
-                                                    text = "123456",
+                                                    text = "••••••",
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                                                     fontSize = 18.sp,
-                                                    letterSpacing = 3.sp,
+                                                    letterSpacing = 4.sp,
                                                 )
                                             }
                                             inner()
@@ -816,7 +816,7 @@ fun AuthPromptSheet(
 
                             Button(
                                 onClick = { verifyEmailCode() },
-                                enabled = !isWorking && codeInput.length == SandboxAuthVerificationManager.OTP_LENGTH,
+                                enabled = !isWorking && codeInput.length in 6..10,
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.onBackground,

@@ -338,8 +338,14 @@ fun StarNookAppShell(
                             authPromptReason = context.getString(R.string.auth_reason_sign_in_providers)
                             pendingAuthAction = null
                         },
+                        onSwitchAccount = { account ->
+                            viewModel.switchAccount(account) {}
+                        },
                         onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
                         onCropAndSaveAvatar = viewModel::importCroppedAvatar,
+                        onUpdateHomeCountry = { country ->
+                            viewModel.updateSettingsPreferences(homeCountry = country)
+                        },
                         onUpdateProfile = viewModel::updateProfile,
                     )
                 }
@@ -565,6 +571,9 @@ fun StarNookAppShell(
                             authPromptReason = "Link or switch your verified starnook account"
                             pendingAuthAction = null
                         },
+                        onSwitchAccount = { account ->
+                            viewModel.switchAccount(account) {}
+                        },
                         onOpenSavedLists = {
                             navController.popBackStack()
                             navigateTopTab(Routes.LISTS)
@@ -572,7 +581,7 @@ fun StarNookAppShell(
                         onSignOut = viewModel::signOut,
                         onSetThemeMode = viewModel::setThemeMode,
                         onSetAppLanguage = viewModel::setAppLanguage,
-                        onUpdateSettingsPreferences = { isPrivate, showTaste, nearby, reactions, weekly, homeCity, cats ->
+                        onUpdateSettingsPreferences = { isPrivate, showTaste, nearby, reactions, weekly, homeCity, cats, homeCountry ->
                             viewModel.updateSettingsPreferences(
                                 isPrivateAccount = isPrivate,
                                 showTasteScoreOnProfile = showTaste,
@@ -581,10 +590,12 @@ fun StarNookAppShell(
                                 notifyWeeklyRecap = weekly,
                                 homeCity = homeCity,
                                 preferredCategories = cats,
+                                homeCountry = homeCountry,
                             )
                         },
                         onUpdateMediaAndDataSettings = viewModel::updateMediaAndDataSettings,
-                        onRegisterBusinessAccount = viewModel::registerBusinessAccount,
+                        onSaveProfessionalProfile = viewModel::saveProfessionalProfile,
+                        onImportPhoto = viewModel::importPhoto,
                         onSetTwoFactorEnabled = viewModel::setTwoFactorEnabled,
                         onUpdateLabsSettings = viewModel::updateLabsSettings,
                         onSubmitViolationReport = viewModel::submitViolationReport,

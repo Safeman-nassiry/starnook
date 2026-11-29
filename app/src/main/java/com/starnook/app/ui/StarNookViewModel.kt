@@ -779,6 +779,7 @@ class StarNookViewModel(
         notifyWeeklyRecap: Boolean? = null,
         homeCity: String? = null,
         preferredCategories: Set<PlaceCategory>? = null,
+        homeCountry: String? = null,
     ) {
         viewModelScope.launch(safeHandler) {
             repository.updatePrivacyAndNotificationSettings(
@@ -789,7 +790,18 @@ class StarNookViewModel(
                 notifyWeeklyRecap = notifyWeeklyRecap,
                 homeCity = homeCity,
                 preferredCategories = preferredCategories,
+                homeCountry = homeCountry,
             )
+        }
+    }
+
+    fun saveProfessionalProfile(
+        profile: com.starnook.app.domain.model.ProfessionalProfile,
+        onDone: () -> Unit = {},
+    ) {
+        viewModelScope.launch(safeHandler) {
+            repository.saveProfessionalProfile(profile)
+            onDone()
         }
     }
 

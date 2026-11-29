@@ -471,6 +471,7 @@ class StarNookRepository(
         notifyWeeklyRecap: Boolean? = null,
         homeCity: String? = null,
         preferredCategories: Set<PlaceCategory>? = null,
+        homeCountry: String? = null,
     ) {
         preferencesStore.update { current ->
             current.copy(
@@ -479,8 +480,31 @@ class StarNookRepository(
                 notifyNearbySpots = notifyNearbySpots ?: current.notifyNearbySpots,
                 notifyReactionsAndComments = notifyReactionsAndComments ?: current.notifyReactionsAndComments,
                 notifyWeeklyRecap = notifyWeeklyRecap ?: current.notifyWeeklyRecap,
+                homeCountry = homeCountry?.trim()?.take(60) ?: current.homeCountry,
                 homeCity = homeCity?.trim()?.take(48)?.ifEmpty { current.homeCity } ?: current.homeCity,
                 preferredCategories = preferredCategories ?: current.preferredCategories,
+            )
+        }
+    }
+
+    suspend fun saveProfessionalProfile(profile: com.starnook.app.domain.model.ProfessionalProfile) {
+        preferencesStore.update { current ->
+            val sanitized = profile.copy(
+                businessName = profile.businessName.trim().take(80),
+                creatorSpecialty = profile.creatorSpecialty.trim().take(60),
+                country = profile.country.trim().take(60),
+                city = profile.city.trim().take(48),
+                address = profile.address.trim().take(140),
+                openingHours = profile.openingHours.trim().take(120),
+                phone = profile.phone.trim().take(32),
+                website = profile.website.trim().take(140),
+                venuePhotoPaths = profile.venuePhotoPaths.take(10),
+                menuItems = profile.menuItems.take(40),
+            )
+            current.copy(
+                professionalProfile = sanitized,
+                businessAccountName = if (sanitized.isProfessional) sanitized.businessName.ifBlank { current.displayName } else null,
+                businessAccountCity = if (sanitized.isProfessional) sanitized.city.ifBlank { current.homeCity } else null,
             )
         }
     }
