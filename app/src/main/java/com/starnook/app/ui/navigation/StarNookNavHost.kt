@@ -282,6 +282,8 @@ fun StarNookAppShell(
                 composable(Routes.MAP) {
                     MapScreen(
                         state = state,
+                        savedViewport = viewModel.savedMapViewport,
+                        onSaveViewport = viewModel::saveMapViewport,
                         onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
                         onToggleSave = { placeId ->
                             requireAuth(context.getString(R.string.auth_reason_map_save)) {

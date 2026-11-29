@@ -30,20 +30,20 @@ class StarNookApplication : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context)
             .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { container.sharedHttpClient }))
+                add(OkHttpNetworkFetcherFactory(callFactory = { container.imageHttpClient }))
             }
             .memoryCache {
                 MemoryCache.Builder()
-                    .maxSizePercent(context, 0.15)
+                    .maxSizePercent(context, 0.25)
                     .build()
             }
             .diskCache {
                 DiskCache.Builder()
                     .directory(File(context.cacheDir, "image_cache").toOkioPath())
-                    .maxSizeBytes(50L * 1024L * 1024L)
+                    .maxSizeBytes(150L * 1024L * 1024L)
                     .build()
             }
-            .crossfade(true)
+            .crossfade(120)
             .build()
     }
 }

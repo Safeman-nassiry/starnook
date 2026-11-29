@@ -19,6 +19,8 @@ import com.starnook.app.data.sync.LocalOnlySyncGateway
 import com.starnook.app.data.sync.SupabaseCloudSyncGateway
 import com.starnook.app.notifications.StarNookNotificationManager
 import okhttp3.Cache
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -38,6 +40,33 @@ class StarNookAppContainer(context: Context) {
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(12, TimeUnit.SECONDS)
             .callTimeout(18, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Dedicated high-concurrency OkHttp client for venue photos so image loading never
+     * competes with API/map calls and Wikimedia Commons never throttles parallel thumbnails.
+     */
+    val imageHttpClient: OkHttpClient by lazy {
+        val dispatcher = Dispatcher().apply {
+            maxRequests = 64
+            maxRequestsPerHost = 12
+        }
+        val imageHttpCacheDir = File(appContext.cacheDir, "image_http_cache")
+        OkHttpClient.Builder()
+            .dispatcher(dispatcher)
+            .connectionPool(ConnectionPool(16, 5, TimeUnit.MINUTES))
+            .cache(Cache(imageHttpCacheDir, 40L * 1024L * 1024L))
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(14, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val req = chain.request().newBuilder()
+                    .header("User-Agent", "StarNook/3.8 (https://github.com/Safeman-nassiry/starnook; Android)")
+                    .header("Accept", "image/webp,image/jpeg,image/png,image/*;q=0.8")
+                    .build()
+                chain.proceed(req)
+            }
             .build()
     }
 

@@ -141,6 +141,15 @@ data class StarNookUiState(
     }
 }
 
+data class MapViewportState(
+    val latitude: Double,
+    val longitude: Double,
+    val zoom: Double,
+    val selectedCity: String,
+    val filterName: String = "ALL",
+    val selectedPlaceId: String? = null,
+)
+
 class StarNookViewModel(
     private val repository: StarNookRepository,
     private val cloudSyncGateway: CloudSyncGateway = LocalOnlySyncGateway(),
@@ -154,6 +163,14 @@ class StarNookViewModel(
     private val readyFlow = MutableStateFlow(false)
     private val liveSyncStateFlow = MutableStateFlow<Pair<Boolean, String?>>(false to null)
     private val syncedCityCache = Collections.synchronizedSet(mutableSetOf<String>())
+
+    @Volatile
+    var savedMapViewport: MapViewportState? = null
+        private set
+
+    fun saveMapViewport(viewport: MapViewportState) {
+        savedMapViewport = viewport
+    }
 
     private val safeHandler = errorTracker?.coroutineExceptionHandler ?: CoroutineExceptionHandler { _, _ -> }
 

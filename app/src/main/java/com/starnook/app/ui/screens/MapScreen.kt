@@ -70,9 +70,11 @@ import com.starnook.app.R
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.ThemeMode
+import com.starnook.app.ui.MapViewportState
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.components.PersonalScoreBadge
 import com.starnook.app.ui.components.PlaceArtworkBanner
+import com.starnook.app.ui.components.prefetchPlacePhotos
 import com.starnook.app.ui.i18n.localizedCategoryLabel
 import com.starnook.app.ui.location.LocationHelper
 import com.starnook.app.ui.location.rememberLifecycleAwareMapView
@@ -98,11 +100,13 @@ import org.maplibre.geojson.Point
 import kotlin.math.hypot
 
 private const val PLACES_SOURCE_ID = "starnook-places-source"
+private const val SAVED_PLACES_SOURCE_ID = "starnook-saved-places-source"
 private const val HEATMAP_SOURCE_ID = "starnook-heatmap-source"
 private const val HEATMAP_LAYER_ID = "starnook-heatmap-layer"
 private const val CLUSTERS_LAYER_ID = "starnook-clusters-layer"
 private const val CLUSTER_COUNT_LAYER_ID = "starnook-cluster-count-layer"
 private const val PLACES_LAYER_ID = "starnook-places-layer"
+private const val SAVED_PLACES_LAYER_ID = "starnook-saved-places-layer"
 private const val USER_LOCATION_SOURCE_ID = "starnook-user-location-source"
 private const val USER_LOCATION_HALO_LAYER_ID = "starnook-user-location-halo-layer"
 private const val USER_LOCATION_DOT_LAYER_ID = "starnook-user-location-dot-layer"
@@ -129,6 +133,8 @@ private val GLOBAL_MAP_CITIES = listOf(
 @Composable
 fun MapScreen(
     state: StarNookUiState,
+    savedViewport: MapViewportState? = null,
+    onSaveViewport: (MapViewportState) -> Unit = {},
     onOpenPlace: (String) -> Unit,
     onToggleSave: (String) -> Unit,
     onSyncLiveCity: (cityName: String, autoOnlyIfSparse: Boolean) -> Unit = { _, _ -> },
@@ -137,19 +143,30 @@ fun MapScreen(
     onDismissSyncMessage: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val displayDensity = context.resources.displayMetrics.density
     val darkTheme = when (state.preferences.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
 
-    var mapFilter by remember { mutableStateOf(MapFilter.ALL) }
-    var selectedCity by remember { mutableStateOf(state.preferences.homeCity) }
-    var selectedPlaceId by remember { mutableStateOf<String?>(null) }
-    var hasAutoSyncedGps by remember { mutableStateOf(false) }
+    var mapFilter by remember {
+        val restored = MapFilter.entries.firstOrNull { it.name == savedViewport?.filterName } ?: MapFilter.ALL
+        mutableStateOf(restored)
+    }
+    var selectedCity by remember { mutableStateOf(savedViewport?.selectedCity ?: state.preferences.homeCity) }
+    var selectedPlaceId by remember { mutableStateOf<String?>(savedViewport?.selectedPlaceId) }
+    var hasAutoSyncedGps by remember { mutableStateOf(savedViewport != null) }
 
     LaunchedEffect(selectedPlaceId) {
-        selectedPlaceId?.let(onEnrichPlace)
+        val id = selectedPlaceId ?: return@LaunchedEffect
+        onEnrichPlace(id)
+        // Immediately prefetch full hero image so tapping into PlaceDetail renders instantaneously
+        val place = state.placesById[id]
+        val heroUrl = place?.let { state.stateFor(it).primaryPhotoPath }
+        if (heroUrl != null) {
+            prefetchPlacePhotos(context, listOf(heroUrl), thumbnailMode = false)
+        }
     }
 
     val quickJumpCities = remember {
@@ -280,20 +297,27 @@ fun MapScreen(
             mapInstance = map
             map.uiSettings.isLogoEnabled = false
             map.uiSettings.isAttributionEnabled = false
-            val initialTarget = userLocation ?: run {
+            val initialLatLng: LatLng
+            val initialZoom: Double
+            if (savedViewport != null) {
+                initialLatLng = LatLng(savedViewport.latitude, savedViewport.longitude)
+                initialZoom = savedViewport.zoom
+            } else if (userLocation != null) {
+                initialLatLng = userLocation!!
+                initialZoom = 15.2
+            } else {
                 val cityPreset = SeedDataLoader.moroccoCities.firstOrNull {
                     it.name.equals(selectedCity, ignoreCase = true)
                 } ?: SeedDataLoader.moroccoCities.first()
-                LatLng(cityPreset.latitude, cityPreset.longitude)
+                initialLatLng = LatLng(cityPreset.latitude, cityPreset.longitude)
+                initialZoom = 12.5
             }
             map.moveCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    initialTarget,
-                    if (userLocation != null) 15.2 else 12.5,
-                ),
+                CameraUpdateFactory.newLatLngZoom(initialLatLng, initialZoom),
             )
             map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                 loadedStyle = style
+                MapMarkerIconFactory.ensureRegistered(style, displayDensity)
                 syncPlacesLayers(
                     style = style,
                     places = filteredPlaces,
@@ -302,12 +326,14 @@ fun MapScreen(
                     selectedPlaceId = selectedPlaceId,
                     commentsCountByPlaceId = commentsCountByPlaceId,
                     showHeatmap = showHeatmap,
+                    density = displayDensity,
                 )
                 syncUserLocationLayer(style, userLocation)
                 currentVisibleBounds = map.projection.visibleRegion.latLngBounds
                 currentCameraCenter = map.cameraPosition.target
                 if (LocationHelper.hasAnyLocationPermission(context)) {
-                    triggerLocateUser(centerCamera = userLocation == null)
+                    // Never yank camera away if the user is returning to a saved viewport position
+                    triggerLocateUser(centerCamera = savedViewport == null && userLocation == null)
                 }
             }
 
@@ -317,17 +343,44 @@ fun MapScreen(
                 }
             }
             map.addOnCameraIdleListener {
-                currentVisibleBounds = map.projection.visibleRegion.latLngBounds
-                currentCameraCenter = map.cameraPosition.target
+                val bounds = map.projection.visibleRegion.latLngBounds
+                val target = map.cameraPosition.target
+                currentVisibleBounds = bounds
+                currentCameraCenter = target
+                if (target != null) {
+                    onSaveViewport(
+                        MapViewportState(
+                            latitude = target.latitude,
+                            longitude = target.longitude,
+                            zoom = map.cameraPosition.zoom,
+                            selectedCity = selectedCity,
+                            filterName = mapFilter.name,
+                            selectedPlaceId = selectedPlaceId,
+                        ),
+                    )
+                }
             }
 
             map.addOnMapClickListener { clickedLatLng ->
                 val screenPoint = map.projection.toScreenLocation(clickedLatLng)
-                val pinHit = map.queryRenderedFeatures(screenPoint, PLACES_LAYER_ID)
+                // Always prioritize visible Saved pins, then regular category pins, then clusters
+                val pinHit = map.queryRenderedFeatures(screenPoint, SAVED_PLACES_LAYER_ID, PLACES_LAYER_ID)
                     .firstOrNull()
                     ?.getStringProperty("id")
                 if (pinHit != null) {
                     selectedPlaceId = pinHit
+                    map.cameraPosition.target?.let { target ->
+                        onSaveViewport(
+                            MapViewportState(
+                                latitude = target.latitude,
+                                longitude = target.longitude,
+                                zoom = map.cameraPosition.zoom,
+                                selectedCity = selectedCity,
+                                filterName = mapFilter.name,
+                                selectedPlaceId = pinHit,
+                            ),
+                        )
+                    }
                     return@addOnMapClickListener true
                 }
 
@@ -351,6 +404,19 @@ fun MapScreen(
         }
     }
 
+    // Proactively prefetch fast thumbnails for visible photo-bearing venues whenever camera settles
+    LaunchedEffect(currentVisibleBounds, filteredPlaces) {
+        val bounds = currentVisibleBounds ?: return@LaunchedEffect
+        val visiblePhotoUrls = filteredPlaces.asSequence()
+            .filter { bounds.contains(LatLng(it.latitude, it.longitude)) }
+            .mapNotNull { state.stateFor(it).primaryPhotoPath }
+            .take(14)
+            .toList()
+        if (visiblePhotoUrls.isNotEmpty()) {
+            prefetchPlacePhotos(context, visiblePhotoUrls, thumbnailMode = true)
+        }
+    }
+
     LaunchedEffect(
         loadedStyle,
         filteredPlaces,
@@ -370,6 +436,7 @@ fun MapScreen(
                 selectedPlaceId = selectedPlaceId,
                 commentsCountByPlaceId = commentsCountByPlaceId,
                 showHeatmap = showHeatmap,
+                density = displayDensity,
             )
             syncUserLocationLayer(style, userLocation)
         }
@@ -777,7 +844,23 @@ fun MapScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .clickable { onOpenPlace(selectedPlace.id) },
+                        .clickable {
+                            mapInstance?.cameraPosition?.let { cam ->
+                                cam.target?.let { t ->
+                                    onSaveViewport(
+                                        MapViewportState(
+                                            latitude = t.latitude,
+                                            longitude = t.longitude,
+                                            zoom = cam.zoom,
+                                            selectedCity = selectedCity,
+                                            filterName = mapFilter.name,
+                                            selectedPlaceId = selectedPlace.id,
+                                        ),
+                                    )
+                                }
+                            }
+                            onOpenPlace(selectedPlace.id)
+                        },
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -786,6 +869,7 @@ fun MapScreen(
                         PlaceArtworkBanner(
                             place = selectedPlace,
                             userPhotoPath = placeState.primaryPhotoPath,
+                            thumbnailMode = true,
                             modifier = Modifier
                                 .size(68.dp)
                                 .clip(RoundedCornerShape(14.dp)),
@@ -904,6 +988,7 @@ fun MapScreen(
                                             PlaceArtworkBanner(
                                                 place = place,
                                                 userPhotoPath = pState.primaryPhotoPath,
+                                                thumbnailMode = true,
                                                 modifier = Modifier
                                                     .size(54.dp)
                                                     .clip(RoundedCornerShape(10.dp)),
@@ -984,29 +1069,49 @@ private fun syncPlacesLayers(
     selectedPlaceId: String?,
     commentsCountByPlaceId: Map<String, Int>,
     showHeatmap: Boolean,
+    density: Float,
 ) {
-    val features = places.map { place ->
-        val pinColor = when {
-            place.id == selectedPlaceId -> "#06D6A0"
-            place.id in visitedIds -> "#06D6A0"
-            place.id in savedIds -> "#0C4137"
-            else -> "#FFC94D"
+    MapMarkerIconFactory.ensureRegistered(style, density)
+
+    val allFeatures = ArrayList<Feature>(places.size)
+    val savedOrSelectedFeatures = ArrayList<Feature>()
+
+    for (place in places) {
+        val isSelected = place.id == selectedPlaceId
+        val isSaved = place.id in savedIds
+        val isVisited = place.id in visitedIds
+        val iconId = MapMarkerIconFactory.iconIdFor(
+            category = place.category,
+            isSaved = isSaved,
+            isVisited = isVisited,
+            isSelected = isSelected,
+        )
+        val sortKey = when {
+            isSelected -> 300.0
+            isSaved -> 200.0
+            isVisited -> 100.0
+            else -> 10.0
         }
-        val selectedFlag = if (place.id == selectedPlaceId) 1 else 0
         val ratingWeight = (place.communityRating ?: 3.6) / 5.0
-        val activityBoost = (if (place.id in visitedIds) 0.35 else 0.0) +
-            (if (place.id in savedIds) 0.2 else 0.0) +
+        val activityBoost = (if (isVisited) 0.35 else 0.0) +
+            (if (isSaved) 0.2 else 0.0) +
             ((commentsCountByPlaceId[place.id] ?: 0) * 0.05)
         val heatWeight = (ratingWeight + activityBoost).coerceIn(0.2, 2.0)
 
-        Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).apply {
+        val feature = Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).apply {
             addStringProperty("id", place.id)
-            addStringProperty("color", pinColor)
-            addNumberProperty("selected", selectedFlag)
+            addStringProperty("iconId", iconId)
+            addNumberProperty("sortKey", sortKey)
+            addNumberProperty("selected", if (isSelected) 1 else 0)
             addNumberProperty("weight", heatWeight)
         }
+        allFeatures += feature
+        if (isSaved || isSelected) {
+            savedOrSelectedFeatures += feature
+        }
     }
-    val featureCollection = FeatureCollection.fromFeatures(features)
+    val featureCollection = FeatureCollection.fromFeatures(allFeatures)
+    val savedCollection = FeatureCollection.fromFeatures(savedOrSelectedFeatures)
 
     // 1. Unclustered source for HeatmapLayer
     val existingHeatSource = style.getSourceAs<GeoJsonSource>(HEATMAP_SOURCE_ID)
@@ -1063,8 +1168,8 @@ private fun syncPlacesLayers(
     } else {
         val clusterOptions = GeoJsonOptions()
             .withCluster(true)
-            .withClusterRadius(48)
-            .withClusterMaxZoom(14)
+            .withClusterRadius(46)
+            .withClusterMaxZoom(13)
         style.addSource(GeoJsonSource(PLACES_SOURCE_ID, featureCollection, clusterOptions))
     }
 
@@ -1110,28 +1215,41 @@ private fun syncPlacesLayers(
         style.addLayer(countLayer)
     }
 
+    // 3. Modern category teardrop SymbolLayer for unclustered venues
+    val pinIconScale = 1f / density.coerceIn(1.5f, 3.5f)
     if (style.getLayer(PLACES_LAYER_ID) == null) {
-        val unclusteredLayer = CircleLayer(PLACES_LAYER_ID, PLACES_SOURCE_ID)
+        val unclusteredLayer = SymbolLayer(PLACES_LAYER_ID, PLACES_SOURCE_ID)
             .withFilter(Expression.not(Expression.has("point_count")))
             .withProperties(
-                PropertyFactory.circleRadius(
-                    Expression.switchCase(
-                        Expression.eq(Expression.get("selected"), 1),
-                        Expression.literal(12f),
-                        Expression.literal(8.5f),
-                    ),
-                ),
-                PropertyFactory.circleColor(Expression.get("color")),
-                PropertyFactory.circleStrokeWidth(
-                    Expression.switchCase(
-                        Expression.eq(Expression.get("selected"), 1),
-                        Expression.literal(3.5f),
-                        Expression.literal(2f),
-                    ),
-                ),
-                PropertyFactory.circleStrokeColor("#FFFFFF"),
+                PropertyFactory.iconImage(Expression.get("iconId")),
+                PropertyFactory.iconSize(pinIconScale),
+                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.symbolSortKey(Expression.get("sortKey")),
             )
         style.addLayer(unclusteredLayer)
+    }
+
+    // 4. Dedicated unclustered Saved & Selected layer ABOVE clusters so saved places are ALWAYS visible on the map
+    val existingSavedSource = style.getSourceAs<GeoJsonSource>(SAVED_PLACES_SOURCE_ID)
+    if (existingSavedSource != null) {
+        existingSavedSource.setGeoJson(savedCollection)
+    } else {
+        style.addSource(GeoJsonSource(SAVED_PLACES_SOURCE_ID, savedCollection))
+    }
+
+    if (style.getLayer(SAVED_PLACES_LAYER_ID) == null) {
+        val savedLayer = SymbolLayer(SAVED_PLACES_LAYER_ID, SAVED_PLACES_SOURCE_ID)
+            .withProperties(
+                PropertyFactory.iconImage(Expression.get("iconId")),
+                PropertyFactory.iconSize(pinIconScale),
+                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.symbolSortKey(Expression.get("sortKey")),
+            )
+        style.addLayer(savedLayer)
     }
 }
 

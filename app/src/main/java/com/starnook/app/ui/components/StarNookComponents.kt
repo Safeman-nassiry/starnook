@@ -1,6 +1,17 @@
 package com.starnook.app.ui.components
 
+import android.content.Context
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,11 +71,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Precision
+import coil3.size.Size
 import com.starnook.app.R
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
@@ -95,21 +110,72 @@ fun StarNookBrandWordmark(
 fun isRemoteImageUrl(path: String?): Boolean =
     !path.isNullOrBlank() && (path.startsWith("https://", ignoreCase = true) || path.startsWith("http://", ignoreCase = true))
 
-@Composable
-fun rememberStarnookImageRequest(path: String): ImageRequest {
-    val context = LocalContext.current
-    return androidx.compose.runtime.remember(path) {
-        val builder = ImageRequest.Builder(context)
-            .data(if (isRemoteImageUrl(path)) path else File(path))
-            .crossfade(true)
-        if (isRemoteImageUrl(path)) {
-            builder.httpHeaders(
-                NetworkHeaders.Builder()
-                    .set("User-Agent", "starnook/1.0 (Android)")
-                    .build(),
-            )
+private val WIKIMEDIA_THUMB_SIZE_REGEX = Regex("""/(\d+)px-""")
+
+/**
+ * Downsizes Wikimedia Commons thumbnail URLs (e.g. 960px -> 400px) for compact cards/thumbnails
+ * so mobile downloads drop by ~70% and render almost instantly.
+ */
+fun optimizeImageUrl(path: String, thumbnailMode: Boolean): String {
+    if (!thumbnailMode || !isRemoteImageUrl(path)) return path
+    val lower = path.lowercase(Locale.US)
+    if (lower.contains("wikimedia.org/wikipedia/commons/thumb/")) {
+        return WIKIMEDIA_THUMB_SIZE_REGEX.replace(path, "/400px-")
+    }
+    return path
+}
+
+fun buildStarnookImageRequest(
+    context: Context,
+    path: String,
+    thumbnailMode: Boolean = false,
+): ImageRequest {
+    val resolvedUrl = optimizeImageUrl(path, thumbnailMode)
+    val builder = ImageRequest.Builder(context)
+        .data(if (isRemoteImageUrl(resolvedUrl)) resolvedUrl else File(path))
+        .memoryCachePolicy(CachePolicy.ENABLED)
+        .diskCachePolicy(CachePolicy.ENABLED)
+        .precision(Precision.INEXACT)
+        .crossfade(120)
+    if (thumbnailMode) {
+        builder.size(Size(420, 420))
+    } else {
+        builder.size(Size(1080, 1080))
+    }
+    if (isRemoteImageUrl(resolvedUrl)) {
+        builder.httpHeaders(
+            NetworkHeaders.Builder()
+                .set("User-Agent", "StarNook/3.8 (https://github.com/Safeman-nassiry/starnook; Android)")
+                .build(),
+        )
+    }
+    return builder.build()
+}
+
+fun prefetchPlacePhotos(
+    context: Context,
+    photoUrls: List<String>,
+    thumbnailMode: Boolean = true,
+) {
+    if (photoUrls.isEmpty()) return
+    val loader = SingletonImageLoader.get(context)
+    photoUrls.asSequence()
+        .filter { isRemoteImageUrl(it) }
+        .distinct()
+        .take(16)
+        .forEach { url ->
+            loader.enqueue(buildStarnookImageRequest(context, url, thumbnailMode = thumbnailMode))
         }
-        builder.build()
+}
+
+@Composable
+fun rememberStarnookImageRequest(
+    path: String,
+    thumbnailMode: Boolean = false,
+): ImageRequest {
+    val context = LocalContext.current
+    return remember(path, thumbnailMode) {
+        buildStarnookImageRequest(context, path, thumbnailMode = thumbnailMode)
     }
 }
 
@@ -157,6 +223,7 @@ fun PlaceArtworkBanner(
     place: Place,
     userPhotoPath: String?,
     modifier: Modifier = Modifier,
+    thumbnailMode: Boolean = false,
 ) {
     val baseColor = Color(place.accentColorHex.toInt())
     val darker = Color(
@@ -176,15 +243,45 @@ fun PlaceArtworkBanner(
         val hasRemote = isRemoteImageUrl(userPhotoPath)
         val bundledRes = FeaturedExperienceFeed.fallbackDrawableFor(place)
         if (hasLocal || hasRemote) {
+            var isLoadingRemote by remember(userPhotoPath) { mutableStateOf(hasRemote) }
             val fallbackPainter = bundledRes?.let { painterResource(id = it) }
             AsyncImage(
-                model = rememberStarnookImageRequest(userPhotoPath!!),
+                model = rememberStarnookImageRequest(userPhotoPath!!, thumbnailMode = thumbnailMode),
                 contentDescription = place.name,
                 contentScale = ContentScale.Crop,
                 placeholder = fallbackPainter,
                 error = fallbackPainter,
+                onSuccess = { isLoadingRemote = false },
+                onError = { isLoadingRemote = false },
                 modifier = Modifier.fillMaxSize(),
             )
+            if (isLoadingRemote && fallbackPainter == null) {
+                val shimmer = rememberInfiniteTransition(label = "photoShimmer")
+                val shift by shimmer.animateFloat(
+                    initialValue = -200f,
+                    targetValue = 600f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 950, easing = LinearEasing),
+                        repeatMode = RepeatMode.Restart,
+                    ),
+                    label = "shimmerShift",
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.04f),
+                                    Color.White.copy(alpha = 0.22f),
+                                    Color.White.copy(alpha = 0.04f),
+                                ),
+                                start = Offset(shift, 0f),
+                                end = Offset(shift + 220f, 220f),
+                            ),
+                        ),
+                )
+            }
         } else if (bundledRes != null) {
             Image(
                 painter = painterResource(id = bundledRes),

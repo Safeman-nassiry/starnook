@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.rounded.Star
 import com.starnook.app.ui.components.PlaceArtworkBanner
+import com.starnook.app.ui.components.prefetchPlacePhotos
 import com.starnook.app.ui.theme.SuperstarGold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -172,6 +173,15 @@ fun DiscoverScreen(
 
     val pagedFeedPlaces = remember(orderedFeedPlaces, visibleFeedCount) {
         orderedFeedPlaces.take(visibleFeedCount)
+    }
+
+    // Proactively prefetch top visible feed photos into Coil RAM + disk cache
+    val discoverContext = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(pagedFeedPlaces) {
+        val urls = pagedFeedPlaces
+            .mapNotNull { state.stateFor(it).primaryPhotoPath }
+            .take(16)
+        prefetchPlacePhotos(discoverContext, urls, thumbnailMode = false)
     }
 
     val commentsByPlaceId = remember(state.comments, state.preferences.blockedHandles) {
