@@ -39,8 +39,8 @@ android {
         applicationId = "com.starnook.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "3.5.1"
+        versionCode = 10
+        versionName = "3.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -48,6 +48,7 @@ android {
         buildConfigField("String", "SUPABASE_ANON_KEY", resolveOptionalConfig("SUPABASE_ANON_KEY").asBuildConfigString())
         buildConfigField("String", "SENTRY_DSN", resolveOptionalConfig("SENTRY_DSN").asBuildConfigString())
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", resolveOptionalConfig("GOOGLE_WEB_CLIENT_ID").asBuildConfigString())
+        buildConfigField("String", "FOURSQUARE_API_KEY", resolveOptionalConfig("FOURSQUARE_API_KEY").asBuildConfigString())
     }
 
     androidResources {

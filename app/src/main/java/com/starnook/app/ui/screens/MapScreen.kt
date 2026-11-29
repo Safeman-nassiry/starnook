@@ -113,6 +113,19 @@ private enum class MapFilter(val labelRes: Int) {
     VISITED(R.string.map_filter_visited),
 }
 
+private data class MapCityQuickJump(val name: String, val latitude: Double, val longitude: Double)
+
+private val GLOBAL_MAP_CITIES = listOf(
+    MapCityQuickJump("Paris", 48.8566, 2.3522),
+    MapCityQuickJump("London", 51.5072, -0.1276),
+    MapCityQuickJump("New York", 40.7128, -74.0060),
+    MapCityQuickJump("Tokyo", 35.6762, 139.6503),
+    MapCityQuickJump("Istanbul", 41.0082, 28.9784),
+    MapCityQuickJump("Lisbon", 38.7223, -9.1393),
+    MapCityQuickJump("Barcelona", 41.3874, 2.1686),
+    MapCityQuickJump("Dubai", 25.2048, 55.2708),
+)
+
 @Composable
 fun MapScreen(
     state: StarNookUiState,
@@ -120,6 +133,7 @@ fun MapScreen(
     onToggleSave: (String) -> Unit,
     onSyncLiveCity: (cityName: String, autoOnlyIfSparse: Boolean) -> Unit = { _, _ -> },
     onSyncLiveArea: (lat: Double, lng: Double, cityHint: String) -> Unit = { _, _, _ -> },
+    onEnrichPlace: (String) -> Unit = {},
     onDismissSyncMessage: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -132,6 +146,16 @@ fun MapScreen(
     var mapFilter by remember { mutableStateOf(MapFilter.ALL) }
     var selectedCity by remember { mutableStateOf(state.preferences.homeCity) }
     var selectedPlaceId by remember { mutableStateOf<String?>(null) }
+    var hasAutoSyncedGps by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedPlaceId) {
+        selectedPlaceId?.let(onEnrichPlace)
+    }
+
+    val quickJumpCities = remember {
+        (SeedDataLoader.moroccoCities.map { MapCityQuickJump(it.name, it.latitude, it.longitude) } + GLOBAL_MAP_CITIES)
+            .distinctBy { it.name.lowercase() }
+    }
     var showHeatmap by remember(state.preferences.labsMapHeatmapPreview) {
         mutableStateOf(state.preferences.labsMapHeatmapPreview)
     }
@@ -209,6 +233,10 @@ fun MapScreen(
                 loadedStyle?.let { syncUserLocationLayer(it, latLng) }
                 if (centerCamera) {
                     mapInstance?.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15.6))
+                }
+                if (!hasAutoSyncedGps) {
+                    hasAutoSyncedGps = true
+                    onSyncLiveArea(latLng.latitude, latLng.longitude, selectedCity)
                 }
             },
             onGpsDisabled = {
@@ -512,7 +540,7 @@ fun MapScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(SeedDataLoader.moroccoCities) { city ->
+                items(quickJumpCities) { city ->
                     FilterChip(
                         selected = selectedCity.equals(city.name, ignoreCase = true),
                         colors = mapChipColors,
@@ -525,10 +553,10 @@ fun MapScreen(
                             mapInstance?.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
                                     LatLng(city.latitude, city.longitude),
-                                    12.5,
+                                    13.0,
                                 ),
                             )
-                            onSyncLiveCity(city.name, true)
+                            onSyncLiveArea(city.latitude, city.longitude, city.name)
                         },
                         label = { Text(city.name) },
                     )

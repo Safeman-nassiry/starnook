@@ -74,6 +74,14 @@ class StarNookAppContainer(context: Context) {
         )
     }
 
+    val placeEnrichmentService: com.starnook.app.data.remote.PlaceEnrichmentService by lazy {
+        com.starnook.app.data.remote.PlaceEnrichmentService(
+            httpClient = sharedHttpClient,
+            foursquareApiKey = BuildConfig.FOURSQUARE_API_KEY,
+            errorTracker = errorTracker,
+        )
+    }
+
     private val isSupabaseConfigured: Boolean
         get() = BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_ANON_KEY.isNotBlank()
 
@@ -119,6 +127,7 @@ class StarNookAppContainer(context: Context) {
             preferencesStore = preferencesStore,
             imageStorage = imageStorageManager,
             liveDiscoveryService = liveDiscoveryService,
+            placeEnrichmentService = placeEnrichmentService,
             rateLimiter = rateLimiter,
             errorTracker = errorTracker,
         )

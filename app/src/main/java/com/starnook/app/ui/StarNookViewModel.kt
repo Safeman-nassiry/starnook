@@ -652,16 +652,34 @@ class StarNookViewModel(
         }
     }
 
+    private val enrichedPlaceIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    fun enrichPlaceIfNeeded(placeId: String) {
+        if (placeId.isBlank() || !enrichedPlaceIds.add(placeId)) return
+        viewModelScope.launch(safeHandler) {
+            repository.enrichPlace(placeId)
+        }
+    }
+
     fun syncLivePlacesForCity(cityName: String, autoOnlyIfSparse: Boolean = false) {
-        val preset = SeedDataLoader.moroccoCities.firstOrNull {
-            it.name.equals(cityName, ignoreCase = true)
-        } ?: return
-        val normalized = preset.name.lowercase()
+        val cleanCity = cityName.trim()
+        if (cleanCity.isBlank()) return
+        val normalized = cleanCity.lowercase()
         if (autoOnlyIfSparse) {
-            val localCount = uiState.value.places.count { it.city.equals(preset.name, ignoreCase = true) }
+            val localCount = uiState.value.places.count { it.city.equals(cleanCity, ignoreCase = true) }
             if (localCount >= 14 || normalized in syncedCityCache) return
         }
-        syncLivePlacesForArea(preset.latitude, preset.longitude, preset.name, radiusMeters = 4500, cityCacheKey = normalized)
+        val preset = SeedDataLoader.moroccoCities.firstOrNull {
+            it.name.equals(cleanCity, ignoreCase = true)
+        }
+        if (preset != null) {
+            syncLivePlacesForArea(preset.latitude, preset.longitude, preset.name, radiusMeters = 4500, cityCacheKey = normalized)
+        } else {
+            viewModelScope.launch(safeHandler) {
+                val coords = repository.geocodeCityCenter(cleanCity) ?: return@launch
+                syncLivePlacesForArea(coords.first, coords.second, cleanCity, radiusMeters = 4500, cityCacheKey = normalized)
+            }
+        }
     }
 
     fun syncLivePlacesForArea(
@@ -681,10 +699,17 @@ class StarNookViewModel(
                     cloudAdded = placesAdded
                 }
             }
-            val res = repository.syncLivePlacesAround(latitude, longitude, cityHint, radiusMeters)
+            val res = repository.syncLivePlacesAroundWithDetails(latitude, longitude, cityHint, radiusMeters)
             val msg = res.fold(
-                onSuccess = { added ->
+                onSuccess = { (added, candidateIds) ->
                     if (cityCacheKey != null) syncedCityCache += cityCacheKey
+                    // Enrich photos & ratings for top map venues asynchronously in the background
+                    val toEnrich = candidateIds.filter { enrichedPlaceIds.add(it) }.take(8)
+                    if (toEnrich.isNotEmpty()) {
+                        viewModelScope.launch(safeHandler) {
+                            repository.enrichPlacesBatch(toEnrich)
+                        }
+                    }
                     val totalAdded = added + cloudAdded
                     if (totalAdded > 0) "Added $totalAdded live spots" else "Area is up to date"
                 },

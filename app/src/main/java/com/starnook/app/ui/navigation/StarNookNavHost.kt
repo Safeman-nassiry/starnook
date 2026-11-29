@@ -294,6 +294,7 @@ fun StarNookAppShell(
                         onSyncLiveArea = { lat, lng, city ->
                             viewModel.syncLivePlacesForArea(lat, lng, city)
                         },
+                        onEnrichPlace = viewModel::enrichPlaceIfNeeded,
                         onDismissSyncMessage = viewModel::clearLiveSyncMessage,
                     )
                 }
@@ -446,6 +447,7 @@ fun StarNookAppShell(
                     val placeId = entry.arguments?.getString("placeId").orEmpty()
                     LaunchedEffect(placeId) {
                         viewModel.refreshPlaceCommentsFromCloud(placeId)
+                        viewModel.enrichPlaceIfNeeded(placeId)
                     }
                     PlaceDetailScreen(
                         placeId = placeId,

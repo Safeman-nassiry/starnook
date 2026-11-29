@@ -66,6 +66,7 @@ class StarNookRepository(
     private val preferencesStore: PreferencesStore,
     private val imageStorage: ImageStorageManager,
     private val liveDiscoveryService: LivePlaceDiscoveryService = LivePlaceDiscoveryService(),
+    private val placeEnrichmentService: com.starnook.app.data.remote.PlaceEnrichmentService = com.starnook.app.data.remote.PlaceEnrichmentService(),
     private val rateLimiter: SlidingWindowRateLimiter = SlidingWindowRateLimiter(),
     private val errorTracker: ErrorTracker? = null,
 ) {
@@ -489,12 +490,22 @@ class StarNookRepository(
         }
     }
 
+    suspend fun geocodeCityCenter(cityName: String): Pair<Double, Double>? =
+        liveDiscoveryService.geocodeCityCenter(cityName)
+
     suspend fun syncLivePlacesAround(
         latitude: Double,
         longitude: Double,
         cityHint: String,
         radiusMeters: Int = 3500,
-    ): Result<Int> {
+    ): Result<Int> = syncLivePlacesAroundWithDetails(latitude, longitude, cityHint, radiusMeters).map { it.first }
+
+    suspend fun syncLivePlacesAroundWithDetails(
+        latitude: Double,
+        longitude: Double,
+        cityHint: String,
+        radiusMeters: Int = 3500,
+    ): Result<Pair<Int, List<String>>> {
         val fetched = liveDiscoveryService.fetchPlacesAround(
             latitude = latitude,
             longitude = longitude,
@@ -503,11 +514,65 @@ class StarNookRepository(
         )
         return fetched.map { places ->
             if (places.isEmpty()) {
-                0
+                0 to emptyList()
             } else {
                 // Single batch INSERT OR IGNORE; rowId == -1L means already present (zero N+1 SELECTs)
                 val insertedRowIds = placeDao.insertMissingPlaces(places.map { PlaceEntity.fromDomain(it) })
-                insertedRowIds.count { it != -1L }
+                val addedCount = insertedRowIds.count { it != -1L }
+                // Prioritize venues with websites or missing photos for immediate background enrichment
+                val enrichCandidates = places
+                    .filter { it.photoPaths.isEmpty() || it.communityRating == null }
+                    .sortedByDescending { if (!it.website.isNullOrBlank()) 2 else 1 }
+                    .map { it.id }
+                addedCount to enrichCandidates
+            }
+        }
+    }
+
+    suspend fun enrichPlace(placeId: String): Boolean = withContext(Dispatchers.IO) {
+        val existingEntity = placeDao.getPlaceById(placeId) ?: return@withContext false
+        val place = existingEntity.toDomain()
+        // Skip already-rich user-created places
+        if (place.source == PlaceSource.USER_ADDED && place.photoPaths.isNotEmpty()) return@withContext false
+        if (place.photoPaths.isNotEmpty() && place.communityRating != null && !place.openingHours.isNullOrBlank()) {
+            return@withContext false
+        }
+        val patch = placeEnrichmentService.enrichPlace(place)
+        if (!patch.hasUsefulData) return@withContext false
+
+        val mergedPhotos = (place.photoPaths + patch.photoUrls).distinct().take(6)
+        val mergedRating = place.communityRating ?: patch.communityRating
+        val mergedReviewCount = if (place.communityRating == null && patch.communityRating != null) {
+            patch.communityReviewCount ?: place.communityReviewCount
+        } else {
+            place.communityReviewCount
+        }
+        val mergedRatingSource = if (place.communityRating == null && patch.communityRating != null) {
+            patch.ratingSource ?: place.ratingSource
+        } else {
+            place.ratingSource
+        }
+
+        val updated = place.copy(
+            photoPaths = mergedPhotos,
+            communityRating = mergedRating,
+            communityReviewCount = mergedReviewCount,
+            ratingSource = mergedRatingSource,
+            website = place.website ?: patch.website,
+            phone = place.phone ?: patch.phone,
+            openingHours = place.openingHours ?: patch.openingHours,
+            description = if (place.description.length < 48 && !patch.description.isNullOrBlank()) patch.description else place.description,
+            priceTier = patch.priceTier ?: place.priceTier,
+        )
+        placeDao.upsertPlace(PlaceEntity.fromDomain(updated))
+        true
+    }
+
+    suspend fun enrichPlacesBatch(placeIds: List<String>) = withContext(Dispatchers.IO) {
+        // Bounded concurrency (chunked by 3) so network & battery stay polite
+        placeIds.distinct().take(12).chunked(3).forEach { chunk ->
+            chunk.forEach { id ->
+                runCatching { enrichPlace(id) }
             }
         }
     }
@@ -518,12 +583,18 @@ class StarNookRepository(
     ): Result<Int> {
         val preset = SeedDataLoader.moroccoCities.firstOrNull {
             it.name.equals(cityHint, ignoreCase = true)
-        } ?: SeedDataLoader.moroccoCities.first()
+        }
+        val coords = if (preset != null) {
+            preset.latitude to preset.longitude
+        } else {
+            liveDiscoveryService.geocodeCityCenter(cityHint)
+                ?: (SeedDataLoader.moroccoCities.first().latitude to SeedDataLoader.moroccoCities.first().longitude)
+        }
         val fetched = liveDiscoveryService.searchPlacesOnline(
             queryText = query,
-            centerLatitude = preset.latitude,
-            centerLongitude = preset.longitude,
-            cityHint = preset.name,
+            centerLatitude = coords.first,
+            centerLongitude = coords.second,
+            cityHint = cityHint.ifBlank { preset?.name ?: "World" },
         )
         return fetched.map { places ->
             if (places.isEmpty()) {

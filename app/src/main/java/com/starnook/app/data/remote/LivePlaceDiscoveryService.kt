@@ -29,22 +29,20 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Discovers real cafés, restaurants, bakeries, dessert shops, and rooftop lounges
- * across Morocco using Komoot Photon OSM GeoJSON search with automatic fallback to
- * OpenStreetMap Overpass API.
- *
- * Production hardening:
- * - Uses pooled OkHttpClient with bounded timeouts and max 2 MB payload guard.
- * - Parallelizes Photon topic fetches instead of sequential blocking calls.
- * - Escapes Overpass regex metacharacters to prevent regex injection / ReDoS.
- * - Enforces rate limiting, daily quota caps, and short-TTL response caching.
+ * WORLDWIDE using multi-mirror OpenStreetMap Overpass API (rich tags: hours, phone,
+ * website, cuisines, images, wikimedia_commons, wikidata, panoramax) with automatic
+ * failover to Komoot Photon GeoJSON search.
  */
 class LivePlaceDiscoveryService(
     private val endpointUrl: String = "https://overpass-api.de/api/interpreter",
+    private val fallbackOverpassUrls: List<String> = listOf(
+        "https://overpass.kumi.systems/api/interpreter",
+    ),
     private val photonBaseUrl: String = "https://photon.komoot.io/api/",
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(6, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .callTimeout(14, TimeUnit.SECONDS)
+        .readTimeout(12, TimeUnit.SECONDS)
+        .callTimeout(15, TimeUnit.SECONDS)
         .build(),
     private val rateLimiter: SlidingWindowRateLimiter = SlidingWindowRateLimiter(),
     private val quotaGuard: CostAndQuotaGuard? = null,
@@ -56,18 +54,44 @@ class LivePlaceDiscoveryService(
     private data class CacheEntry(val places: List<Place>, val expiresAtEpochMs: Long)
     private val responseCache = ConcurrentHashMap<String, CacheEntry>()
 
+    suspend fun geocodeCityCenter(cityName: String): Pair<Double, Double>? = withContext(Dispatchers.IO) {
+        val clean = sanitizeSearchInput(cityName)
+        if (clean.isBlank()) return@withContext null
+        runCatching {
+            val encoded = URLEncoder.encode(clean, "UTF-8")
+            val req = Request.Builder()
+                .url("${photonBaseUrl}?q=$encoded&limit=1")
+                .get()
+                .header("Accept", "application/json")
+                .header("User-Agent", "StarNookApp/3.6 (https://safeman-nassiry.github.io/starnook/)")
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                val raw = readBoundedBody(resp)
+                val coords = json.parseToJsonElement(raw).jsonObject["features"]?.jsonArray
+                    ?.firstOrNull()?.jsonObject
+                    ?.get("geometry")?.jsonObject
+                    ?.get("coordinates")?.jsonArray ?: return@use null
+                if (coords.size < 2) return@use null
+                val lon = coords[0].jsonPrimitive.doubleOrNull ?: return@use null
+                val lat = coords[1].jsonPrimitive.doubleOrNull ?: return@use null
+                if (lat in -90.0..90.0 && lon in -180.0..180.0) lat to lon else null
+            }
+        }.getOrNull()
+    }
+
     suspend fun fetchPlacesAround(
         latitude: Double,
         longitude: Double,
         radiusMeters: Int = 3500,
         cityHint: String,
-        limit: Int = 32,
+        limit: Int = 60,
     ): Result<List<Place>> = withContext(Dispatchers.IO) {
         if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
             return@withContext Result.failure(IllegalArgumentException("Invalid coordinates"))
         }
         val clampedRadius = radiusMeters.coerceIn(800, 12_000)
-        val clampedLimit = limit.coerceIn(1, 50)
+        val clampedLimit = limit.coerceIn(1, 80)
         val cacheKey = "around:${String.format(Locale.US, "%.3f,%.3f", latitude, longitude)}:$clampedRadius:$cityHint"
         responseCache[cacheKey]?.takeIf { it.expiresAtEpochMs > timeProvider() }?.let {
             return@withContext Result.success(it.places)
@@ -84,6 +108,27 @@ class LivePlaceDiscoveryService(
             return@withContext Result.failure(RateLimitedException("Daily live discovery quota reached"))
         }
 
+        // 1. Overpass FIRST (returns rich OSM tags: hours, phone, website, cuisines, images, wikimedia_commons, wikidata, panoramax)
+        val lat = String.format(Locale.US, "%.5f", latitude)
+        val lon = String.format(Locale.US, "%.5f", longitude)
+        val query = """
+            [out:json][timeout:12];
+            (
+              node["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"](around:$clampedRadius,$lat,$lon);
+              way["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"](around:$clampedRadius,$lat,$lon);
+              node["shop"~"^(bakery|pastry|coffee|confectionery)$"]["name"](around:$clampedRadius,$lat,$lon);
+            );
+            out center tags $clampedLimit;
+        """.trimIndent()
+
+        val overpassResult = executeOverpassWithFailover(query, cityHint)
+        if (overpassResult.isSuccess && !overpassResult.getOrNull().isNullOrEmpty()) {
+            val places = prioritizeRichestPlaces(overpassResult.getOrThrow()).take(clampedLimit)
+            cacheResult(cacheKey, places)
+            return@withContext Result.success(places)
+        }
+
+        // 2. Fallback to Komoot Photon (works worldwide, fast CDN)
         val photonResult = fetchPhotonAround(
             latitude = latitude,
             longitude = longitude,
@@ -96,20 +141,7 @@ class LivePlaceDiscoveryService(
             return@withContext Result.success(places)
         }
 
-        val lat = String.format(Locale.US, "%.5f", latitude)
-        val lon = String.format(Locale.US, "%.5f", longitude)
-        val query = """
-            [out:json][timeout:10];
-            (
-              node["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"](around:$clampedRadius,$lat,$lon);
-              way["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"](around:$clampedRadius,$lat,$lon);
-              node["shop"~"^(bakery|pastry|coffee|confectionery)$"]["name"](around:$clampedRadius,$lat,$lon);
-            );
-            out center tags $clampedLimit;
-        """.trimIndent()
-        executeOverpassQuery(query, cityHint).onSuccess { places ->
-            if (places.isNotEmpty()) cacheResult(cacheKey, places)
-        }
+        overpassResult
     }
 
     suspend fun searchPlacesOnline(
@@ -117,14 +149,14 @@ class LivePlaceDiscoveryService(
         centerLatitude: Double,
         centerLongitude: Double,
         cityHint: String,
-        limit: Int = 24,
+        limit: Int = 30,
     ): Result<List<Place>> = withContext(Dispatchers.IO) {
         val sanitized = sanitizeSearchInput(queryText)
         if (sanitized.isBlank()) return@withContext Result.success(emptyList())
         if (centerLatitude !in -90.0..90.0 || centerLongitude !in -180.0..180.0) {
             return@withContext Result.failure(IllegalArgumentException("Invalid coordinates"))
         }
-        val clampedLimit = limit.coerceIn(1, 40)
+        val clampedLimit = limit.coerceIn(1, 50)
         val cacheKey = "search:${sanitized.lowercase()}:$cityHint"
         responseCache[cacheKey]?.takeIf { it.expiresAtEpochMs > timeProvider() }?.let {
             return@withContext Result.success(it.places)
@@ -158,7 +190,7 @@ class LivePlaceDiscoveryService(
         val lon = String.format(Locale.US, "%.5f", centerLongitude)
         val regexSafe = escapeOverpassRegexLiteral(sanitized)
         val query = """
-            [out:json][timeout:10];
+            [out:json][timeout:12];
             (
               node["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"~"$regexSafe",i](around:45000,$lat,$lon);
               way["amenity"~"^(cafe|restaurant|bakery|fast_food|ice_cream|bar|tea)$"]["name"~"$regexSafe",i](around:45000,$lat,$lon);
@@ -166,10 +198,22 @@ class LivePlaceDiscoveryService(
             );
             out center tags $clampedLimit;
         """.trimIndent()
-        executeOverpassQuery(query, cityHint).onSuccess { places ->
+        executeOverpassWithFailover(query, cityHint).onSuccess { places ->
             if (places.isNotEmpty()) cacheResult(cacheKey, places)
         }
     }
+
+    private fun prioritizeRichestPlaces(places: List<Place>): List<Place> =
+        places.sortedByDescending { p ->
+            var score = 0
+            if (p.photoPaths.isNotEmpty()) score += 50
+            if (p.communityRating != null) score += 25
+            if (!p.website.isNullOrBlank()) score += 15
+            if (!p.openingHours.isNullOrBlank()) score += 10
+            if (!p.phone.isNullOrBlank()) score += 6
+            if (p.cuisines.isNotEmpty()) score += 4
+            score
+        }
 
     private fun cacheResult(key: String, places: List<Place>) {
         if (responseCache.size > 64) {
@@ -179,16 +223,33 @@ class LivePlaceDiscoveryService(
         responseCache[key] = CacheEntry(places = places, expiresAtEpochMs = timeProvider() + CACHE_TTL_MS)
     }
 
-    private fun executeOverpassQuery(overpassQl: String, defaultCity: String): Result<List<Place>> {
+    private fun executeOverpassWithFailover(overpassQl: String, defaultCity: String): Result<List<Place>> {
+        val mirrors = buildList {
+            add(endpointUrl)
+            // Only use public fallback mirrors when endpointUrl is the production Overpass host
+            if (endpointUrl.startsWith("https://")) {
+                fallbackOverpassUrls.forEach { if (it != endpointUrl) add(it) }
+            }
+        }
+        var lastResult: Result<List<Place>> = Result.failure(IllegalStateException("No Overpass endpoint available"))
+        for (mirrorUrl in mirrors) {
+            val res = executeOverpassQuery(mirrorUrl, overpassQl, defaultCity)
+            if (res.isSuccess) return res
+            lastResult = res
+        }
+        return lastResult
+    }
+
+    private fun executeOverpassQuery(url: String, overpassQl: String, defaultCity: String): Result<List<Place>> {
         return runCatching {
             val body = FormBody.Builder()
                 .add("data", overpassQl)
                 .build()
             val req = Request.Builder()
-                .url(endpointUrl)
+                .url(url)
                 .post(body)
                 .header("Accept", "application/json")
-                .header("User-Agent", "StarNookApp/2.0 (https://starnook.app)")
+                .header("User-Agent", "StarNookApp/3.6 (https://safeman-nassiry.github.io/starnook/)")
                 .build()
             httpClient.newCall(req).execute().use { response ->
                 if (response.code == 429) {
@@ -216,7 +277,7 @@ class LivePlaceDiscoveryService(
             val results = topics.map { topic ->
                 async(Dispatchers.IO) {
                     val encodedQ = URLEncoder.encode("$topic $cityHint", "UTF-8")
-                    val url = "${photonBaseUrl}?q=$encodedQ&lat=$latitude&lon=$longitude&limit=14" +
+                    val url = "${photonBaseUrl}?q=$encodedQ&lat=$latitude&lon=$longitude&limit=18" +
                         "&osm_tag=amenity:cafe&osm_tag=amenity:restaurant&osm_tag=amenity:bakery&osm_tag=amenity:fast_food&osm_tag=amenity:ice_cream"
                     executePhotonGet(url, cityHint)
                 }
@@ -259,7 +320,7 @@ class LivePlaceDiscoveryService(
                 .url(fullUrl)
                 .get()
                 .header("Accept", "application/json")
-                .header("User-Agent", "StarNookApp/2.0 (https://starnook.app)")
+                .header("User-Agent", "StarNookApp/3.6 (https://safeman-nassiry.github.io/starnook/)")
                 .build()
             httpClient.newCall(req).execute().use { response ->
                 if (response.code == 429) {
@@ -309,8 +370,8 @@ class LivePlaceDiscoveryService(
             val name = props["name"]?.jsonPrimitive?.content?.trim() ?: continue
             if (name.isBlank()) continue
 
-            val countryCode = props["countrycode"]?.jsonPrimitive?.content?.uppercase() ?: "MA"
-            if (countryCode != "MA") continue
+            // Global: accept venues from EVERY country worldwide!
+            val countryCode = props["countrycode"]?.jsonPrimitive?.content?.uppercase()?.take(2) ?: "GL"
 
             val osmType = when (props["osm_type"]?.jsonPrimitive?.content?.uppercase()) {
                 "W" -> "way"
@@ -348,7 +409,7 @@ class LivePlaceDiscoveryService(
                 categories = categories,
                 cuisines = categories.map { it.displayName },
                 tags = listOf("Live OSM", cleanCity).distinct(),
-                countryCode = "MA",
+                countryCode = countryCode,
                 city = cleanCity,
                 neighborhood = neighborhood,
                 address = address,
@@ -384,8 +445,8 @@ class LivePlaceDiscoveryService(
             val tags = obj["tags"]?.jsonObject ?: continue
 
             val name = tags["name"]?.jsonPrimitive?.content?.trim()
-                ?: tags["name:fr"]?.jsonPrimitive?.content?.trim()
                 ?: tags["name:en"]?.jsonPrimitive?.content?.trim()
+                ?: tags["name:fr"]?.jsonPrimitive?.content?.trim()
                 ?: continue
             if (name.isBlank()) continue
 
@@ -409,6 +470,7 @@ class LivePlaceDiscoveryService(
                 .distinct()
 
             val categories = resolveCategories(amenity, shop, cuisines, tags["outdoor_seating"]?.jsonPrimitive?.content)
+            val countryCode = tags["addr:country"]?.jsonPrimitive?.content?.trim()?.uppercase()?.take(2) ?: "GL"
             val city = tags["addr:city"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
                 ?: defaultCity
             val neighborhood = tags["addr:suburb"]?.jsonPrimitive?.content?.trim()
@@ -428,17 +490,37 @@ class LivePlaceDiscoveryService(
                 ?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
             val openingHours = tags["opening_hours"]?.jsonPrimitive?.content?.trim()
 
+            // Extract ALL open-licensed image sources directly from OSM tags!
             val photoUrls = buildList {
                 tags["image"]?.jsonPrimitive?.content?.trim()
-                    ?.takeIf { it.startsWith("https://") }
+                    ?.takeIf { it.startsWith("https://", ignoreCase = true) }
                     ?.let(::add)
                 tags["wikimedia_commons"]?.jsonPrimitive?.content?.trim()
                     ?.takeIf { it.startsWith("File:", ignoreCase = true) }
                     ?.let { fileTag ->
-                        val fileName = fileTag.substringAfter(':').trim().replace(' ', '_')
-                        val encoded = URLEncoder.encode(fileName, "UTF-8").replace("+", "%20")
-                        add("https://commons.wikimedia.org/wiki/Special:FilePath/$encoded?width=900")
+                        add(PlaceEnrichmentService.wikimediaFilePathUrl(fileTag))
                     }
+                tags["panoramax"]?.jsonPrimitive?.content?.trim()
+                    ?.takeIf { it.matches(Regex("^[0-9a-fA-F-]{32,40}$")) }
+                    ?.let { uuid ->
+                        add("https://api.panoramax.xyz/api/pictures/$uuid/sd.jpg")
+                    }
+            }.distinct()
+
+            // Optional direct rating / stars tag if mapped on OSM
+            val osmRating = tags["stars"]?.jsonPrimitive?.content?.trim()?.toDoubleOrNull()
+                ?.takeIf { it in 1.0..5.0 }
+
+            val richTags = buildList {
+                add("Live OSM")
+                add(city)
+                if (tags["outdoor_seating"]?.jsonPrimitive?.content == "yes") add("Outdoor Seating")
+                if (tags["internet_access"]?.jsonPrimitive?.content in setOf("wlan", "yes")) add("Wi-Fi")
+                if (tags["diet:halal"]?.jsonPrimitive?.content == "yes") add("Halal")
+                if (tags["diet:vegan"]?.jsonPrimitive?.content == "yes") add("Vegan Options")
+                tags["wikidata"]?.jsonPrimitive?.content?.trim()
+                    ?.takeIf { it.matches(Regex("^Q\\d+$")) }
+                    ?.let { add("wikidata:$it") }
             }.distinct()
 
             val priceTier = when {
@@ -463,8 +545,8 @@ class LivePlaceDiscoveryService(
                 category = categories.first(),
                 categories = categories,
                 cuisines = cuisines.ifEmpty { categories.map { it.displayName } },
-                tags = listOf("Live OSM", city).distinct(),
-                countryCode = "MA",
+                tags = richTags,
+                countryCode = countryCode,
                 city = city,
                 neighborhood = neighborhood,
                 address = address,
@@ -481,7 +563,8 @@ class LivePlaceDiscoveryService(
                 sourceExternalId = "$type/$osmId",
                 createdAtEpochMs = timeProvider(),
                 photoPaths = photoUrls,
-                ratingSource = "OpenStreetMap",
+                communityRating = osmRating,
+                ratingSource = if (osmRating != null) "OpenStreetMap" else null,
             )
         }
         return results
@@ -512,7 +595,9 @@ class LivePlaceDiscoveryService(
         if ("breakfast" in lowerCuisines || "brunch" in lowerCuisines) cats += PlaceCategory.BRUNCH
         if ("pastry" in lowerCuisines || "bakery" in lowerCuisines || "cake" in lowerCuisines) cats += PlaceCategory.BAKERY
         if ("ice cream" in lowerCuisines || "dessert" in lowerCuisines || "gelato" in lowerCuisines) cats += PlaceCategory.DESSERT
-        if ("moroccan" in lowerCuisines || "pizza" in lowerCuisines || "seafood" in lowerCuisines) cats += PlaceCategory.RESTAURANT
+        if ("moroccan" in lowerCuisines || "pizza" in lowerCuisines || "seafood" in lowerCuisines || "italian" in lowerCuisines || "sushi" in lowerCuisines) {
+            cats += PlaceCategory.RESTAURANT
+        }
         if (outdoorSeating == "yes" && PlaceCategory.RESTAURANT in cats && amenity == "bar") cats += PlaceCategory.ROOFTOP
         return cats.toList().ifEmpty { listOf(PlaceCategory.CAFE) }
     }
