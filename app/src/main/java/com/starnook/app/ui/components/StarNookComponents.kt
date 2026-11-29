@@ -145,7 +145,7 @@ fun buildStarnookImageRequest(
     if (isRemoteImageUrl(resolvedUrl)) {
         builder.httpHeaders(
             NetworkHeaders.Builder()
-                .set("User-Agent", "StarNook/3.8 (https://github.com/Safeman-nassiry/starnook; Android)")
+                .set("User-Agent", "StarNook/${com.starnook.app.BuildConfig.VERSION_NAME} (https://github.com/Safeman-nassiry/starnook; Android)")
                 .build(),
         )
     }

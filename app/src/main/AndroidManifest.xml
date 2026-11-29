@@ -43,15 +43,6 @@
                     android:host="place"
                     android:scheme="starnook" />
             </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="starnook.app"
-                    android:pathPrefix="/place/"
-                    android:scheme="https" />
-            </intent-filter>
         </activity>
 
         <provider

@@ -1,5 +1,6 @@
 package com.starnook.app.ui.navigation
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +59,7 @@ import com.starnook.app.ui.components.AuthPromptSheet
 import com.starnook.app.ui.components.ProfileSetupPromptSheet
 import com.starnook.app.ui.screens.AddCustomPlaceScreen
 import com.starnook.app.ui.screens.CollectionDetailScreen
+import com.starnook.app.ui.screens.CreatorProfileScreen
 import com.starnook.app.ui.screens.DiscoverScreen
 import com.starnook.app.ui.screens.ListsScreen
 import com.starnook.app.ui.screens.LogVisitScreen
@@ -81,6 +83,7 @@ private object Routes {
     const val PLACE_DETAIL = "place/{placeId}"
     const val LOG_VISIT = "log_visit/{placeId}?visitId={visitId}"
     const val COLLECTION_DETAIL = "collection/{collectionId}"
+    const val CREATOR_PROFILE = "creator?name={name}&handle={handle}&initials={initials}&city={city}"
 
     fun addPlace(placeId: String? = null) =
         if (placeId == null) "add_place" else "add_place?placeId=$placeId"
@@ -88,6 +91,8 @@ private object Routes {
     fun logVisit(placeId: String, visitId: String? = null) =
         if (visitId == null) "log_visit/$placeId" else "log_visit/$placeId?visitId=$visitId"
     fun collectionDetail(collectionId: String) = "collection/$collectionId"
+    fun creatorProfile(name: String, handle: String, initials: String, city: String) =
+        "creator?name=${Uri.encode(name)}&handle=${Uri.encode(handle)}&initials=${Uri.encode(initials)}&city=${Uri.encode(city)}"
 }
 
 private data class TopDestination(
@@ -207,6 +212,13 @@ fun StarNookAppShell(
                             }
                         },
                         onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onOpenAuthorProfile = { name, handle, initials, isOwnProfile, city ->
+                            if (isOwnProfile) {
+                                navigateTopTab(Routes.PROFILE)
+                            } else {
+                                navController.navigate(Routes.creatorProfile(name, handle, initials, city))
+                            }
+                        },
                         onOpenSignIn = {
                             authPromptReason = context.getString(R.string.auth_reason_connect)
                             pendingAuthAction = null
@@ -295,6 +307,10 @@ fun StarNookAppShell(
                         },
                         onSyncLiveArea = { lat, lng, city ->
                             viewModel.syncLivePlacesForArea(lat, lng, city)
+                        },
+                        onSelectGlobalCatalogPin = viewModel::selectGlobalCatalogPin,
+                        onSyncGlobalCatalogBounds = { south, north, west, east ->
+                            viewModel.syncGlobalCatalogForBounds(south, north, west, east)
                         },
                         onEnrichPlace = viewModel::enrichPlaceIfNeeded,
                         onDismissSyncMessage = viewModel::clearLiveSyncMessage,
@@ -562,6 +578,31 @@ fun StarNookAppShell(
                                 navController.popBackStack()
                             }
                         },
+                    )
+                }
+
+                composable(
+                    route = Routes.CREATOR_PROFILE,
+                    arguments = listOf(
+                        navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("handle") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("initials") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("city") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { entry ->
+                    val name = entry.arguments?.getString("name").orEmpty()
+                    val handle = entry.arguments?.getString("handle").orEmpty()
+                    val initials = entry.arguments?.getString("initials").orEmpty()
+                    val city = entry.arguments?.getString("city").orEmpty()
+                    CreatorProfileScreen(
+                        authorName = name.ifBlank { city.ifBlank { "StarNook Guide" } },
+                        authorHandle = handle,
+                        authorInitials = initials,
+                        cityFocus = city,
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onOpenPlace = { navController.navigate(Routes.placeDetail(it)) },
+                        onToggleFollow = viewModel::toggleFollowHandle,
                     )
                 }
 

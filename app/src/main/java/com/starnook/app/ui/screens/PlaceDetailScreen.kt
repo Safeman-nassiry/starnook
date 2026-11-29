@@ -93,6 +93,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.starnook.app.R
+import com.starnook.app.core.PlaceShareFormatter
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.ui.StarNookUiState
@@ -273,11 +274,11 @@ fun PlaceDetailScreen(
                         ) {
                             IconButton(
                                 onClick = {
-                                    val scoreLine = placeState.latestVisit?.personalScore?.let {
-                                        " — My Personal Score: $it/10"
-                                    }.orEmpty()
-                                    val shareLink = "https://starnook.app/place/${place.id}"
-                                    val shareText = "${place.name} ($localizedCategoryLabel · ${place.city})$scoreLine\n$shareLink"
+                                    val shareText = PlaceShareFormatter.formatPlaceShare(
+                                        place = place,
+                                        categoryLabel = localizedCategoryLabel,
+                                        personalScore = placeState.latestVisit?.personalScore,
+                                    )
                                     val intent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         putExtra(Intent.EXTRA_TEXT, shareText)

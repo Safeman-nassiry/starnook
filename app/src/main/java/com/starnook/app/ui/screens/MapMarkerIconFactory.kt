@@ -20,17 +20,20 @@ object MapMarkerIconFactory {
     private data class PinPalette(
         val topHex: Int,
         val bottomHex: Int,
+        val glowHex: Int,
     )
 
     private fun paletteFor(category: PlaceCategory): PinPalette = when (category) {
-        PlaceCategory.CAFE -> PinPalette(0xFF6F4732.toInt(), 0xFF472B1C.toInt())       // Warm Espresso
-        PlaceCategory.RESTAURANT -> PinPalette(0xFF14725B.toInt(), 0xFF0A4336.toInt()) // Deep Emerald
-        PlaceCategory.BAKERY -> PinPalette(0xFFE08C24.toInt(), 0xFFB0620E.toInt())     // Golden Crust
-        PlaceCategory.DESSERT -> PinPalette(0xFFD64B7B.toInt(), 0xFF9C2952.toInt())    // Berry Rose
-        PlaceCategory.ROOFTOP -> PinPalette(0xFF3A5FA0.toInt(), 0xFF1E3769.toInt())    // Twilight Indigo
-        PlaceCategory.STREET_FOOD -> PinPalette(0xFFE55934.toInt(), 0xFFB33818.toInt())// Terracotta Spice
-        PlaceCategory.BRUNCH -> PinPalette(0xFF5D8A58.toInt(), 0xFF395C36.toInt())     // Sage Olive
+        PlaceCategory.CAFE -> PinPalette(0xFF9C5D39.toInt(), 0xFF5A311B.toInt(), 0x45C97B4B)        // Luminous Espresso
+        PlaceCategory.RESTAURANT -> PinPalette(0xFF14A882.toInt(), 0xFF0A5C48.toInt(), 0x4506D6A0)  // Vibrant Emerald
+        PlaceCategory.BAKERY -> PinPalette(0xFFF5A524.toInt(), 0xFFC26A0A.toInt(), 0x45FFB703)      // Radiant Golden Crust
+        PlaceCategory.DESSERT -> PinPalette(0xFFF25C93.toInt(), 0xFFB0275B.toInt(), 0x45FF6FA5)     // Lively Berry Rose
+        PlaceCategory.ROOFTOP -> PinPalette(0xFF4F82E8.toInt(), 0xFF23458F.toInt(), 0x455E92FF)     // Electric Twilight Blue
+        PlaceCategory.STREET_FOOD -> PinPalette(0xFFFF6B3D.toInt(), 0xFFC93B14.toInt(), 0x45FF7A4D) // Fiery Terracotta
+        PlaceCategory.BRUNCH -> PinPalette(0xFF6FB85C.toInt(), 0xFF3E7834.toInt(), 0x4580D16B)      // Fresh Sage Green
     }
+
+    const val MICHELIN_ICON_ID = "pin_michelin_star"
 
     fun iconIdFor(
         category: PlaceCategory,
@@ -49,7 +52,7 @@ object MapMarkerIconFactory {
 
     fun ensureRegistered(style: Style, density: Float) {
         val sampleId = iconIdFor(PlaceCategory.CAFE, isSaved = false, isVisited = false, isSelected = false)
-        if (style.getImage(sampleId) != null) return
+        if (style.getImage(sampleId) != null && style.getImage(MICHELIN_ICON_ID) != null) return
 
         val scale = density.coerceIn(1.5f, 3.5f)
         for (category in PlaceCategory.entries) {
@@ -70,6 +73,69 @@ object MapMarkerIconFactory {
                 createPinBitmap(category, isSaved = false, isVisited = false, isSelected = true, scale = scale),
             )
         }
+        style.addImage(MICHELIN_ICON_ID, createMichelinPinBitmap(scale))
+    }
+
+    private fun createMichelinPinBitmap(scale: Float): Bitmap {
+        val w = (42f * scale).toInt()
+        val h = (51f * scale).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+            density = (scale * 160f).toInt()
+        }
+        val canvas = Canvas(bmp)
+        val cx = w / 2f
+        val radius = 15.2f * scale
+        val cy = 19.2f * scale
+        val tipY = h - 2.8f * scale
+
+        // Golden aura glow
+        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x55FFC94D
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(cx, cy, radius + 3.6f * scale, glowPaint)
+
+        // Ground shadow
+        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(80, 0, 0, 0)
+            style = Paint.Style.FILL
+        }
+        canvas.drawOval(RectF(cx - radius * 0.55f, tipY - 2.2f * scale, cx + radius * 0.55f, tipY + 2.0f * scale), shadowPaint)
+
+        val pinPath = Path().apply {
+            val arcRect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+            addArc(arcRect, 145f, 250f)
+            quadTo(cx + radius * 0.45f, cy + radius * 1.15f, cx, tipY)
+            quadTo(cx - radius * 0.45f, cy + radius * 1.15f, cx - radius * 0.82f, cy + radius * 0.57f)
+            close()
+        }
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            shader = LinearGradient(cx, cy - radius, cx, tipY, 0xFFD9264B.toInt(), 0xFF7D0E26.toInt(), Shader.TileMode.CLAMP)
+        }
+        canvas.drawPath(pinPath, fillPaint)
+
+        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.6f * scale
+            color = 0xFFFFD166.toInt()
+        }
+        canvas.drawPath(pinPath, strokePaint)
+
+        // Crisp 6-petal Michelin star emblem in bright gold/white
+        val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFFFF4C2.toInt()
+            style = Paint.Style.FILL
+        }
+        val r = radius * 0.54f
+        for (i in 0 until 6) {
+            canvas.save()
+            canvas.rotate(i * 60f, cx, cy)
+            canvas.drawOval(RectF(cx - r * 0.24f, cy - r, cx + r * 0.24f, cy - r * 0.12f), starPaint)
+            canvas.restore()
+        }
+        canvas.drawCircle(cx, cy, r * 0.26f, starPaint)
+        return bmp
     }
 
     private fun createPinBitmap(
@@ -79,36 +145,39 @@ object MapMarkerIconFactory {
         isSelected: Boolean,
         scale: Float,
     ): Bitmap {
-        val baseW = if (isSelected) 46f else if (isSaved) 42f else 36f
-        val baseH = if (isSelected) 56f else if (isSaved) 51f else 44f
+        val baseW = if (isSelected) 48f else if (isSaved) 44f else 38f
+        val baseH = if (isSelected) 59f else if (isSaved) 54f else 47f
         val w = (baseW * scale).toInt()
         val h = (baseH * scale).toInt()
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+            density = (scale * 160f).toInt()
+        }
         val canvas = Canvas(bmp)
 
         val cx = w / 2f
-        val radius = (if (isSelected) 17.5f else if (isSaved) 15.8f else 13.8f) * scale
-        val cy = (if (isSelected) 21.5f else if (isSaved) 19.8f else 17.5f) * scale
-        val tipY = h - 3.0f * scale
+        val radius = (if (isSelected) 17.6f else if (isSaved) 16.0f else 14.0f) * scale
+        val cy = (if (isSelected) 22.8f else if (isSaved) 20.2f else 17.8f) * scale
+        val tipY = h - 2.8f * scale
+
+        val palette = paletteFor(category)
 
         // 1. Soft ground shadow ellipse
         val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(65, 0, 0, 0)
+            color = Color.argb(80, 0, 0, 0)
             style = Paint.Style.FILL
         }
         canvas.drawOval(
-            RectF(cx - radius * 0.55f, tipY - 2.2f * scale, cx + radius * 0.55f, tipY + 2.0f * scale),
+            RectF(cx - radius * 0.58f, tipY - 2.4f * scale, cx + radius * 0.58f, tipY + 2.2f * scale),
             shadowPaint,
         )
 
-        // 2. Selected outer glow halo
-        if (isSelected) {
-            val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x5506D6A0
-                style = Paint.Style.FILL
-            }
-            canvas.drawCircle(cx, cy, radius + 4.5f * scale, haloPaint)
+        // 2. Lively outer glow halo (stronger when selected, subtle jewel aura on all pins)
+        val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (isSelected) 0x6606D6A0 else palette.glowHex
+            style = Paint.Style.FILL
         }
+        val haloExtra = (if (isSelected) 5.2f else 3.0f) * scale
+        canvas.drawCircle(cx, cy, radius + haloExtra, haloPaint)
 
         // 3. Teardrop silhouette path
         val pinPath = Path().apply {
@@ -119,7 +188,6 @@ object MapMarkerIconFactory {
             close()
         }
 
-        val palette = paletteFor(category)
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
             shader = LinearGradient(
@@ -134,10 +202,20 @@ object MapMarkerIconFactory {
         }
         canvas.drawPath(pinPath, fillPaint)
 
+        // 3b. Subtle glossy specular sheen on upper-left rim for a lively 3D enamel look
+        val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(52, 255, 255, 255)
+            style = Paint.Style.FILL
+        }
+        canvas.drawOval(
+            RectF(cx - radius * 0.62f, cy - radius * 0.78f, cx + radius * 0.35f, cy - radius * 0.18f),
+            glossPaint,
+        )
+
         // 4. Crisp border stroke (Gold for Saved, Bright Mint for Selected, White otherwise)
         val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = (if (isSelected || isSaved) 2.5f else 2.0f) * scale
+            strokeWidth = (if (isSelected || isSaved) 2.8f else 2.2f) * scale
             color = when {
                 isSelected -> 0xFF06D6A0.toInt()
                 isSaved -> 0xFFFFC94D.toInt()

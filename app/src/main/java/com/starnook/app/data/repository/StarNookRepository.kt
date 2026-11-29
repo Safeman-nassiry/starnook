@@ -17,6 +17,8 @@ import com.starnook.app.data.local.entity.PostInteractionEntity
 import com.starnook.app.data.local.entity.SavedPlaceEntity
 import com.starnook.app.data.local.entity.SyncOutboxEntity
 import com.starnook.app.data.local.entity.VisitEntity
+import com.starnook.app.data.remote.GlobalCatalogPinStub
+import com.starnook.app.data.remote.GlobalCatalogShardService
 import com.starnook.app.data.remote.LivePlaceDiscoveryService
 import com.starnook.app.data.seed.RabatCommunitySeed
 import com.starnook.app.data.seed.SeedDataLoader
@@ -67,6 +69,7 @@ class StarNookRepository(
     private val imageStorage: ImageStorageManager,
     private val liveDiscoveryService: LivePlaceDiscoveryService = LivePlaceDiscoveryService(),
     private val placeEnrichmentService: com.starnook.app.data.remote.PlaceEnrichmentService = com.starnook.app.data.remote.PlaceEnrichmentService(),
+    private val globalCatalogShardService: GlobalCatalogShardService? = null,
     private val rateLimiter: SlidingWindowRateLimiter = SlidingWindowRateLimiter(),
     private val errorTracker: ErrorTracker? = null,
 ) {
@@ -81,6 +84,7 @@ class StarNookRepository(
     private val seedMutex = Mutex()
     private val rankingMutex = Mutex()
     private val interactionMutex = Mutex()
+    private val cloudHydratedPlaceIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     private val backupJson = Json {
         prettyPrint = true
@@ -493,6 +497,64 @@ class StarNookRepository(
     suspend fun geocodeCityCenter(cityName: String): Pair<Double, Double>? =
         liveDiscoveryService.geocodeCityCenter(cityName)
 
+    /**
+     * Hydrates a tapped global PMTiles vector-tile pin into local Room SQLite:
+     * 1. Immediately inserts a lightweight placeholder if absent so the map preview opens in < 30ms.
+     * 2. Fetches the full place record from Cloudflare R2 `detail_shards` (cached in-memory LRU)
+     *    and merges rich details (address, hours, website, phone, photo, cuisines, tags) into Room.
+     *
+     * Note: Purely read-only browsing NEVER writes to Supabase. Cloud hydration only happens on
+     * actual user interaction (`Insert-on-Touch`) via [ensureCatalogPlaceEnqueuedForCloud].
+     */
+    suspend fun hydrateGlobalCatalogPin(stub: GlobalCatalogPinStub): Place {
+        val existing = placeDao.getPlaceById(stub.id)?.toDomain()
+        if (existing == null) {
+            placeDao.insertMissingPlaces(listOf(PlaceEntity.fromDomain(stub.toPlaceholderPlace())))
+        }
+        val shardService = globalCatalogShardService ?: return existing ?: stub.toPlaceholderPlace()
+        val hydrated = runCatching {
+            shardService.fetchPlaceById(
+                placeId = stub.id,
+                countryCode = stub.countryCode,
+                latitude = stub.latitude,
+                longitude = stub.longitude,
+            )
+        }.getOrNull() ?: return existing ?: stub.toPlaceholderPlace()
+
+        database.withTransaction {
+            mergeCloudPlacesInternal(listOf(hydrated))
+        }
+        return placeDao.getPlaceById(stub.id)?.toDomain() ?: hydrated
+    }
+
+    /**
+     * Pulls up to [limit] places from Cloudflare R2 `detail_shards` for a visible map viewport
+     * and merges them into Room SQLite (zero Supabase DB load, instant on supported 11 countries).
+     */
+    suspend fun syncGlobalCatalogArea(
+        south: Double,
+        north: Double,
+        west: Double,
+        east: Double,
+        countryHint: String? = null,
+        limit: Int = 80,
+    ): Int {
+        val shardService = globalCatalogShardService ?: return 0
+        if (!shardService.isConfigured) return 0
+        val places = runCatching {
+            shardService.fetchPlacesInBounds(
+                south = south,
+                north = north,
+                west = west,
+                east = east,
+                countryHint = countryHint,
+                limit = limit,
+            )
+        }.getOrDefault(emptyList())
+        if (places.isEmpty()) return 0
+        return mergeCloudPlaces(places)
+    }
+
     suspend fun syncLivePlacesAround(
         latitude: Double,
         longitude: Double,
@@ -669,6 +731,15 @@ class StarNookRepository(
                 val mergedHours = local.openingHours?.takeIf { it.isNotBlank() } ?: remote.openingHours
                 val mergedWebsite = local.website?.takeIf { it.isNotBlank() } ?: remote.website
                 val mergedPhone = local.phone?.takeIf { it.isNotBlank() } ?: remote.phone
+                val mergedAddress = local.address?.takeIf { it.isNotBlank() } ?: remote.address
+                val mergedNeighborhood = local.neighborhood.takeIf { it.isNotBlank() } ?: remote.neighborhood
+                val mergedCity = if (local.city.length <= 2 && remote.city.length > 2) remote.city else local.city
+                val mergedCuisines = if (remote.cuisines.size > local.cuisines.size || (local.cuisines.size <= 1 && remote.cuisines.isNotEmpty() && remote.cuisines != local.cuisines)) {
+                    remote.cuisines
+                } else {
+                    local.cuisines
+                }
+                val mergedTags = (local.tags + remote.tags).distinct().take(8)
                 val mergedDescription = if (remote.description.length > local.description.length) {
                     remote.description
                 } else {
@@ -680,6 +751,11 @@ class StarNookRepository(
                     mergedHours != local.openingHours ||
                     mergedWebsite != local.website ||
                     mergedPhone != local.phone ||
+                    mergedAddress != local.address ||
+                    mergedNeighborhood != local.neighborhood ||
+                    mergedCity != local.city ||
+                    mergedCuisines != local.cuisines ||
+                    mergedTags != local.tags ||
                     mergedDescription != local.description
                 if (changed) {
                     toUpgrade += PlaceEntity.fromDomain(
@@ -691,6 +767,11 @@ class StarNookRepository(
                             openingHours = mergedHours,
                             website = mergedWebsite,
                             phone = mergedPhone,
+                            address = mergedAddress,
+                            neighborhood = mergedNeighborhood,
+                            city = mergedCity,
+                            cuisines = mergedCuisines,
+                            tags = mergedTags,
                             description = mergedDescription,
                         ),
                     )
@@ -827,6 +908,7 @@ class StarNookRepository(
             }
         }
         if (savedEntity != null) {
+            ensureCatalogPlaceEnqueuedForCloud(placeId, now)
             enqueueOutbox(
                 entityType = "SAVED_PLACE",
                 entityId = placeId,
@@ -865,6 +947,7 @@ class StarNookRepository(
             postInteractionDao.upsert(PostInteractionEntity.fromDomain(next))
             next
         }
+        ensureCatalogPlaceEnqueuedForCloud(placeId, updated.updatedAtEpochMs)
         enqueueOutbox(
             entityType = "INTERACTION",
             entityId = placeId,
@@ -886,6 +969,7 @@ class StarNookRepository(
             postInteractionDao.upsert(PostInteractionEntity.fromDomain(next))
             next
         }
+        ensureCatalogPlaceEnqueuedForCloud(placeId, updated.updatedAtEpochMs)
         enqueueOutbox(
             entityType = "INTERACTION",
             entityId = placeId,
@@ -907,6 +991,7 @@ class StarNookRepository(
             postInteractionDao.upsert(PostInteractionEntity.fromDomain(next))
             next
         }
+        ensureCatalogPlaceEnqueuedForCloud(placeId, updated.updatedAtEpochMs)
         enqueueOutbox(
             entityType = "INTERACTION",
             entityId = placeId,
@@ -928,6 +1013,7 @@ class StarNookRepository(
             postInteractionDao.upsert(PostInteractionEntity.fromDomain(next))
             next
         }
+        ensureCatalogPlaceEnqueuedForCloud(placeId, updated.updatedAtEpochMs)
         enqueueOutbox(
             entityType = "INTERACTION",
             entityId = placeId,
@@ -1157,6 +1243,7 @@ class StarNookRepository(
         database.withTransaction {
             commentDao.upsert(PlaceCommentEntity.fromDomain(comment))
         }
+        ensureCatalogPlaceEnqueuedForCloud(placeId, comment.createdAtEpochMs)
         enqueueOutbox(
             entityType = "COMMENT",
             entityId = comment.id,
@@ -1259,6 +1346,7 @@ class StarNookRepository(
             toUpsert.firstOrNull { it.id == visitId }
         }
         if (savedVisits != null) {
+            ensureCatalogPlaceEnqueuedForCloud(placeId, now)
             enqueueOutbox(
                 entityType = "VISIT",
                 entityId = savedVisits.id,
@@ -1512,6 +1600,36 @@ class StarNookRepository(
             preferencesStore.resetAll()
         }
         imageStorage.clearAllPhotos()
+    }
+
+    /**
+     * Insert-on-Touch: when a user actually interacts (save, visit, rate, comment) with a global
+     * R2 catalog place (`ov:*`, `osm:*`, `michelin:*`), enqueue a `CATALOG_PLACE` hydration RPC
+     * strictly BEFORE the child row (`createdAtEpochMs = beforeEpochMs - 1`) so Supabase foreign
+     * keys always succeed even for the ~4.9M venues outside the initial 120k Supabase seed.
+     */
+    private suspend fun ensureCatalogPlaceEnqueuedForCloud(placeId: String, beforeEpochMs: Long) {
+        if (!GlobalCatalogShardService.isGlobalCatalogPlaceId(placeId)) return
+        if (!cloudHydratedPlaceIds.add(placeId)) return
+        val local = placeDao.getPlaceById(placeId)?.toDomain() ?: run {
+            cloudHydratedPlaceIds.remove(placeId)
+            return
+        }
+        runCatching {
+            val item = SyncOutboxEntity(
+                id = "sync-cat-${UUID.randomUUID()}",
+                entityType = "CATALOG_PLACE",
+                entityId = local.id,
+                operation = SyncOutboxEntity.OP_UPSERT,
+                payloadJson = compactJson.encodeToString(local),
+                idempotencyKey = "CATALOG_PLACE:${local.id}",
+                createdAtEpochMs = (beforeEpochMs - 1L).coerceAtLeast(1L),
+            )
+            syncOutboxDao.enqueue(item)
+        }.onFailure { err ->
+            cloudHydratedPlaceIds.remove(placeId)
+            errorTracker?.recordError("catalog_place_outbox_enqueue", err, severity = "warning")
+        }
     }
 
     private suspend fun enqueueOutbox(

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.starnook.app.core.CostAndQuotaGuard
 import com.starnook.app.core.ErrorTracker
 import com.starnook.app.data.auth.AuthGateway
+import com.starnook.app.data.remote.GlobalCatalogPinStub
 import com.starnook.app.data.repository.StarNookRepository
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.data.sync.CloudSyncGateway
@@ -700,6 +701,42 @@ class StarNookViewModel(
         }
     }
 
+    /**
+     * Hydrates a tapped PMTiles global catalog pin into Room immediately (instant stub + full
+     * R2 `detail_shards` fetch) without touching Supabase until the user actually interacts.
+     */
+    fun selectGlobalCatalogPin(stub: GlobalCatalogPinStub) {
+        viewModelScope.launch(safeHandler) {
+            val place = repository.hydrateGlobalCatalogPin(stub)
+            if (place.photoPaths.isEmpty() && enrichedPlaceIds.add(place.id)) {
+                repository.enrichPlace(place.id)
+            }
+        }
+    }
+
+    /**
+     * Loads up to 80 rich venues from R2 `detail_shards` for the visible map area
+     * ("Search this area" button) into Room without hitting Overpass or Supabase.
+     */
+    fun syncGlobalCatalogForBounds(
+        south: Double,
+        north: Double,
+        west: Double,
+        east: Double,
+        countryHint: String? = null,
+    ) {
+        viewModelScope.launch(safeHandler) {
+            repository.syncGlobalCatalogArea(
+                south = south,
+                north = north,
+                west = west,
+                east = east,
+                countryHint = countryHint,
+                limit = 80,
+            )
+        }
+    }
+
     fun syncLivePlacesForCity(cityName: String, autoOnlyIfSparse: Boolean = false) {
         val cleanCity = cityName.trim()
         if (cleanCity.isBlank()) return
@@ -732,6 +769,20 @@ class StarNookViewModel(
         viewModelScope.launch(safeHandler) {
             liveSyncStateFlow.value = true to null
             var cloudAdded = 0
+            // 1. Fast $0 Cloudflare R2 detail shard load for the 11-country 5.05M catalog
+            run {
+                val effectiveRadiusKm = (maxOf(radiusMeters, 5500) / 1000.0)
+                val deltaLat = effectiveRadiusKm / 111.0
+                val cosLat = Math.cos(Math.toRadians(latitude)).coerceAtLeast(0.2)
+                val deltaLng = effectiveRadiusKm / (111.0 * cosLat)
+                cloudAdded += repository.syncGlobalCatalogArea(
+                    south = latitude - deltaLat,
+                    north = latitude + deltaLat,
+                    west = longitude - deltaLng,
+                    east = longitude + deltaLng,
+                    limit = 80,
+                )
+            }
             if (cloudSyncGateway.isCloudConnected) {
                 val effectiveRadiusKm = (maxOf(radiusMeters, 6500) / 1000.0)
                 val deltaLat = effectiveRadiusKm / 111.0

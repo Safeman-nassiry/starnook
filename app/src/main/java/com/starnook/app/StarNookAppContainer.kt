@@ -12,6 +12,7 @@ import com.starnook.app.data.auth.SupabaseAuthGateway
 import com.starnook.app.data.local.ImageStorageManager
 import com.starnook.app.data.local.PreferencesStore
 import com.starnook.app.data.local.StarNookDatabase
+import com.starnook.app.data.remote.GlobalCatalogShardService
 import com.starnook.app.data.remote.LivePlaceDiscoveryService
 import com.starnook.app.data.repository.StarNookRepository
 import com.starnook.app.data.sync.CloudSyncGateway
@@ -62,7 +63,7 @@ class StarNookAppContainer(context: Context) {
             .callTimeout(14, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val req = chain.request().newBuilder()
-                    .header("User-Agent", "StarNook/3.8 (https://github.com/Safeman-nassiry/starnook; Android)")
+                    .header("User-Agent", "StarNook/${BuildConfig.VERSION_NAME} (https://github.com/Safeman-nassiry/starnook; Android)")
                     .header("Accept", "image/webp,image/jpeg,image/png,image/*;q=0.8")
                     .build()
                 chain.proceed(req)
@@ -107,6 +108,14 @@ class StarNookAppContainer(context: Context) {
         com.starnook.app.data.remote.PlaceEnrichmentService(
             httpClient = sharedHttpClient,
             foursquareApiKey = BuildConfig.FOURSQUARE_API_KEY,
+            errorTracker = errorTracker,
+        )
+    }
+
+    val globalCatalogShardService: GlobalCatalogShardService by lazy {
+        GlobalCatalogShardService(
+            cdnBaseUrl = BuildConfig.CATALOG_CDN_URL,
+            httpClient = sharedHttpClient,
             errorTracker = errorTracker,
         )
     }
@@ -157,6 +166,7 @@ class StarNookAppContainer(context: Context) {
             imageStorage = imageStorageManager,
             liveDiscoveryService = liveDiscoveryService,
             placeEnrichmentService = placeEnrichmentService,
+            globalCatalogShardService = globalCatalogShardService,
             rateLimiter = rateLimiter,
             errorTracker = errorTracker,
         )

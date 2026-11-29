@@ -66,9 +66,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.starnook.app.BuildConfig
 import com.starnook.app.R
+import com.starnook.app.data.remote.GlobalCatalogPinStub
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.domain.model.Place
+import com.starnook.app.domain.model.PlaceCategory
+import com.starnook.app.domain.model.PriceTier
 import com.starnook.app.domain.model.ThemeMode
 import com.starnook.app.ui.MapViewportState
 import com.starnook.app.ui.StarNookUiState
@@ -94,11 +98,22 @@ import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.android.style.sources.VectorSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import kotlin.math.hypot
 
+private const val GLOBAL_COUNTRY_HUBS_SOURCE_ID = "starnook-country-hubs-source"
+private const val GLOBAL_COUNTRY_HUBS_GLOW_LAYER_ID = "starnook-country-hubs-glow-layer"
+private const val GLOBAL_COUNTRY_HUBS_CIRCLE_LAYER_ID = "starnook-country-hubs-circle-layer"
+private const val GLOBAL_COUNTRY_HUBS_LABEL_LAYER_ID = "starnook-country-hubs-label-layer"
+private const val GLOBAL_PMTILES_SOURCE_ID = "starnook-global-pmtiles-source"
+private const val GLOBAL_PMTILES_SOURCE_LAYER = "places"
+private const val GLOBAL_PMTILES_HEATMAP_LAYER_ID = "starnook-global-pmtiles-heatmap-layer"
+private const val GLOBAL_PMTILES_DOT_GLOW_LAYER_ID = "starnook-global-pmtiles-dot-glow-layer"
+private const val GLOBAL_PMTILES_DOTS_LAYER_ID = "starnook-global-pmtiles-dots-layer"
+private const val GLOBAL_PMTILES_PINS_LAYER_ID = "starnook-global-pmtiles-pins-layer"
 private const val PLACES_SOURCE_ID = "starnook-places-source"
 private const val SAVED_PLACES_SOURCE_ID = "starnook-saved-places-source"
 private const val HEATMAP_SOURCE_ID = "starnook-heatmap-source"
@@ -120,14 +135,16 @@ private enum class MapFilter(val labelRes: Int) {
 private data class MapCityQuickJump(val name: String, val latitude: Double, val longitude: Double)
 
 private val GLOBAL_MAP_CITIES = listOf(
+    MapCityQuickJump("New York", 40.7233, -74.0030),
     MapCityQuickJump("Paris", 48.8566, 2.3522),
-    MapCityQuickJump("London", 51.5072, -0.1276),
-    MapCityQuickJump("New York", 40.7128, -74.0060),
-    MapCityQuickJump("Tokyo", 35.6762, 139.6503),
-    MapCityQuickJump("Istanbul", 41.0082, 28.9784),
-    MapCityQuickJump("Lisbon", 38.7223, -9.1393),
-    MapCityQuickJump("Barcelona", 41.3874, 2.1686),
-    MapCityQuickJump("Dubai", 25.2048, 55.2708),
+    MapCityQuickJump("London", 51.5136, -0.1365),
+    MapCityQuickJump("Dubai", 25.1972, 55.2744),
+    MapCityQuickJump("Riyadh", 24.6905, 46.6853),
+    MapCityQuickJump("Istanbul", 40.9903, 29.0292),
+    MapCityQuickJump("Rome", 41.9028, 12.4964),
+    MapCityQuickJump("Berlin", 52.5200, 13.4050),
+    MapCityQuickJump("Madrid", 40.4168, -3.7038),
+    MapCityQuickJump("São Paulo", -23.5505, -46.6333),
 )
 
 @Composable
@@ -139,6 +156,8 @@ fun MapScreen(
     onToggleSave: (String) -> Unit,
     onSyncLiveCity: (cityName: String, autoOnlyIfSparse: Boolean) -> Unit = { _, _ -> },
     onSyncLiveArea: (lat: Double, lng: Double, cityHint: String) -> Unit = { _, _, _ -> },
+    onSelectGlobalCatalogPin: (GlobalCatalogPinStub) -> Unit = {},
+    onSyncGlobalCatalogBounds: (south: Double, north: Double, west: Double, east: Double) -> Unit = { _, _, _, _ -> },
     onEnrichPlace: (String) -> Unit = {},
     onDismissSyncMessage: () -> Unit = {},
 ) {
@@ -156,6 +175,7 @@ fun MapScreen(
     }
     var selectedCity by remember { mutableStateOf(savedViewport?.selectedCity ?: state.preferences.homeCity) }
     var selectedPlaceId by remember { mutableStateOf<String?>(savedViewport?.selectedPlaceId) }
+    var tappedGlobalStub by remember { mutableStateOf<GlobalCatalogPinStub?>(null) }
     var hasAutoSyncedGps by remember { mutableStateOf(savedViewport != null) }
 
     LaunchedEffect(selectedPlaceId) {
@@ -287,6 +307,10 @@ fun MapScreen(
     }
 
     val styleUrl = LocationHelper.openFreeMapStyleUrl(darkTheme)
+    val pmTilesUrl = remember {
+        val cdn = BuildConfig.CATALOG_CDN_URL.trim().trimEnd('/')
+        if (cdn.startsWith("https://", ignoreCase = true)) "pmtiles://$cdn/maps/places.pmtiles?v=1" else null
+    }
 
     LaunchedEffect(styleUrl, retryCounter) {
         mapLoadFailed = false
@@ -318,6 +342,15 @@ fun MapScreen(
             map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                 loadedStyle = style
                 MapMarkerIconFactory.ensureRegistered(style, displayDensity)
+                if (pmTilesUrl != null) {
+                    syncGlobalPmTilesLayer(
+                        style = style,
+                        pmTilesUrl = pmTilesUrl,
+                        showCatalogPins = mapFilter == MapFilter.ALL,
+                        showHeatmap = showHeatmap,
+                        density = displayDensity,
+                    )
+                }
                 syncPlacesLayers(
                     style = style,
                     places = filteredPlaces,
@@ -327,6 +360,8 @@ fun MapScreen(
                     commentsCountByPlaceId = commentsCountByPlaceId,
                     showHeatmap = showHeatmap,
                     density = displayDensity,
+                    pmTilesActive = pmTilesUrl != null,
+                    showAllCatalog = mapFilter == MapFilter.ALL,
                 )
                 syncUserLocationLayer(style, userLocation)
                 currentVisibleBounds = map.projection.visibleRegion.latLngBounds
@@ -392,6 +427,43 @@ fun MapScreen(
                     return@addOnMapClickListener true
                 }
 
+                // Check world-view country hub badges (z < 4.5) -> zoom smoothly into that country
+                val countryHubHit = map.queryRenderedFeatures(screenPoint, GLOBAL_COUNTRY_HUBS_CIRCLE_LAYER_ID)
+                    .firstOrNull()
+                if (countryHubHit != null) {
+                    val hubPt = countryHubHit.geometry() as? Point
+                    val targetLatLng = if (hubPt != null) LatLng(hubPt.latitude(), hubPt.longitude()) else clickedLatLng
+                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(targetLatLng, 6.2))
+                    selectedPlaceId = null
+                    return@addOnMapClickListener true
+                }
+
+                // Check native 5.05M-place PMTiles vector layers (pins first, then overview dots)
+                val globalFeature = map.queryRenderedFeatures(
+                    screenPoint,
+                    GLOBAL_PMTILES_PINS_LAYER_ID,
+                    GLOBAL_PMTILES_DOTS_LAYER_ID,
+                ).firstOrNull()
+                val globalStub = globalFeature?.let { extractGlobalCatalogPinStub(it, clickedLatLng) }
+                if (globalStub != null) {
+                    tappedGlobalStub = globalStub
+                    onSelectGlobalCatalogPin(globalStub)
+                    selectedPlaceId = globalStub.id
+                    map.cameraPosition.target?.let { target ->
+                        onSaveViewport(
+                            MapViewportState(
+                                latitude = target.latitude,
+                                longitude = target.longitude,
+                                zoom = map.cameraPosition.zoom,
+                                selectedCity = selectedCity,
+                                filterName = mapFilter.name,
+                                selectedPlaceId = globalStub.id,
+                            ),
+                        )
+                    }
+                    return@addOnMapClickListener true
+                }
+
                 val nearest = findNearestPlace(clickedLatLng, filteredPlaces)
                 if (nearest != null) {
                     selectedPlaceId = nearest.id
@@ -420,6 +492,7 @@ fun MapScreen(
     LaunchedEffect(
         loadedStyle,
         filteredPlaces,
+        mapFilter,
         state.savedPlaceIds,
         visitedPlaceIds,
         selectedPlaceId,
@@ -428,6 +501,15 @@ fun MapScreen(
         userLocation,
     ) {
         loadedStyle?.let { style ->
+            if (pmTilesUrl != null) {
+                syncGlobalPmTilesLayer(
+                    style = style,
+                    pmTilesUrl = pmTilesUrl,
+                    showCatalogPins = mapFilter == MapFilter.ALL,
+                    showHeatmap = showHeatmap,
+                    density = displayDensity,
+                )
+            }
             syncPlacesLayers(
                 style = style,
                 places = filteredPlaces,
@@ -437,6 +519,8 @@ fun MapScreen(
                 commentsCountByPlaceId = commentsCountByPlaceId,
                 showHeatmap = showHeatmap,
                 density = displayDensity,
+                pmTilesActive = pmTilesUrl != null,
+                showAllCatalog = mapFilter == MapFilter.ALL,
             )
             syncUserLocationLayer(style, userLocation)
         }
@@ -665,8 +749,17 @@ fun MapScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable {
-                            searchedAreaBounds = mapInstance?.projection?.visibleRegion?.latLngBounds
+                            val bounds = mapInstance?.projection?.visibleRegion?.latLngBounds
                                 ?: currentVisibleBounds
+                            searchedAreaBounds = bounds
+                            if (bounds != null) {
+                                onSyncGlobalCatalogBounds(
+                                    bounds.latitudeSouth,
+                                    bounds.latitudeNorth,
+                                    bounds.longitudeWest,
+                                    bounds.longitudeEast,
+                                )
+                            }
                             showAreaTray = true
                             cameraMovedByUser = false
                             selectedPlaceId = null
@@ -729,6 +822,17 @@ fun MapScreen(
                         ) {
                             Text(stringResource(R.string.map_enable))
                         }
+                        IconButton(
+                            onClick = { gpsDisabledHint = false },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = stringResource(R.string.cd_dismiss_area),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             } else if (locationDeniedHint) {
@@ -748,8 +852,16 @@ fun MapScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { locationDeniedHint = false }) {
-                            Text(stringResource(R.string.action_ok))
+                        IconButton(
+                            onClick = { locationDeniedHint = false },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = stringResource(R.string.cd_dismiss_area),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
                 }
@@ -801,7 +913,7 @@ fun MapScreen(
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                     ) {
                         Text(
-                            text = "© OpenStreetMap contributors · OpenFreeMap",
+                            text = "© OpenStreetMap · Overture Maps · OpenFreeMap",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -829,7 +941,9 @@ fun MapScreen(
                 }
             }
 
-            val selectedPlace = selectedPlaceId?.let { state.placesById[it] }
+            val selectedPlace = selectedPlaceId?.let { id ->
+                state.placesById[id] ?: tappedGlobalStub?.takeIf { it.id == id }?.toPlaceholderPlace()
+            }
             if (selectedPlace != null) {
                 val placeState = state.stateFor(selectedPlace)
                 val distLabel = userLocation?.let { loc ->
@@ -1070,6 +1184,8 @@ private fun syncPlacesLayers(
     commentsCountByPlaceId: Map<String, Int>,
     showHeatmap: Boolean,
     density: Float,
+    pmTilesActive: Boolean = false,
+    showAllCatalog: Boolean = true,
 ) {
     MapMarkerIconFactory.ensureRegistered(style, density)
 
@@ -1173,7 +1289,9 @@ private fun syncPlacesLayers(
         style.addSource(GeoJsonSource(PLACES_SOURCE_ID, featureCollection, clusterOptions))
     }
 
-    if (style.getLayer(CLUSTERS_LAYER_ID) == null) {
+    val clusterMinZoom = if (pmTilesActive && showAllCatalog) 4.6f else 0f
+    val existingClusters = style.getLayerAs<CircleLayer>(CLUSTERS_LAYER_ID)
+    if (existingClusters == null) {
         val clustersLayer = CircleLayer(CLUSTERS_LAYER_ID, PLACES_SOURCE_ID)
             .withFilter(Expression.has("point_count"))
             .withProperties(
@@ -1195,11 +1313,16 @@ private fun syncPlacesLayers(
                 ),
                 PropertyFactory.circleStrokeWidth(2.5f),
                 PropertyFactory.circleStrokeColor("#FFFFFF"),
-            )
+            ).apply {
+                minZoom = clusterMinZoom
+            }
         style.addLayer(clustersLayer)
+    } else {
+        existingClusters.minZoom = clusterMinZoom
     }
 
-    if (style.getLayer(CLUSTER_COUNT_LAYER_ID) == null) {
+    val existingCountLayer = style.getLayerAs<SymbolLayer>(CLUSTER_COUNT_LAYER_ID)
+    if (existingCountLayer == null) {
         val countLayer = SymbolLayer(CLUSTER_COUNT_LAYER_ID, PLACES_SOURCE_ID)
             .withFilter(Expression.has("point_count"))
             .withProperties(
@@ -1211,12 +1334,16 @@ private fun syncPlacesLayers(
                 PropertyFactory.textHaloWidth(1.2f),
                 PropertyFactory.textIgnorePlacement(true),
                 PropertyFactory.textAllowOverlap(true),
-            )
+            ).apply {
+                minZoom = clusterMinZoom
+            }
         style.addLayer(countLayer)
+    } else {
+        existingCountLayer.minZoom = clusterMinZoom
     }
 
-    // 3. Modern category teardrop SymbolLayer for unclustered venues
-    val pinIconScale = 1f / density.coerceIn(1.5f, 3.5f)
+    // 3. Modern category teardrop SymbolLayer for unclustered venues (true 1:1 dp via bitmap.density)
+    val pinIconScale = 1.0f
     if (style.getLayer(PLACES_LAYER_ID) == null) {
         val unclusteredLayer = SymbolLayer(PLACES_LAYER_ID, PLACES_SOURCE_ID)
             .withFilter(Expression.not(Expression.has("point_count")))
@@ -1288,6 +1415,339 @@ private fun syncUserLocationLayer(
         )
         style.addLayer(dotLayer)
     }
+}
+
+private data class CountryHubBadge(val code: String, val label: String, val lat: Double, val lng: Double, val radius: Float)
+
+private val GLOBAL_COUNTRY_HUBS = listOf(
+    CountryHubBadge("US", "1.66M", 39.8, -98.5, 25f),
+    CountryHubBadge("BR", "757K", -14.2, -51.9, 23f),
+    CountryHubBadge("IT", "527K", 42.5, 12.6, 21f),
+    CountryHubBadge("DE", "447K", 51.2, 10.4, 21f),
+    CountryHubBadge("FR", "439K", 46.6, 2.2, 21f),
+    CountryHubBadge("ES", "425K", 40.3, -3.7, 21f),
+    CountryHubBadge("GB", "404K", 54.0, -2.5, 20f),
+    CountryHubBadge("TR", "299K", 39.0, 35.2, 20f),
+    CountryHubBadge("SA", "36K", 24.4, 45.1, 18f),
+    CountryHubBadge("AE", "33K", 24.4, 54.5, 17f),
+    CountryHubBadge("MA", "26K", 31.8, -7.1, 18f),
+)
+
+private fun syncGlobalPmTilesLayer(
+    style: Style,
+    pmTilesUrl: String,
+    showCatalogPins: Boolean,
+    showHeatmap: Boolean,
+    density: Float,
+) {
+    MapMarkerIconFactory.ensureRegistered(style, density)
+
+    if (style.getSource(GLOBAL_PMTILES_SOURCE_ID) == null) {
+        style.addSource(VectorSource(GLOBAL_PMTILES_SOURCE_ID, pmTilesUrl))
+    }
+
+    val catalogVisibility = if (showCatalogPins) Property.VISIBLE else Property.NONE
+    val heatVisibility = if (showCatalogPins && showHeatmap) Property.VISIBLE else Property.NONE
+
+    // 0. World-view (z=0..4.5) glowing country hubs for all 11 catalog countries (5.05M total)
+    if (style.getSource(GLOBAL_COUNTRY_HUBS_SOURCE_ID) == null) {
+        val hubFeatures = GLOBAL_COUNTRY_HUBS.map { hub ->
+            Feature.fromGeometry(Point.fromLngLat(hub.lng, hub.lat)).apply {
+                addStringProperty("cc", hub.code)
+                addStringProperty("label", hub.label)
+                addNumberProperty("radius", hub.radius)
+            }
+        }
+        style.addSource(GeoJsonSource(GLOBAL_COUNTRY_HUBS_SOURCE_ID, FeatureCollection.fromFeatures(hubFeatures)))
+    }
+    val existingHubGlow = style.getLayerAs<CircleLayer>(GLOBAL_COUNTRY_HUBS_GLOW_LAYER_ID)
+    if (existingHubGlow == null) {
+        style.addLayer(
+            CircleLayer(GLOBAL_COUNTRY_HUBS_GLOW_LAYER_ID, GLOBAL_COUNTRY_HUBS_SOURCE_ID).apply {
+                maxZoom = 4.6f
+                setProperties(
+                    PropertyFactory.circleColor("#06D6A0"),
+                    PropertyFactory.circleRadius(
+                        Expression.sum(Expression.get("radius"), Expression.literal(9f)),
+                    ),
+                    PropertyFactory.circleOpacity(0.24f),
+                    PropertyFactory.circleBlur(0.55f),
+                    PropertyFactory.visibility(catalogVisibility),
+                )
+            },
+        )
+    } else {
+        existingHubGlow.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+    val existingHubCircle = style.getLayerAs<CircleLayer>(GLOBAL_COUNTRY_HUBS_CIRCLE_LAYER_ID)
+    if (existingHubCircle == null) {
+        style.addLayer(
+            CircleLayer(GLOBAL_COUNTRY_HUBS_CIRCLE_LAYER_ID, GLOBAL_COUNTRY_HUBS_SOURCE_ID).apply {
+                maxZoom = 4.6f
+                setProperties(
+                    PropertyFactory.circleColor("#0F5E4D"),
+                    PropertyFactory.circleRadius(Expression.get("radius")),
+                    PropertyFactory.circleStrokeColor("#06D6A0"),
+                    PropertyFactory.circleStrokeWidth(2.6f),
+                    PropertyFactory.visibility(catalogVisibility),
+                )
+            },
+        )
+    } else {
+        existingHubCircle.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+    val existingHubLabel = style.getLayerAs<SymbolLayer>(GLOBAL_COUNTRY_HUBS_LABEL_LAYER_ID)
+    if (existingHubLabel == null) {
+        style.addLayer(
+            SymbolLayer(GLOBAL_COUNTRY_HUBS_LABEL_LAYER_ID, GLOBAL_COUNTRY_HUBS_SOURCE_ID).apply {
+                maxZoom = 4.6f
+                setProperties(
+                    PropertyFactory.textField(Expression.get("label")),
+                    PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+                    PropertyFactory.textSize(12.5f),
+                    PropertyFactory.textColor("#FFFFFF"),
+                    PropertyFactory.textHaloColor("#073B30"),
+                    PropertyFactory.textHaloWidth(1.2f),
+                    PropertyFactory.textAllowOverlap(true),
+                    PropertyFactory.textIgnorePlacement(true),
+                    PropertyFactory.visibility(catalogVisibility),
+                )
+            },
+        )
+    } else {
+        existingHubLabel.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+
+    // 1. Global 5.05M-place HeatmapLayer (visible only when Heatmap chip is toggled on)
+    val existingHeat = style.getLayerAs<HeatmapLayer>(GLOBAL_PMTILES_HEATMAP_LAYER_ID)
+    if (existingHeat == null) {
+        val heatLayer = HeatmapLayer(GLOBAL_PMTILES_HEATMAP_LAYER_ID, GLOBAL_PMTILES_SOURCE_ID).apply {
+            setSourceLayer(GLOBAL_PMTILES_SOURCE_LAYER)
+            setProperties(
+                PropertyFactory.heatmapWeight(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.coalesce(Expression.get("q"), Expression.literal(25)),
+                        Expression.stop(10, 0.25f),
+                        Expression.stop(50, 0.8f),
+                        Expression.stop(90, 1.5f),
+                    ),
+                ),
+                PropertyFactory.heatmapIntensity(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.zoom(),
+                        Expression.stop(4, 0.5f),
+                        Expression.stop(12, 1.5f),
+                    ),
+                ),
+                PropertyFactory.heatmapRadius(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.zoom(),
+                        Expression.stop(4, 10f),
+                        Expression.stop(12, 24f),
+                    ),
+                ),
+                PropertyFactory.heatmapOpacity(0.70f),
+                PropertyFactory.heatmapColor(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.heatmapDensity(),
+                        Expression.stop(0.0, Expression.rgba(6, 214, 160, 0.0)),
+                        Expression.stop(0.25, Expression.rgba(6, 214, 160, 0.45)),
+                        Expression.stop(0.55, Expression.rgba(255, 201, 77, 0.72)),
+                        Expression.stop(0.85, Expression.rgba(255, 122, 69, 0.85)),
+                        Expression.stop(1.0, Expression.rgba(230, 57, 70, 0.95)),
+                    ),
+                ),
+                PropertyFactory.visibility(heatVisibility),
+            )
+        }
+        style.addLayer(heatLayer)
+    } else {
+        existingHeat.setProperties(PropertyFactory.visibility(heatVisibility))
+    }
+
+    // 2a. Luminous soft glow aura behind regional overview dots (z=4..11.8)
+    val existingDotGlow = style.getLayerAs<CircleLayer>(GLOBAL_PMTILES_DOT_GLOW_LAYER_ID)
+    if (existingDotGlow == null) {
+        style.addLayer(
+            CircleLayer(GLOBAL_PMTILES_DOT_GLOW_LAYER_ID, GLOBAL_PMTILES_SOURCE_ID).apply {
+                setSourceLayer(GLOBAL_PMTILES_SOURCE_LAYER)
+                minZoom = 4f
+                maxZoom = 11.8f
+                setProperties(
+                    PropertyFactory.circleColor(
+                        Expression.switchCase(
+                            Expression.has("m"),
+                            Expression.literal("#FFD166"),
+                            Expression.match(
+                                Expression.get("c"),
+                                Expression.literal("#06D6A0"),
+                                Expression.stop("CAFE", "#E09662"),
+                                Expression.stop("RESTAURANT", "#06D6A0"),
+                                Expression.stop("BAKERY", "#FFB703"),
+                                Expression.stop("DESSERT", "#FF6FA5"),
+                                Expression.stop("ROOFTOP", "#5E92FF"),
+                                Expression.stop("STREET_FOOD", "#FF7A4D"),
+                                Expression.stop("BRUNCH", "#80D16B"),
+                            ),
+                        ),
+                    ),
+                    PropertyFactory.circleRadius(
+                        Expression.interpolate(
+                            Expression.linear(),
+                            Expression.zoom(),
+                            Expression.stop(4, 6.5f),
+                            Expression.stop(8, 9.5f),
+                            Expression.stop(11.5, 13.0f),
+                        ),
+                    ),
+                    PropertyFactory.circleOpacity(0.28f),
+                    PropertyFactory.circleBlur(0.65f),
+                    PropertyFactory.visibility(catalogVisibility),
+                )
+            },
+        )
+    } else {
+        existingDotGlow.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+
+    // 2b. Crisp, lively category-colored overview dots at z=4..11.8 (gold ring on Michelin venues)
+    val existingDots = style.getLayerAs<CircleLayer>(GLOBAL_PMTILES_DOTS_LAYER_ID)
+    if (existingDots == null) {
+        val dotsLayer = CircleLayer(GLOBAL_PMTILES_DOTS_LAYER_ID, GLOBAL_PMTILES_SOURCE_ID).apply {
+            setSourceLayer(GLOBAL_PMTILES_SOURCE_LAYER)
+            minZoom = 4f
+            maxZoom = 11.8f
+            setProperties(
+                PropertyFactory.circleColor(
+                    Expression.switchCase(
+                        Expression.has("m"),
+                        Expression.literal("#D9264B"),
+                        Expression.match(
+                            Expression.get("c"),
+                            Expression.literal("#14A882"),
+                            Expression.stop("CAFE", "#B86E42"),
+                            Expression.stop("RESTAURANT", "#14A882"),
+                            Expression.stop("BAKERY", "#F5A524"),
+                            Expression.stop("DESSERT", "#F25C93"),
+                            Expression.stop("ROOFTOP", "#4F82E8"),
+                            Expression.stop("STREET_FOOD", "#FF6B3D"),
+                            Expression.stop("BRUNCH", "#6FB85C"),
+                        ),
+                    ),
+                ),
+                PropertyFactory.circleRadius(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.zoom(),
+                        Expression.stop(4, 3.6f),
+                        Expression.stop(8, 5.2f),
+                        Expression.stop(11.5, 7.6f),
+                    ),
+                ),
+                PropertyFactory.circleStrokeColor(
+                    Expression.switchCase(
+                        Expression.has("m"),
+                        Expression.literal("#FFD166"),
+                        Expression.literal("#FFFFFF"),
+                    ),
+                ),
+                PropertyFactory.circleStrokeWidth(
+                    Expression.switchCase(
+                        Expression.has("m"),
+                        Expression.literal(2.4f),
+                        Expression.literal(1.4f),
+                    ),
+                ),
+                PropertyFactory.circleOpacity(0.95f),
+                PropertyFactory.visibility(catalogVisibility),
+            )
+        }
+        style.addLayer(dotsLayer)
+    } else {
+        existingDots.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+
+    // 3. Detailed vibrant teardrop pins from z >= 11.2 (true 1:1 dp via bitmap.density + golden Michelin star pin)
+    val pinIconScale = 0.92f
+    val existingPins = style.getLayerAs<SymbolLayer>(GLOBAL_PMTILES_PINS_LAYER_ID)
+    if (existingPins == null) {
+        val pinsLayer = SymbolLayer(GLOBAL_PMTILES_PINS_LAYER_ID, GLOBAL_PMTILES_SOURCE_ID).apply {
+            setSourceLayer(GLOBAL_PMTILES_SOURCE_LAYER)
+            minZoom = 11.2f
+            setProperties(
+                PropertyFactory.iconImage(
+                    Expression.switchCase(
+                        Expression.has("m"),
+                        Expression.literal(MapMarkerIconFactory.MICHELIN_ICON_ID),
+                        Expression.match(
+                            Expression.get("c"),
+                            Expression.literal(MapMarkerIconFactory.iconIdFor(PlaceCategory.RESTAURANT, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("CAFE", MapMarkerIconFactory.iconIdFor(PlaceCategory.CAFE, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("RESTAURANT", MapMarkerIconFactory.iconIdFor(PlaceCategory.RESTAURANT, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("BAKERY", MapMarkerIconFactory.iconIdFor(PlaceCategory.BAKERY, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("DESSERT", MapMarkerIconFactory.iconIdFor(PlaceCategory.DESSERT, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("ROOFTOP", MapMarkerIconFactory.iconIdFor(PlaceCategory.ROOFTOP, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("STREET_FOOD", MapMarkerIconFactory.iconIdFor(PlaceCategory.STREET_FOOD, isSaved = false, isVisited = false, isSelected = false)),
+                            Expression.stop("BRUNCH", MapMarkerIconFactory.iconIdFor(PlaceCategory.BRUNCH, isSaved = false, isVisited = false, isSelected = false)),
+                        ),
+                    ),
+                ),
+                PropertyFactory.iconSize(pinIconScale),
+                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                PropertyFactory.iconAllowOverlap(false),
+                PropertyFactory.symbolSortKey(
+                    Expression.switchCase(
+                        Expression.has("m"),
+                        Expression.literal(0),
+                        Expression.subtract(
+                            Expression.literal(100),
+                            Expression.coalesce(Expression.get("q"), Expression.literal(25)),
+                        ),
+                    ),
+                ),
+                PropertyFactory.visibility(catalogVisibility),
+            )
+        }
+        style.addLayer(pinsLayer)
+    } else {
+        existingPins.setProperties(PropertyFactory.visibility(catalogVisibility))
+    }
+}
+
+private fun extractGlobalCatalogPinStub(
+    feature: Feature,
+    fallbackLatLng: LatLng,
+): GlobalCatalogPinStub? {
+    val id = feature.getStringProperty("id")?.takeIf { it.isNotBlank() } ?: return null
+    val name = feature.getStringProperty("n")?.takeIf { it.isNotBlank() } ?: return null
+    val catStr = feature.getStringProperty("c")
+    val category = PlaceCategory.entries.firstOrNull { it.name.equals(catStr, ignoreCase = true) }
+        ?: PlaceCategory.RESTAURANT
+    val priceStr = feature.getStringProperty("p")
+    val priceTier = PriceTier.entries.firstOrNull { it.name.equals(priceStr, ignoreCase = true) }
+        ?: PriceTier.MODERATE
+    val countryCode = feature.getStringProperty("cc")?.takeIf { it.length == 2 } ?: "US"
+    val michelin = feature.getStringProperty("m")?.takeIf { it.isNotBlank() }
+    val ratingTenths = feature.getNumberProperty("r")?.toDouble()
+    val rating = ratingTenths?.let { (it / 10.0).coerceIn(1.0, 5.0) }
+    val pt = feature.geometry() as? Point
+    val lat = pt?.latitude() ?: fallbackLatLng.latitude
+    val lng = pt?.longitude() ?: fallbackLatLng.longitude
+    return GlobalCatalogPinStub(
+        id = id,
+        name = name,
+        category = category,
+        priceTier = priceTier,
+        countryCode = countryCode,
+        latitude = lat,
+        longitude = lng,
+        michelinAward = michelin,
+        communityRating = rating,
+    )
 }
 
 private fun findNearestPlace(clicked: LatLng, places: List<Place>): Place? {

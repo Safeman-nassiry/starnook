@@ -78,6 +78,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.foundation.shape.CircleShape
 import com.starnook.app.R
+import com.starnook.app.core.PlaceShareFormatter
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.domain.model.PriceTier
@@ -87,6 +88,7 @@ import com.starnook.app.ui.components.EmptyStateView
 import com.starnook.app.ui.components.ExperiencePostItem
 import com.starnook.app.ui.components.StarNookBrandWordmark
 import com.starnook.app.ui.feed.FeaturedExperienceFeed
+import com.starnook.app.ui.i18n.localizedCategoryLabel
 import com.starnook.app.ui.theme.BrandEmerald
 import com.starnook.app.ui.theme.InstagramHeartRed
 import kotlinx.coroutines.launch
@@ -98,6 +100,7 @@ fun DiscoverScreen(
     onOpenSearch: () -> Unit,
     onOpenAddPlace: () -> Unit,
     onOpenPlace: (String) -> Unit,
+    onOpenAuthorProfile: (name: String, handle: String, initials: String, isOwnProfile: Boolean, city: String) -> Unit = { _, _, _, _, _ -> },
     onOpenSignIn: () -> Unit,
     onToggleSave: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
@@ -473,11 +476,23 @@ fun DiscoverScreen(
                     ) {
                         items(FeaturedExperienceFeed.highlights, key = { it.authorHandle }) { guide ->
                             val isFollowing = guide.authorHandle in state.preferences.followedHandles
+                            val guideCity = state.placesById[guide.placeId]?.city.orEmpty()
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.surface,
                                 tonalElevation = 1.dp,
-                                modifier = Modifier.width(172.dp),
+                                modifier = Modifier
+                                    .width(172.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        onOpenAuthorProfile(
+                                            guide.authorName,
+                                            guide.authorHandle,
+                                            guide.authorInitials,
+                                            guide.authorHandle.equals(state.preferences.handle, ignoreCase = true),
+                                            guideCity,
+                                        )
+                                    },
                             ) {
                                 Column(
                                     modifier = Modifier.padding(12.dp),
@@ -561,6 +576,7 @@ fun DiscoverScreen(
                 val placeComments = commentsByPlaceId[place.id].orEmpty()
                 val topComment = placeComments.maxByOrNull { it.likeCount * 10_000L + (it.createdAtEpochMs % 10_000L) }
 
+                val shareCategoryLabel = place.localizedCategoryLabel()
                 ExperiencePostItem(
                     placeState = placeState,
                     interaction = interaction,
@@ -569,14 +585,18 @@ fun DiscoverScreen(
                     preferences = state.preferences,
                     highlight = highlight,
                     onOpenPlace = { onOpenPlace(place.id) },
+                    onOpenAuthor = onOpenAuthorProfile,
                     onOpenComments = { activeCommentsPlaceId = place.id },
                     onSharePlace = {
+                        val shareText = PlaceShareFormatter.formatPlaceShare(
+                            place = place,
+                            categoryLabel = shareCategoryLabel,
+                            personalScore = placeState.latestVisit?.personalScore,
+                            highlightCaption = highlight?.caption,
+                        )
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(
-                                Intent.EXTRA_TEXT,
-                                "${place.name} (${place.city}) on starnook\nhttps://starnook.app/place/${place.id}",
-                            )
+                            putExtra(Intent.EXTRA_TEXT, shareText)
                         }
                         context.startActivity(Intent.createChooser(shareIntent, place.name))
                     },

@@ -143,6 +143,7 @@ fun ExperiencePostItem(
     preferences: UserPreferences,
     highlight: FeaturedPostHighlight?,
     onOpenPlace: () -> Unit,
+    onOpenAuthor: ((name: String, handle: String, initials: String, isOwnProfile: Boolean, city: String) -> Unit)? = null,
     onOpenComments: () -> Unit = onOpenPlace,
     onSharePlace: () -> Unit = onOpenPlace,
     onDoubleTapFavorite: () -> Unit,
@@ -263,10 +264,18 @@ fun ExperiencePostItem(
             .background(MaterialTheme.colorScheme.background),
     ) {
         // Slim Editorial Author + Location Header
+        val isOwnAuthor = place.source == PlaceSource.USER_ADDED ||
+            authorHandle.equals(preferences.handle, ignoreCase = true)
+        val openAuthorAction: () -> Unit = {
+            if (onOpenAuthor != null) {
+                onOpenAuthor(authorName, authorHandle, authorInitials, isOwnAuthor, place.city)
+            } else {
+                onOpenPlace()
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpenPlace)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -276,7 +285,8 @@ fun ExperiencePostItem(
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(listOf(BrandBrunswick, BrandEmerald)),
-                    ),
+                    )
+                    .clickable(onClick = openAuthorAction),
                 contentAlignment = Alignment.Center,
             ) {
                 if (place.source == PlaceSource.USER_ADDED && !preferences.avatarPath.isNullOrBlank() && File(preferences.avatarPath).exists()) {
@@ -296,7 +306,12 @@ fun ExperiencePostItem(
             }
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = openAuthorAction),
+                ) {
                     Text(
                         text = authorName,
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -313,7 +328,12 @@ fun ExperiencePostItem(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onOpenPlace),
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.LocationOn,
                         contentDescription = null,

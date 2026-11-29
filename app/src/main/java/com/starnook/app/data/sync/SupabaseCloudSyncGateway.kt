@@ -471,6 +471,40 @@ class SupabaseCloudSyncGateway(
                 Triple("$baseUrl/rest/v1/places", "POST", json.encodeToString(body))
             }
 
+            "CATALOG_PLACE" -> {
+                val p = json.decodeFromString<Place>(item.payloadJson)
+                val remotePhotos = p.photoPaths.filter {
+                    it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+                }
+                val body = buildJsonObject {
+                    put("p_id", p.id)
+                    put("p_name", p.name)
+                    put("p_primary_category", p.category.name)
+                    putJsonArray("p_categories") { p.allCategories().forEach { add(it.name) } }
+                    putJsonArray("p_cuisines") { p.cuisines.forEach { add(it) } }
+                    putJsonArray("p_tags") { p.tags.forEach { add(it) } }
+                    put("p_country_code", p.countryCode)
+                    put("p_city", p.city)
+                    put("p_neighborhood", p.neighborhood)
+                    put("p_address", p.address)
+                    put("p_latitude", p.latitude)
+                    put("p_longitude", p.longitude)
+                    put("p_price_tier", p.priceTier.name)
+                    put("p_description", p.description)
+                    put("p_opening_hours", p.openingHours)
+                    put("p_website", p.website)
+                    put("p_phone", p.phone)
+                    put("p_accent_color_hex", p.accentColorHex)
+                    put("p_source", if (p.source == PlaceSource.CURATED_OSM) "CURATED_OSM" else "OPENSTREETMAP")
+                    put("p_source_external_id", p.sourceExternalId ?: p.id)
+                    putJsonArray("p_photo_paths") { remotePhotos.forEach { add(it) } }
+                    put("p_community_rating", p.communityRating)
+                    put("p_community_review_count", p.communityReviewCount ?: 0)
+                    put("p_rating_source", p.ratingSource)
+                }
+                Triple("$baseUrl/rest/v1/rpc/hydrate_catalog_place", "POST", json.encodeToString(body))
+            }
+
             "VISIT" -> if (isDelete) {
                 Triple("$baseUrl/rest/v1/visits?id=eq.${item.entityId}&user_id=eq.$userId", "DELETE", "")
             } else {
