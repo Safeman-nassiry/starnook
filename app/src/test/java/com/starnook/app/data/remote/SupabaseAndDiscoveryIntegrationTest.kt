@@ -480,4 +480,67 @@ class SupabaseAndDiscoveryIntegrationTest {
         assertTrue(body.contains("\"id_token\":\"fake-google-id-token\""))
         assertTrue(body.contains("\"nonce\":\"nonce-xyz\""))
     }
+
+    @Test
+    fun supabasePullPlacesInBoundsQueriesIndexedLatLngBox() = runTest {
+        val gateway = SupabaseCloudSyncGateway(
+            supabaseUrl = mockBaseUrl(),
+            supabaseAnonKey = "sb_publishable_test_key",
+            tokenStorage = InMemoryTokenStorage(),
+            allowInsecureLocalhostForTesting = true,
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{
+                    "id": "osm-node-777",
+                    "name": "Café Bacha Marrakech",
+                    "primary_category": "CAFE",
+                    "categories": ["CAFE"],
+                    "cuisines": ["Moroccan", "Coffee"],
+                    "tags": ["Historic"],
+                    "country_code": "MA",
+                    "city": "Marrakech",
+                    "neighborhood": "Medina",
+                    "address": "Dar El Bacha",
+                    "latitude": 31.6319,
+                    "longitude": -7.9912,
+                    "price_tier": "UPSCALE",
+                    "description": "Historic courtyard coffee room.",
+                    "opening_hours": "Tu-Su 10:00-18:00",
+                    "website": "https://bachacoffee.com",
+                    "phone": "+212 524 38 12 93",
+                    "signature_items": ["Arabica Coffee"],
+                    "accent_color_hex": 4281541664,
+                    "source": "OPENSTREETMAP",
+                    "source_external_id": "777",
+                    "photo_paths": ["https://example.com/bacha.jpg"],
+                    "community_rating": 4.8,
+                    "community_review_count": 320,
+                    "rating_source": "Official Venue Schema.org",
+                    "created_at_ms": 1763800000000
+                }]""",
+            ),
+        )
+
+        val result = gateway.pullPlacesInBounds(
+            minLat = 31.58,
+            maxLat = 31.68,
+            minLng = -8.04,
+            maxLng = -7.92,
+            limit = 200,
+        )
+        assertTrue(result.isSuccess)
+        val places = result.getOrThrow()
+        assertEquals(1, places.size)
+        assertEquals("Café Bacha Marrakech", places.first().name)
+        assertEquals("https://example.com/bacha.jpg", places.first().photoPaths.first())
+
+        val req = server.takeRequest()
+        val path = req.path.orEmpty()
+        assertTrue(path.contains("latitude=gte.31.58"))
+        assertTrue(path.contains("latitude=lte.31.68"))
+        assertTrue(path.contains("longitude=gte.-8.04"))
+        assertTrue(path.contains("longitude=lte.-7.92"))
+        assertTrue(path.contains("limit=200"))
+    }
 }

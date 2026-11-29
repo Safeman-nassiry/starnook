@@ -607,19 +607,16 @@ class StarNookRepository(
     }
 
     /**
-     * Merges a paginated cloud community page (places + batched comments) into local Room cache
-     * without overwriting existing local custom edits.
+     * Merges a paginated cloud community page (places + batched comments) into local Room cache.
+     * Inserts new places AND upgrades existing cached places when Supabase has fresher photos,
+     * ratings, opening hours, website, phone, or richer descriptions — enabling zero-reinstall
+     * live catalog updates while preserving user-added local edits.
      * Returns (insertedPlacesCount, mergedCommentsCount).
      */
     suspend fun mergeCloudFeedPage(page: CloudFeedPage): Pair<Int, Int> {
         if (page.places.isEmpty() && page.comments.isEmpty()) return 0 to 0
         return database.withTransaction {
-            val insertedPlaces = if (page.places.isNotEmpty()) {
-                placeDao.insertMissingPlaces(page.places.map { PlaceEntity.fromDomain(it) })
-                    .count { it != -1L }
-            } else {
-                0
-            }
+            val insertedPlaces = mergeCloudPlacesInternal(page.places)
             val mergedComments = if (page.comments.isNotEmpty()) {
                 val referencedIds = page.comments.map { it.placeId }.distinct()
                 val validPlaceIds = referencedIds
@@ -638,6 +635,78 @@ class StarNookRepository(
             }
             insertedPlaces to mergedComments
         }
+    }
+
+    suspend fun mergeCloudPlaces(places: List<Place>): Int {
+        if (places.isEmpty()) return 0
+        return database.withTransaction {
+            mergeCloudPlacesInternal(places)
+        }
+    }
+
+    private suspend fun mergeCloudPlacesInternal(cloudPlaces: List<Place>): Int {
+        if (cloudPlaces.isEmpty()) return 0
+        val existingById = cloudPlaces.map { it.id }
+            .distinct()
+            .chunked(500)
+            .flatMap { chunk -> placeDao.getPlacesByIds(chunk) }
+            .associateBy { it.id }
+
+        val toInsert = mutableListOf<PlaceEntity>()
+        val toUpgrade = mutableListOf<PlaceEntity>()
+
+        for (remote in cloudPlaces) {
+            val localEntity = existingById[remote.id]
+            if (localEntity == null) {
+                toInsert += PlaceEntity.fromDomain(remote)
+            } else {
+                val local = localEntity.toDomain()
+                if (local.source == PlaceSource.USER_ADDED) continue
+                val mergedPhotos = (local.photoPaths + remote.photoPaths).distinct().take(6)
+                val mergedRating = remote.communityRating ?: local.communityRating
+                val mergedReviewCount = maxOf(remote.communityReviewCount ?: 0, local.communityReviewCount ?: 0)
+                    .takeIf { it > 0 }
+                val mergedHours = local.openingHours?.takeIf { it.isNotBlank() } ?: remote.openingHours
+                val mergedWebsite = local.website?.takeIf { it.isNotBlank() } ?: remote.website
+                val mergedPhone = local.phone?.takeIf { it.isNotBlank() } ?: remote.phone
+                val mergedDescription = if (remote.description.length > local.description.length) {
+                    remote.description
+                } else {
+                    local.description
+                }
+                val changed = mergedPhotos != local.photoPaths ||
+                    mergedRating != local.communityRating ||
+                    mergedReviewCount != local.communityReviewCount ||
+                    mergedHours != local.openingHours ||
+                    mergedWebsite != local.website ||
+                    mergedPhone != local.phone ||
+                    mergedDescription != local.description
+                if (changed) {
+                    toUpgrade += PlaceEntity.fromDomain(
+                        local.copy(
+                            photoPaths = mergedPhotos,
+                            communityRating = mergedRating,
+                            communityReviewCount = mergedReviewCount,
+                            ratingSource = remote.ratingSource ?: local.ratingSource,
+                            openingHours = mergedHours,
+                            website = mergedWebsite,
+                            phone = mergedPhone,
+                            description = mergedDescription,
+                        ),
+                    )
+                }
+            }
+        }
+
+        val insertedCount = if (toInsert.isNotEmpty()) {
+            placeDao.insertMissingPlaces(toInsert).count { it != -1L }
+        } else {
+            0
+        }
+        if (toUpgrade.isNotEmpty()) {
+            placeDao.upsertPlaces(toUpgrade)
+        }
+        return insertedCount
     }
 
     suspend fun mergeCloudComments(comments: List<PlaceComment>): Int {

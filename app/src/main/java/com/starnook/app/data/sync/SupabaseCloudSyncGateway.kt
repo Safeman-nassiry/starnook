@@ -110,6 +110,7 @@ class SupabaseCloudSyncGateway(
         city: String?,
         beforeEpochMs: Long?,
         limit: Int,
+        includeComments: Boolean,
     ): Result<CloudFeedPage> = withContext(Dispatchers.IO) {
         if (!isCloudConnected) {
             return@withContext Result.success(CloudFeedPage(emptyList(), emptyList(), null, false))
@@ -122,7 +123,7 @@ class SupabaseCloudSyncGateway(
             val clampedLimit = limit.coerceIn(1, MAX_PAGE_SIZE)
             val bearer = resolveOptionalBearerToken()
             val queryParams = buildList {
-                add("select=id,name,primary_category,categories,cuisines,tags,country_code,city,neighborhood,address,latitude,longitude,price_tier,description,opening_hours,website,phone,signature_items,accent_color_hex,source,source_external_id,photo_paths,community_rating,community_review_count,rating_source,created_at_ms")
+                add("select=$PLACES_SELECT_COLUMNS")
                 if (!city.isNullOrBlank()) {
                     add("city=eq.${encodeQueryValue(city.trim())}")
                 }
@@ -150,7 +151,7 @@ class SupabaseCloudSyncGateway(
             }
 
             // Batch-fetch comments for all places in this page using one IN(...) request (zero N+1)
-            val comments = if (places.isNotEmpty() && (quotaGuard == null || quotaGuard.tryConsumeSupabaseCall())) {
+            val comments = if (includeComments && places.isNotEmpty() && (quotaGuard == null || quotaGuard.tryConsumeSupabaseCall())) {
                 fetchCommentsForPlaceIds(places.map { it.id }, bearer, limit = MAX_BATCH_COMMENTS)
             } else {
                 emptyList()
@@ -165,6 +166,53 @@ class SupabaseCloudSyncGateway(
             )
         }.onFailure { err ->
             errorTracker?.recordError("supabase_pull_feed", err, severity = "warning")
+        }
+    }
+
+    override suspend fun pullPlacesInBounds(
+        minLat: Double,
+        maxLat: Double,
+        minLng: Double,
+        maxLng: Double,
+        limit: Int,
+    ): Result<List<Place>> = withContext(Dispatchers.IO) {
+        if (!isCloudConnected) return@withContext Result.success(emptyList())
+        if (quotaGuard != null && !quotaGuard.tryConsumeSupabaseCall()) {
+            return@withContext Result.failure(IllegalStateException("Daily Supabase client quota cap reached"))
+        }
+
+        runCatching {
+            val clampedLimit = limit.coerceIn(1, MAX_PAGE_SIZE)
+            val bearer = resolveOptionalBearerToken()
+            val south = minOf(minLat, maxLat).coerceIn(-90.0, 90.0)
+            val north = maxOf(minLat, maxLat).coerceIn(-90.0, 90.0)
+            val west = minOf(minLng, maxLng).coerceIn(-180.0, 180.0)
+            val east = maxOf(minLng, maxLng).coerceIn(-180.0, 180.0)
+
+            val queryParams = listOf(
+                "select=$PLACES_SELECT_COLUMNS",
+                "latitude=gte.$south",
+                "latitude=lte.$north",
+                "longitude=gte.$west",
+                "longitude=lte.$east",
+                "order=community_rating.desc.nullslast,created_at_ms.desc",
+                "limit=$clampedLimit",
+            ).joinToString("&")
+
+            val reqBuilder = Request.Builder()
+                .url("$baseUrl/rest/v1/places?$queryParams")
+                .header("apikey", supabaseAnonKey)
+            if (bearer != null) {
+                reqBuilder.header("Authorization", "Bearer $bearer")
+            }
+            httpClient.newCall(reqBuilder.get().build()).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    error("Pull places in bounds failed with HTTP ${resp.code}")
+                }
+                parsePlacesArray(resp.body?.string().orEmpty())
+            }
+        }.onFailure { err ->
+            errorTracker?.recordError("supabase_pull_bounds", err, severity = "warning")
         }
     }
 
@@ -650,7 +698,9 @@ class SupabaseCloudSyncGateway(
     companion object {
         const val STORAGE_BUCKET = "starnook-photos"
         private const val MAX_STORAGE_UPLOAD_BYTES = 3L * 1024L * 1024L
-        private const val MAX_PAGE_SIZE = 50
+        private const val MAX_PAGE_SIZE = 250
         private const val MAX_BATCH_COMMENTS = 150
+        private const val PLACES_SELECT_COLUMNS =
+            "id,name,primary_category,categories,cuisines,tags,country_code,city,neighborhood,address,latitude,longitude,price_tier,description,opening_hours,website,phone,signature_items,accent_color_hex,source,source_external_id,photo_paths,community_rating,community_review_count,rating_source,created_at_ms"
     }
 }

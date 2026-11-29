@@ -49,7 +49,8 @@ interface CloudSyncGateway {
     suspend fun pullCommunityFeedPage(
         city: String? = null,
         beforeEpochMs: Long? = null,
-        limit: Int = 30,
+        limit: Int = 50,
+        includeComments: Boolean = true,
     ): Result<CloudFeedPage> = Result.success(
         CloudFeedPage(
             places = emptyList(),
@@ -58,6 +59,14 @@ interface CloudSyncGateway {
             hasMore = false,
         ),
     )
+
+    suspend fun pullPlacesInBounds(
+        minLat: Double,
+        maxLat: Double,
+        minLng: Double,
+        maxLng: Double,
+        limit: Int = 200,
+    ): Result<List<Place>> = Result.success(emptyList())
 
     suspend fun pullCommentsForPlace(
         placeId: String,

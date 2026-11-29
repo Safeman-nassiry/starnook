@@ -34,8 +34,9 @@ import java.util.concurrent.TimeUnit
  * failover to Komoot Photon GeoJSON search.
  */
 class LivePlaceDiscoveryService(
-    private val endpointUrl: String = "https://overpass-api.de/api/interpreter",
+    private val endpointUrl: String = "https://overpass.openstreetmap.fr/api/interpreter",
     private val fallbackOverpassUrls: List<String> = listOf(
+        "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
     ),
     private val photonBaseUrl: String = "https://photon.komoot.io/api/",

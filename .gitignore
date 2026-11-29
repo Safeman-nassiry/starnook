@@ -48,3 +48,6 @@ captures/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Seed builder local caches
+backend/supabase/seeds/.osm_*_cache.json

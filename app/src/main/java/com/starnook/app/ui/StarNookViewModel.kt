@@ -162,9 +162,31 @@ class StarNookViewModel(
             repository.ensureSeeded()
             readyFlow.value = true
             if (cloudSyncGateway.isCloudConnected) {
-                cloudSyncGateway.pullCommunityFeedPage(limit = 30).onSuccess { page ->
-                    repository.mergeCloudFeedPage(page)
-                }
+                syncCloudCatalogInBackground()
+            }
+        }
+    }
+
+    /**
+     * Pulls the live Supabase places catalog in paginated batches so any newly added or
+     * enriched restaurants/cafés in Supabase appear automatically without updating the APK.
+     */
+    private fun syncCloudCatalogInBackground() {
+        viewModelScope.launch(safeHandler) {
+            var cursor: Long? = null
+            var pagesFetched = 0
+            while (pagesFetched < 6) {
+                val page = cloudSyncGateway.pullCommunityFeedPage(
+                    city = null,
+                    beforeEpochMs = cursor,
+                    limit = 250,
+                    includeComments = pagesFetched == 0,
+                ).getOrNull() ?: break
+                if (page.places.isEmpty()) break
+                repository.mergeCloudFeedPage(page)
+                pagesFetched++
+                if (!page.hasMore || page.nextCursorEpochMs == null || page.nextCursorEpochMs == cursor) break
+                cursor = page.nextCursorEpochMs
             }
         }
     }
@@ -694,9 +716,25 @@ class StarNookViewModel(
             liveSyncStateFlow.value = true to null
             var cloudAdded = 0
             if (cloudSyncGateway.isCloudConnected) {
-                cloudSyncGateway.pullCommunityFeedPage(city = cityHint, limit = 30).onSuccess { page ->
-                    val (placesAdded, _) = repository.mergeCloudFeedPage(page)
-                    cloudAdded = placesAdded
+                val effectiveRadiusKm = (maxOf(radiusMeters, 6500) / 1000.0)
+                val deltaLat = effectiveRadiusKm / 111.0
+                val cosLat = Math.cos(Math.toRadians(latitude)).coerceAtLeast(0.2)
+                val deltaLng = effectiveRadiusKm / (111.0 * cosLat)
+                cloudSyncGateway.pullPlacesInBounds(
+                    minLat = latitude - deltaLat,
+                    maxLat = latitude + deltaLat,
+                    minLng = longitude - deltaLng,
+                    maxLng = longitude + deltaLng,
+                    limit = 200,
+                ).onSuccess { cloudPlaces ->
+                    cloudAdded += repository.mergeCloudPlaces(cloudPlaces)
+                }
+                if (cityHint.isNotBlank()) {
+                    cloudSyncGateway.pullCommunityFeedPage(city = cityHint, limit = 150, includeComments = false)
+                        .onSuccess { page ->
+                            val (placesAdded, _) = repository.mergeCloudFeedPage(page)
+                            cloudAdded += placesAdded
+                        }
                 }
             }
             val res = repository.syncLivePlacesAroundWithDetails(latitude, longitude, cityHint, radiusMeters)

@@ -30,6 +30,9 @@ interface PlaceDao {
     @Query("SELECT id FROM places WHERE id IN (:ids)")
     suspend fun getExistingPlaceIds(ids: List<String>): List<String>
 
+    @Query("SELECT * FROM places WHERE id IN (:ids)")
+    suspend fun getPlacesByIds(ids: List<String>): List<PlaceEntity>
+
     @Query("SELECT COUNT(*) FROM places")
     suspend fun getPlaceCount(): Int
 

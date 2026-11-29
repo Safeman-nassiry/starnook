@@ -8,6 +8,8 @@ StarNook uses **Supabase + PostgreSQL** as its cloud backend because StarNook's 
 - `migrations/202611270003_storage_buckets.sql`: `starnook-photos` bucket (3 MB limit, WebP/JPEG/PNG only, user-folder-scoped RLS).
 - `functions/moderation-webhook/index.ts`: HMAC-SHA256 verified, replay-protected, idempotent Edge Function webhook.
 - `scripts/backup_and_restore.ps1`: Free-tier `pg_dump` / `psql` backup & restoration verification script.
+- `scripts/build_morocco_supabase_seed.mjs`: Open-data catalog collector & enricher (OpenStreetMap Overpass + Wikidata/Wikimedia Commons + Venue OpenGraph/Schema.org) that generates idempotent SQL seed chunks in `seeds/`.
+- `seeds/morocco_places_part1.sql` .. `part5.sql` (and `morocco_all_places.sql`): 2,174 verified Moroccan restaurants, cafés, bakeries, rooftops, dessert & brunch venues ready for Supabase SQL Editor or `psql`.
 
 ## Connection Checklist (Owner Setup)
 1. Create a free project at `https://supabase.com` (Free Tier: 500 MB DB, 1 GB Storage, 50K MAU, \$0/mo).
