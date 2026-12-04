@@ -4,6 +4,7 @@ import android.content.Context
 import com.starnook.app.core.AndroidKeystoreTokenStorage
 import com.starnook.app.core.CostAndQuotaGuard
 import com.starnook.app.core.ErrorTracker
+import com.starnook.app.core.GrowthAnalyticsTracker
 import com.starnook.app.core.SessionTokenStorage
 import com.starnook.app.core.SlidingWindowRateLimiter
 import com.starnook.app.data.auth.AuthGateway
@@ -32,6 +33,7 @@ class StarNookAppContainer(context: Context) {
     val rateLimiter: SlidingWindowRateLimiter by lazy { SlidingWindowRateLimiter() }
     val quotaGuard: CostAndQuotaGuard by lazy { CostAndQuotaGuard() }
     val errorTracker: ErrorTracker by lazy { ErrorTracker(appContext) }
+    val growthTracker: GrowthAnalyticsTracker by lazy { GrowthAnalyticsTracker(appContext) }
     val sessionTokenStorage: SessionTokenStorage by lazy { AndroidKeystoreTokenStorage(appContext) }
 
     val sharedHttpClient: OkHttpClient by lazy {

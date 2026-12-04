@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.starnook.app.core.GrowthAnalyticsTracker
 import com.starnook.app.domain.model.ThemeMode
 import com.starnook.app.ui.StarNookViewModel
 import com.starnook.app.ui.i18n.ProvideAppLocale
@@ -32,6 +33,10 @@ class MainActivity : ComponentActivity() {
         deepLinkPlaceId = parseDeepLinkPlaceId(intent)
 
         val app = application as StarNookApplication
+        if (savedInstanceState == null) {
+            app.container.growthTracker.recordMilestone(GrowthAnalyticsTracker.APP_OPEN)
+        }
+        app.container.growthTracker.recordDeepLinkAttribution(intent?.data)
         setContent {
             val viewModel: StarNookViewModel = viewModel(
                 factory = StarNookViewModel.Factory(
@@ -40,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     authGateway = app.container.authGateway,
                     quotaGuard = app.container.quotaGuard,
                     errorTracker = app.container.errorTracker,
+                    growthTracker = app.container.growthTracker,
                     appContext = app.applicationContext,
                 ),
             )
@@ -73,6 +79,7 @@ class MainActivity : ComponentActivity() {
                         authGateway = app.container.authGateway,
                         notificationManager = app.container.notificationManager,
                         appUpdateManager = app.container.appUpdateManager,
+                        growthTracker = app.container.growthTracker,
                         pendingDeepLinkPlaceId = deepLinkPlaceId,
                         onConsumeDeepLink = { deepLinkPlaceId = null },
                     )
@@ -84,6 +91,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        (application as? StarNookApplication)?.container?.growthTracker?.recordDeepLinkAttribution(intent.data)
         parseDeepLinkPlaceId(intent)?.let { deepLinkPlaceId = it }
     }
 
@@ -97,6 +105,8 @@ class MainActivity : ComponentActivity() {
                     val segs = data.pathSegments
                     if (segs.size >= 2 && segs[0] == "place") segs[1].takeIf { it.isNotBlank() } else null
                 }
+                data.scheme == "https" && data.host == "safeman-nassiry.github.io" ->
+                    data.getQueryParameter("place")?.takeIf { it.isNotBlank() }
                 else -> null
             }
         }

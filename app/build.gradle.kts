@@ -175,6 +175,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.identity.googleid)
+    "playImplementation"(libs.google.play.review.ktx)
 
     implementation(libs.maplibre.android.opengl)
 

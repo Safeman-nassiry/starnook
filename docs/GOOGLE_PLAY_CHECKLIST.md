@@ -23,9 +23,9 @@
 ## 2. Store Listing & Visual Assets
 - [x] Adaptive Launcher Icon (`ic_launcher`, `ic_launcher_round`) and Splash Screen configured.
 - [x] Store Short & Full Descriptions drafted in **العربية**, **English**, and **Français** in [STORE_LISTING.md](STORE_LISTING.md).
-- [ ] Export 512×512 PNG app icon for Play Console.
-- [ ] Prepare 1024×500 Feature Graphic.
-- [ ] Capture 4–8 phone screenshots from the `playRelease` build (Discover, Visual Feed, Place Detail, Pairwise Ranking, Global Map/Heatmap, Profile).
+- [x] Exported 512×512 PNG app icon: [icon-512x512.png](../marketing/play-store/icon-512x512.png).
+- [x] Prepared 1024×500 Feature Graphic: [feature-graphic-1024x500.png](../marketing/play-store/feature-graphic-1024x500.png).
+- [x] Prepared 4 framed 1080×1920 phone screenshots in `marketing/play-store/`: [Discover](../marketing/play-store/01_discover_1080x1920.png), [Detail & Ranking](../marketing/play-store/02_ranking_detail_1080x1920.png), [Global Map & Heatmap](../marketing/play-store/03_global_map_1080x1920.png), [Visual Feed](../marketing/play-store/04_visual_feed_1080x1920.png).
 
 ## 3. Policy, Privacy & Data Safety Declarations
 - [x] Public Privacy Policy hosted at `https://safeman-nassiry.github.io/starnook/privacy.html` ([privacy.html](privacy.html)) with active contact `anassennassiri001@gmail.com`.

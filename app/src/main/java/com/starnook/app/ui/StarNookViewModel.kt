@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.starnook.app.core.CostAndQuotaGuard
 import com.starnook.app.core.ErrorTracker
+import com.starnook.app.core.GrowthAnalyticsTracker
 import com.starnook.app.data.auth.AuthGateway
 import com.starnook.app.data.remote.GlobalCatalogPinStub
 import com.starnook.app.data.repository.StarNookRepository
@@ -157,6 +158,7 @@ class StarNookViewModel(
     private val authGateway: AuthGateway? = null,
     private val quotaGuard: CostAndQuotaGuard? = null,
     private val errorTracker: ErrorTracker? = null,
+    private val growthTracker: GrowthAnalyticsTracker? = null,
     private val appContext: Context? = null,
 ) : ViewModel() {
 
@@ -365,12 +367,14 @@ class StarNookViewModel(
     fun completeOnboarding(displayName: String, homeCity: String, categories: Set<PlaceCategory>) {
         viewModelScope.launch(safeHandler) {
             repository.completeOnboarding(displayName, homeCity, categories)
+            growthTracker?.recordMilestone(GrowthAnalyticsTracker.ONBOARDING_COMPLETED)
         }
     }
 
     fun finishOnboardingIntro() {
         viewModelScope.launch(safeHandler) {
             repository.completeOnboarding("", "Rabat", setOf(PlaceCategory.CAFE, PlaceCategory.RESTAURANT))
+            growthTracker?.recordMilestone(GrowthAnalyticsTracker.ONBOARDING_COMPLETED)
         }
     }
 
@@ -404,6 +408,7 @@ class StarNookViewModel(
                 verifiedAtEpochMs = verifiedAtEpochMs,
                 isBackendVerified = isBackendVerified,
             )
+            growthTracker?.recordMilestone(GrowthAnalyticsTracker.ACCOUNT_SIGNED_IN)
             onComplete()
         }
     }
@@ -458,6 +463,7 @@ class StarNookViewModel(
     fun toggleWantToTry(placeId: String) {
         viewModelScope.launch(safeHandler) {
             repository.toggleWantToTry(placeId)
+            growthTracker?.recordMilestone(GrowthAnalyticsTracker.PLACE_SAVED)
             triggerOutboxSyncIfConfigured()
         }
     }
@@ -516,6 +522,9 @@ class StarNookViewModel(
                 photoPaths = photoPaths,
                 companions = companions,
             )
+            if (tier != null) {
+                growthTracker?.recordMilestone(GrowthAnalyticsTracker.VISIT_RANKED)
+            }
             triggerOutboxSyncIfConfigured()
             onComplete()
         }
@@ -985,11 +994,16 @@ class StarNookViewModel(
         }
     }
 
+    fun recordStoryShared() {
+        growthTracker?.recordMilestone(GrowthAnalyticsTracker.STORY_SHARED)
+    }
+
     fun deleteAllUserData(onComplete: () -> Unit) {
         viewModelScope.launch(safeHandler) {
             runCatching { cloudSyncGateway.deleteRemoteAccountData() }
             authGateway?.signOutRemote()
             repository.deleteAllUserData()
+            growthTracker?.clearAll()
             filterFlow.value = DiscoverFilterState()
             onComplete()
         }
@@ -1031,6 +1045,7 @@ class StarNookViewModel(
         private val authGateway: AuthGateway? = null,
         private val quotaGuard: CostAndQuotaGuard? = null,
         private val errorTracker: ErrorTracker? = null,
+        private val growthTracker: GrowthAnalyticsTracker? = null,
         private val appContext: Context? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -1041,6 +1056,7 @@ class StarNookViewModel(
                 authGateway = authGateway,
                 quotaGuard = quotaGuard,
                 errorTracker = errorTracker,
+                growthTracker = growthTracker,
                 appContext = appContext,
             ) as T
         }

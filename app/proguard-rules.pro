@@ -41,3 +41,6 @@
 -dontwarn androidx.work.**
 -keep class com.starnook.app.core.** { *; }
 -keep class com.starnook.app.data.repository.VerifiedBackupEnvelope { *; }
+
+# Google Play Core In-App Review KTX compile-time annotation
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite

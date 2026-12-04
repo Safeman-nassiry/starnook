@@ -1,5 +1,8 @@
 package com.starnook.app.ui.navigation
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,8 +55,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.starnook.app.R
+import com.starnook.app.core.GrowthAnalyticsTracker
+import com.starnook.app.core.InAppReviewCoordinator
 import com.starnook.app.data.auth.AuthGateway
 import com.starnook.app.notifications.StarNookNotificationManager
+import kotlinx.coroutines.launch
 import com.starnook.app.ui.StarNookUiState
 import com.starnook.app.ui.StarNookViewModel
 import com.starnook.app.ui.components.AuthPromptSheet
@@ -109,10 +116,12 @@ fun StarNookAppShell(
     authGateway: AuthGateway,
     notificationManager: StarNookNotificationManager,
     appUpdateManager: com.starnook.app.data.update.AppUpdateManager = com.starnook.app.data.update.AppUpdateManager(),
+    growthTracker: GrowthAnalyticsTracker? = null,
     pendingDeepLinkPlaceId: String? = null,
     onConsumeDeepLink: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var authPromptReason by remember { mutableStateOf<String?>(null) }
     var authAllowGuestSkip by remember { mutableStateOf(false) }
     var pendingAuthAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -371,6 +380,7 @@ fun StarNookAppShell(
                             viewModel.updateSettingsPreferences(homeCountry = country)
                         },
                         onUpdateProfile = viewModel::updateProfile,
+                        onStoryShared = viewModel::recordStoryShared,
                     )
                 }
 
@@ -525,6 +535,7 @@ fun StarNookAppShell(
                         },
                         onReportPlace = viewModel::submitViolationReport,
                         onBlockHandle = viewModel::blockHandle,
+                        onStoryShared = viewModel::recordStoryShared,
                     )
                 }
 
@@ -560,6 +571,15 @@ fun StarNookAppShell(
                                 companions = companions,
                             ) {
                                 navController.popBackStack()
+                                if (tier != null) {
+                                    val updatedRankedCount = state.rankedVisits.size + if (exId == null) 1 else 0
+                                    context.findActivity()?.let { activity ->
+                                        scope.launch {
+                                            InAppReviewCoordinator(context, growthTracker)
+                                                .maybePromptAfterRanking(activity, updatedRankedCount)
+                                        }
+                                    }
+                                }
                             }
                         },
                         onBack = { navController.popBackStack() },
@@ -791,4 +811,10 @@ private fun StarNookBottomBar(
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

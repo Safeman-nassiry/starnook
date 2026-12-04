@@ -1,21 +1,30 @@
 package com.starnook.app.core
 
+import com.starnook.app.BuildConfig
 import com.starnook.app.data.update.AppUpdateManager
 import com.starnook.app.domain.model.Place
 import java.util.Locale
 
 /**
  * Formats rich, human-readable share text for places and creator profiles using only
- * verified HTTPS links (Google Maps coordinates + GitHub Releases) so recipients never
- * encounter dead-domain SSL certificate errors.
+ * verified HTTPS links (Google Maps coordinates + flavor-aware Play Store or GitHub Releases)
+ * so recipients never encounter dead-domain SSL certificate errors.
  */
 object PlaceShareFormatter {
+
+    fun defaultDownloadUrl(): String =
+        if (BuildConfig.ALLOW_DIRECT_APK_INSTALL) {
+            AppUpdateManager.DEFAULT_RELEASES_PAGE_URL
+        } else {
+            AppUpdateManager.DEFAULT_PLAY_STORE_URL
+        }
 
     fun formatPlaceShare(
         place: Place,
         categoryLabel: String,
         personalScore: Double? = null,
         highlightCaption: String? = null,
+        appDownloadUrl: String = defaultDownloadUrl(),
     ): String = buildString {
         appendLine(place.name)
         val location = place.locationLabel().ifBlank { place.city }
@@ -42,7 +51,7 @@ object PlaceShareFormatter {
             appendLine("Map: https://www.google.com/maps/search/?api=1&query=$latStr,$lngStr")
         }
 
-        append("StarNook: ${AppUpdateManager.DEFAULT_RELEASES_PAGE_URL}")
+        append("StarNook: $appDownloadUrl")
     }
 
     fun formatCreatorProfileShare(
@@ -50,6 +59,7 @@ object PlaceShareFormatter {
         authorHandle: String,
         cityFocus: String,
         spotCount: Int,
+        appDownloadUrl: String = defaultDownloadUrl(),
     ): String = buildString {
         appendLine("$authorName ($authorHandle) on StarNook")
         if (cityFocus.isNotBlank()) {
@@ -57,6 +67,6 @@ object PlaceShareFormatter {
         } else {
             appendLine("$spotCount curated spots")
         }
-        append("StarNook: ${AppUpdateManager.DEFAULT_RELEASES_PAGE_URL}")
+        append("StarNook: $appDownloadUrl")
     }
 }

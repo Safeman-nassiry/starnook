@@ -98,6 +98,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.starnook.app.R
 import com.starnook.app.core.PlaceShareFormatter
+import com.starnook.app.core.StoryShareCardRenderer
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.ui.StarNookUiState
@@ -116,7 +117,9 @@ import com.starnook.app.ui.i18n.localizedName
 import com.starnook.app.ui.i18n.localizedPluralName
 import com.starnook.app.ui.theme.BrandEmerald
 import com.starnook.app.ui.theme.SuperstarGold
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -140,6 +143,7 @@ fun PlaceDetailScreen(
     onDeleteCustomPlace: (String) -> Unit = {},
     onReportPlace: (targetName: String, reason: String, details: String, onDone: () -> Unit) -> Unit = { _, _, _, done -> done() },
     onBlockHandle: (String) -> Unit = {},
+    onStoryShared: () -> Unit = {},
 ) {
     val place = state.placesById[placeId]
     if (place == null) {
@@ -280,16 +284,35 @@ fun PlaceDetailScreen(
                         ) {
                             IconButton(
                                 onClick = {
+                                    val shareTitle = context.getString(R.string.share_place)
                                     val shareText = PlaceShareFormatter.formatPlaceShare(
                                         place = place,
                                         categoryLabel = localizedCategoryLabel,
                                         personalScore = placeState.latestVisit?.personalScore,
                                     )
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                    val localPhoto = allViewablePhotos.firstOrNull { !isRemoteImageUrl(it) }
+                                    val dishes = placeState.latestVisit?.favoriteDishes.orEmpty()
+                                    scope.launch {
+                                        val cardFile = withContext(Dispatchers.IO) {
+                                            runCatching {
+                                                StoryShareCardRenderer.renderPlaceStoryCard(
+                                                    context = context,
+                                                    place = place,
+                                                    categoryLabel = localizedCategoryLabel,
+                                                    personalScore = placeState.latestVisit?.personalScore,
+                                                    highlightDishes = dishes,
+                                                    localPhotoPath = localPhoto,
+                                                )
+                                            }.getOrNull()
+                                        }
+                                        StoryShareCardRenderer.shareStoryCard(
+                                            context = context,
+                                            imageFile = cardFile,
+                                            shareText = shareText,
+                                            chooserTitle = shareTitle,
+                                        )
+                                        onStoryShared()
                                     }
-                                    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_place)))
                                 },
                             ) {
                                 Icon(

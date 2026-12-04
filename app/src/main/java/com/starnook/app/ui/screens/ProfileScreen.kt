@@ -1,6 +1,5 @@
 package com.starnook.app.ui.screens
 
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -68,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +82,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.starnook.app.R
+import com.starnook.app.core.PlaceShareFormatter
+import com.starnook.app.core.StoryShareCardRenderer
 import com.starnook.app.domain.model.LinkedAccount
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
@@ -100,6 +102,9 @@ import com.starnook.app.ui.theme.BrandBrunswick
 import com.starnook.app.ui.theme.BrandEmerald
 import com.starnook.app.ui.theme.BrandPolar
 import com.starnook.app.ui.theme.SuperstarGold
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
@@ -122,6 +127,7 @@ fun ProfileScreen(
     onDecodeAvatarPreview: suspend (Uri) -> Bitmap?,
     onCropAndSaveAvatar: suspend (Uri, Float, Float, Float, Float) -> String?,
     onUpdateHomeCountry: (String) -> Unit = {},
+    onStoryShared: () -> Unit = {},
     onUpdateProfile: (
         displayName: String,
         handle: String,
@@ -132,6 +138,7 @@ fun ProfileScreen(
     ) -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val prefs = state.preferences
     val taste = state.tasteProfile
     var showEditDialog by remember { mutableStateOf(false) }
@@ -507,9 +514,13 @@ fun ProfileScreen(
                         val shareTasteCardLabel = stringResource(R.string.profile_share_taste_card)
                         OutlinedButton(
                             onClick = {
-                                val topList = state.rankedVisits.take(5).mapIndexedNotNull { idx, v ->
-                                    val p = state.placesById[v.placeId] ?: return@mapIndexedNotNull null
-                                    "${idx + 1}. ${p.name} (${p.city}) — ${v.personalScore}/10"
+                                val topSpots = state.rankedVisits.take(5).mapNotNull { v ->
+                                    val p = state.placesById[v.placeId] ?: return@mapNotNull null
+                                    val score = v.personalScore ?: return@mapNotNull null
+                                    Triple(p.name, p.city, score)
+                                }
+                                val topList = topSpots.mapIndexed { idx, (spotName, city, score) ->
+                                    "${idx + 1}. $spotName ($city) — $score/10"
                                 }.joinToString("\n")
                                 val shareText = buildString {
                                     appendLine("${prefs.displayName}'s starnook Taste Card")
@@ -518,13 +529,30 @@ fun ProfileScreen(
                                         appendLine("\nTop Ranked Spots:")
                                         appendLine(topList)
                                     }
-                                    append("\nstarnook")
+                                    append("\nStarNook: ${PlaceShareFormatter.defaultDownloadUrl()}")
                                 }
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                scope.launch {
+                                    val cardFile = withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            StoryShareCardRenderer.renderTasteProfileStoryCard(
+                                                context = context,
+                                                displayName = prefs.displayName,
+                                                handle = prefs.handle,
+                                                visitedCount = taste.visitedCount,
+                                                favoritesCount = favoritePlaces.size,
+                                                topCity = taste.topCities.firstOrNull()?.city ?: prefs.homeCity,
+                                                topRankedSpots = topSpots,
+                                            )
+                                        }.getOrNull()
+                                    }
+                                    StoryShareCardRenderer.shareStoryCard(
+                                        context = context,
+                                        imageFile = cardFile,
+                                        shareText = shareText,
+                                        chooserTitle = shareTasteCardLabel,
+                                    )
+                                    onStoryShared()
                                 }
-                                context.startActivity(Intent.createChooser(intent, shareTasteCardLabel))
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {

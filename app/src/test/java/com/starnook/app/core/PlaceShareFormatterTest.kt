@@ -1,9 +1,12 @@
 package com.starnook.app.core
 
+import com.starnook.app.BuildConfig
+import com.starnook.app.data.update.AppUpdateManager
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.domain.model.PriceTier
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,32 +39,50 @@ class PlaceShareFormatterTest {
             source = PlaceSource.CURATED_OSM,
         )
 
-        val shared = PlaceShareFormatter.formatPlaceShare(
+        val sharedGithub = PlaceShareFormatter.formatPlaceShare(
             place = place,
             categoryLabel = "Café",
             personalScore = 9.2,
             highlightCaption = "Mint tea in the Atlantic breeze.",
+            appDownloadUrl = AppUpdateManager.DEFAULT_RELEASES_PAGE_URL,
         )
+        assertTrue(sharedGithub.contains("Café des Oudayas"))
+        assertTrue(sharedGithub.contains("My Score: 9.2/10"))
+        assertTrue(sharedGithub.contains("Mint tea in the Atlantic breeze."))
+        assertTrue(sharedGithub.contains("https://www.google.com/maps/search/?api=1&query=34.031900,-6.835900"))
+        assertTrue(sharedGithub.contains(AppUpdateManager.DEFAULT_RELEASES_PAGE_URL))
+        assertFalse("Must never link to dead starnook.app domain", sharedGithub.contains("://starnook.app"))
 
-        assertTrue(shared.contains("Café des Oudayas"))
-        assertTrue(shared.contains("My Score: 9.2/10"))
-        assertTrue(shared.contains("Mint tea in the Atlantic breeze."))
-        assertTrue(shared.contains("https://www.google.com/maps/search/?api=1&query=34.031900,-6.835900"))
-        assertTrue(shared.contains("https://github.com/Safeman-nassiry/starnook/releases/latest"))
-        assertFalse("Must never link to dead starnook.app domain", shared.contains("starnook.app"))
+        val sharedPlay = PlaceShareFormatter.formatPlaceShare(
+            place = place,
+            categoryLabel = "Café",
+            personalScore = 9.2,
+            highlightCaption = "Mint tea in the Atlantic breeze.",
+            appDownloadUrl = AppUpdateManager.DEFAULT_PLAY_STORE_URL,
+        )
+        assertTrue(sharedPlay.contains(AppUpdateManager.DEFAULT_PLAY_STORE_URL))
+        assertFalse("Must never link to dead starnook.app domain", sharedPlay.contains("://starnook.app"))
     }
 
     @Test
-    fun `formatCreatorProfileShare never includes broken starnook app domain`() {
+    fun `formatCreatorProfileShare and defaultDownloadUrl respect flavor and never use dead domain`() {
+        val expectedDefault = if (BuildConfig.ALLOW_DIRECT_APK_INSTALL) {
+            AppUpdateManager.DEFAULT_RELEASES_PAGE_URL
+        } else {
+            AppUpdateManager.DEFAULT_PLAY_STORE_URL
+        }
+        assertEquals(expectedDefault, PlaceShareFormatter.defaultDownloadUrl())
+
         val shared = PlaceShareFormatter.formatCreatorProfileShare(
             authorName = "Rabat City Guide",
             authorHandle = "@rabat.guides",
             cityFocus = "Rabat",
             spotCount = 14,
+            appDownloadUrl = AppUpdateManager.DEFAULT_PLAY_STORE_URL,
         )
         assertTrue(shared.contains("Rabat City Guide (@rabat.guides)"))
         assertTrue(shared.contains("14 curated spots"))
-        assertTrue(shared.contains("https://github.com/Safeman-nassiry/starnook/releases/latest"))
-        assertFalse(shared.contains("starnook.app"))
+        assertTrue(shared.contains(AppUpdateManager.DEFAULT_PLAY_STORE_URL))
+        assertFalse(shared.contains("://starnook.app"))
     }
 }
