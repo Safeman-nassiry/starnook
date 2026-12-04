@@ -31,7 +31,9 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -70,10 +72,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.starnook.app.R
 import com.starnook.app.data.auth.AuthGateway
 import com.starnook.app.data.auth.GoogleCredentialHelper
@@ -131,6 +135,7 @@ fun AuthPromptSheet(
     var resendSecondsLeft by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isWorking by remember { mutableStateOf(false) }
+    var legalDialogTab by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(step, resendSecondsLeft) {
         if (step == AuthFlowStep.VERIFY_CODE && resendSecondsLeft > 0) {
@@ -485,13 +490,25 @@ fun AuthPromptSheet(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_privacy_policy),
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    textDecoration = TextDecoration.Underline,
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { legalDialogTab = 1 }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                             Text(
                                 text = stringResource(R.string.settings_terms),
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    textDecoration = TextDecoration.Underline,
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { legalDialogTab = 0 }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }
                     }
@@ -844,6 +861,51 @@ fun AuthPromptSheet(
                 }
             }
         }
+    }
+
+    legalDialogTab?.let { tab ->
+        AlertDialog(
+            onDismissRequest = { legalDialogTab = null },
+            title = {
+                Text(
+                    text = stringResource(
+                        if (tab == 0) R.string.settings_terms_title else R.string.settings_privacy_policy_title,
+                    ),
+                )
+            },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = stringResource(
+                            if (tab == 0) R.string.settings_terms_body else R.string.settings_privacy_policy_body,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { legalDialogTab = null }) {
+                    Text(stringResource(R.string.action_done))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    "https://safeman-nassiry.github.io/starnook/privacy.html".toUri(),
+                                ),
+                            )
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_open_website))
+                }
+            },
+        )
     }
 }
 

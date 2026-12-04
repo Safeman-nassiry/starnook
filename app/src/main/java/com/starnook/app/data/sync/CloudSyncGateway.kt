@@ -73,6 +73,8 @@ interface CloudSyncGateway {
         beforeEpochMs: Long? = null,
         limit: Int = 50,
     ): Result<List<PlaceComment>> = Result.success(emptyList())
+
+    suspend fun deleteRemoteAccountData(): Result<Unit> = Result.success(Unit)
 }
 
 class LocalOnlySyncGateway : CloudSyncGateway {

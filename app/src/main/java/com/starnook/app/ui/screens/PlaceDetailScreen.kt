@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Schedule
@@ -55,6 +57,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -135,6 +139,7 @@ fun PlaceDetailScreen(
     onEditCustomPlace: (String) -> Unit = {},
     onDeleteCustomPlace: (String) -> Unit = {},
     onReportPlace: (targetName: String, reason: String, details: String, onDone: () -> Unit) -> Unit = { _, _, _, done -> done() },
+    onBlockHandle: (String) -> Unit = {},
 ) {
     val place = state.placesById[placeId]
     if (place == null) {
@@ -193,6 +198,7 @@ fun PlaceDetailScreen(
     var showCollectionSheet by remember { mutableStateOf(false) }
     var visitPendingDelete by remember { mutableStateOf<String?>(null) }
     var commentPendingDelete by remember { mutableStateOf<String?>(null) }
+    var commentPendingReport by remember { mutableStateOf<com.starnook.app.domain.model.PlaceComment?>(null) }
     var confirmDeletePlace by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
     var galleryStartIndex by remember { mutableStateOf<Int?>(null) }
@@ -889,22 +895,38 @@ fun PlaceDetailScreen(
                         .toSet()
                 }
                 Column {
+                    val canDeleteParent = comment.authorHandle.lowercase() in ownedHandles
+                    val blockedParentMsg = stringResource(R.string.ugc_blocked_feedback, comment.authorHandle)
                     CommentRowCard(
                         comment = comment,
                         isReply = false,
-                        canDelete = comment.authorHandle.lowercase() in ownedHandles,
+                        canDelete = canDeleteParent,
+                        canModerate = !canDeleteParent,
                         onToggleLike = { onToggleCommentLike(comment.id) },
                         onReply = { replyingToComment = comment },
                         onDelete = { commentPendingDelete = comment.id },
+                        onReportComment = { commentPendingReport = comment },
+                        onBlockAuthor = {
+                            onBlockHandle(comment.authorHandle)
+                            scope.launch { snackbarHostState.showSnackbar(blockedParentMsg) }
+                        },
                     )
                     childReplies.forEach { reply ->
+                        val canDeleteReply = reply.authorHandle.lowercase() in ownedHandles
+                        val blockedReplyMsg = stringResource(R.string.ugc_blocked_feedback, reply.authorHandle)
                         CommentRowCard(
                             comment = reply,
                             isReply = true,
-                            canDelete = reply.authorHandle.lowercase() in ownedHandles,
+                            canDelete = canDeleteReply,
+                            canModerate = !canDeleteReply,
                             onToggleLike = { onToggleCommentLike(reply.id) },
                             onReply = { replyingToComment = comment },
                             onDelete = { commentPendingDelete = reply.id },
+                            onReportComment = { commentPendingReport = reply },
+                            onBlockAuthor = {
+                                onBlockHandle(reply.authorHandle)
+                                scope.launch { snackbarHostState.showSnackbar(blockedReplyMsg) }
+                            },
                         )
                     }
                 }
@@ -994,6 +1016,57 @@ fun PlaceDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showReportDialog = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+
+    commentPendingReport?.let { targetComment ->
+        val reasonInappropriate = stringResource(R.string.report_reason_inappropriate)
+        val reasonSpam = stringResource(R.string.report_reason_spam)
+        val reasonInaccurate = stringResource(R.string.report_reason_inaccurate)
+        var reason by remember(targetComment.id, reasonInappropriate) { mutableStateOf(reasonInappropriate) }
+        var details by remember(targetComment.id) { mutableStateOf("") }
+        val reasons = listOf(reasonInappropriate, reasonSpam, reasonInaccurate)
+
+        AlertDialog(
+            onDismissRequest = { commentPendingReport = null },
+            title = { Text(stringResource(R.string.report_place_title, targetComment.authorHandle)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        reasons.forEach { item ->
+                            FilterChip(
+                                selected = reason == item,
+                                onClick = { reason = item },
+                                label = { Text(item) },
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = details,
+                        onValueChange = { details = it },
+                        label = { Text(stringResource(R.string.details_optional_label)) },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onReportPlace(
+                            "${place.name} · comment ${targetComment.id} (${targetComment.authorHandle})",
+                            reason,
+                            details,
+                        ) {
+                            commentPendingReport = null
+                            scope.launch { snackbarHostState.showSnackbar(reportSubmittedText) }
+                        }
+                    },
+                ) { Text(stringResource(R.string.place_report)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { commentPendingReport = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -1210,10 +1283,14 @@ private fun CommentRowCard(
     comment: com.starnook.app.domain.model.PlaceComment,
     isReply: Boolean,
     canDelete: Boolean,
+    canModerate: Boolean = false,
     onToggleLike: () -> Unit,
     onReply: () -> Unit,
     onDelete: () -> Unit,
+    onReportComment: () -> Unit = {},
+    onBlockAuthor: () -> Unit = {},
 ) {
+    var showModerationMenu by remember { mutableStateOf(false) }
     val commentDate = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         .format(Date(comment.createdAtEpochMs))
     Surface(
@@ -1321,6 +1398,37 @@ private fun CommentRowCard(
                         contentDescription = stringResource(R.string.cd_delete_comment),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            } else if (canModerate) {
+                Box {
+                    IconButton(onClick = { showModerationMenu = true }) {
+                        Icon(
+                            Icons.Outlined.MoreVert,
+                            contentDescription = stringResource(R.string.ugc_report_post),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showModerationMenu,
+                        onDismissRequest = { showModerationMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null) },
+                            text = { Text(stringResource(R.string.ugc_report_post)) },
+                            onClick = {
+                                showModerationMenu = false
+                                onReportComment()
+                            },
+                        )
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
+                            text = { Text(stringResource(R.string.ugc_block_user, comment.authorHandle)) },
+                            onClick = {
+                                showModerationMenu = false
+                                onBlockAuthor()
+                            },
+                        )
+                    }
                 }
             }
         }

@@ -258,6 +258,29 @@ class SupabaseCloudSyncGateway(
         }
     }
 
+    override suspend fun deleteRemoteAccountData(): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isCloudConnected) return@withContext Result.success(Unit)
+        val session = tokenStorage.readSession() ?: return@withContext Result.success(Unit)
+
+        runCatching {
+            val request = Request.Builder()
+                .url("$baseUrl/rest/v1/rpc/delete_my_account_data")
+                .header("apikey", supabaseAnonKey)
+                .header("Authorization", "Bearer ${session.accessToken}")
+                .header("Content-Type", "application/json")
+                .post("{}".toRequestBody("application/json".toMediaType()))
+                .build()
+
+            httpClient.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val errMsg = "Remote account deletion failed (HTTP ${resp.code})"
+                    errorTracker?.recordMessage("supabase_delete_account", errMsg, severity = "warning")
+                    error(errMsg)
+                }
+            }
+        }
+    }
+
     private fun resolveOptionalBearerToken(): String? {
         val userToken = tokenStorage.readSession()?.accessToken?.takeIf { it.isNotBlank() }
         if (userToken != null) return userToken

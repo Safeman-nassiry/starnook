@@ -26,13 +26,13 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Unit & Integration Tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testPlayDebugUnitTest testDirectDebugUnitTest
 
       - name: Run Android Lint
-        run: ./gradlew lintDebug
+        run: ./gradlew lintPlayDebug
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      - name: Build Debug APKs
+        run: ./gradlew assemblePlayDebug assembleDirectDebug
 
       - name: Upload Test & Lint Reports
         if: always()
@@ -41,5 +41,5 @@ jobs:
           name: starnook-ci-reports
           path: |
             app/build/reports/tests/
-            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-playDebug.html
             app/schemas/

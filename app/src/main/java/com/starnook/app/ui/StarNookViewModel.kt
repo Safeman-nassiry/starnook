@@ -987,6 +987,7 @@ class StarNookViewModel(
 
     fun deleteAllUserData(onComplete: () -> Unit) {
         viewModelScope.launch(safeHandler) {
+            runCatching { cloudSyncGateway.deleteRemoteAccountData() }
             authGateway?.signOutRemote()
             repository.deleteAllUserData()
             filterFlow.value = DiscoverFilterState()

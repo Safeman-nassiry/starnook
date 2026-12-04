@@ -284,7 +284,11 @@ fun SettingsScreen(
         if (activeSubPage == SettingsSubPage.MEDIA_AND_DATA) {
             refreshCacheSize()
         } else if (activeSubPage == SettingsSubPage.APP_UPDATES && updateUiState is UpdateUiState.Idle) {
-            triggerUpdateCheck()
+            if (BuildConfig.ALLOW_DIRECT_APK_INSTALL) {
+                triggerUpdateCheck()
+            } else {
+                updateUiState = UpdateUiState.UpToDate(BuildConfig.VERSION_NAME)
+            }
         }
     }
 
@@ -1325,7 +1329,13 @@ fun SettingsScreen(
                                                 )
                                             }
                                             OutlinedButton(
-                                                onClick = { triggerUpdateCheck() },
+                                                onClick = {
+                                                    if (BuildConfig.ALLOW_DIRECT_APK_INSTALL) {
+                                                        triggerUpdateCheck()
+                                                    } else {
+                                                        appUpdateManager.openStoreOrReleasePage(context)
+                                                    }
+                                                },
                                                 modifier = Modifier.fillMaxWidth(),
                                                 shape = RoundedCornerShape(12.dp),
                                             ) {

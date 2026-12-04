@@ -358,7 +358,12 @@ fun StarNookAppShell(
                             pendingAuthAction = null
                         },
                         onSwitchAccount = { account ->
-                            viewModel.switchAccount(account) {}
+                            if (state.preferences.twoFactorEnabled) {
+                                authPromptReason = context.getString(R.string.settings_sec_2fa_title)
+                                pendingAuthAction = null
+                            } else {
+                                viewModel.switchAccount(account) {}
+                            }
                         },
                         onDecodeAvatarPreview = viewModel::decodePreviewBitmap,
                         onCropAndSaveAvatar = viewModel::importCroppedAvatar,
@@ -519,6 +524,7 @@ fun StarNookAppShell(
                             }
                         },
                         onReportPlace = viewModel::submitViolationReport,
+                        onBlockHandle = viewModel::blockHandle,
                     )
                 }
 
@@ -617,7 +623,12 @@ fun StarNookAppShell(
                             pendingAuthAction = null
                         },
                         onSwitchAccount = { account ->
-                            viewModel.switchAccount(account) {}
+                            if (state.preferences.twoFactorEnabled) {
+                                authPromptReason = context.getString(R.string.settings_sec_2fa_title)
+                                pendingAuthAction = null
+                            } else {
+                                viewModel.switchAccount(account) {}
+                            }
                         },
                         onOpenSavedLists = {
                             navController.popBackStack()
@@ -664,7 +675,7 @@ fun StarNookAppShell(
             AuthPromptSheet(
                 actionReason = reason,
                 authGateway = authGateway,
-                linkedAccounts = state.preferences.linkedAccounts,
+                linkedAccounts = if (state.preferences.twoFactorEnabled) emptyList() else state.preferences.linkedAccounts,
                 allowGuestSkip = authAllowGuestSkip,
                 onSwitchAccount = { account ->
                     val queued = pendingAuthAction

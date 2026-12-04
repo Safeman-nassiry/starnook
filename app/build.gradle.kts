@@ -58,6 +58,20 @@ android {
         )
     }
 
+    flavorDimensions += "distribution"
+
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("Boolean", "ALLOW_DIRECT_APK_INSTALL", "false")
+        }
+        create("direct") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "ALLOW_DIRECT_APK_INSTALL", "true")
+        }
+    }
+
     androidResources {
         localeFilters += listOf("en", "ar", "fr", "es", "de", "pt", "it", "tr")
     }

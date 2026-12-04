@@ -2,9 +2,6 @@ package com.starnook.app.data.update
 
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
-import androidx.core.content.FileProvider
-import androidx.core.net.toUri
 import com.starnook.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -210,43 +207,26 @@ class AppUpdateManager(
         }
     }
 
-    fun launchApkInstaller(context: Context, apkFile: File): ApkInstallLaunchResult {
-        if (!apkFile.exists() || !isValidApkFile(apkFile)) {
-            return ApkInstallLaunchResult.Error("Update package not found or invalid.")
-        }
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            return ApkInstallLaunchResult.NeedsInstallPermission
-        }
-        return runCatching {
-            val contentUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                apkFile,
-            )
-            val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(contentUri, APK_MIME_TYPE)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(installIntent)
-            ApkInstallLaunchResult.Launched
-        }.getOrElse { err ->
-            ApkInstallLaunchResult.Error(err.localizedMessage ?: "Unable to launch package installer.")
-        }
-    }
+    fun launchApkInstaller(context: Context, apkFile: File): ApkInstallLaunchResult =
+        ApkInstallerBridge.launchApkInstaller(context, apkFile)
 
     fun createUnknownSourcesSettingsIntent(context: Context): Intent =
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-            data = "package:${context.packageName}".toUri()
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+        ApkInstallerBridge.createUnknownSourcesSettingsIntent(context)
+
+    fun openStoreOrReleasePage(
+        context: Context,
+        fallbackUrl: String = DEFAULT_RELEASES_PAGE_URL,
+    ) {
+        ApkInstallerBridge.openStoreOrReleasePage(context, fallbackUrl)
+    }
 
     companion object {
         const val DEFAULT_LATEST_RELEASE_API_URL =
             "https://api.github.com/repos/Safeman-nassiry/starnook/releases/latest"
         const val DEFAULT_RELEASES_PAGE_URL =
             "https://github.com/Safeman-nassiry/starnook/releases/latest"
-        private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
+        const val DEFAULT_PLAY_STORE_URL =
+            "https://play.google.com/store/apps/details?id=com.starnook.app"
 
         fun normalizeVersion(raw: String): String =
             raw.trim().removePrefix("v").removePrefix("V").substringBefore('-').substringBefore('+').trim()

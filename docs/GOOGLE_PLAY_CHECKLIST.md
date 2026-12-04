@@ -1,36 +1,51 @@
-# StarNook — Google Play Release Checklist (Phase 9)
+# StarNook — Google Play Release Checklist
 
 **App Name:** StarNook  
 **Application ID:** `com.starnook.app`  
-**Target API:** `36` (Android 16 — meets post-Aug 31, 2026 Play submission requirement)  
+**Target API:** `36` (Android 16 — meets Google Play 2026 API requirement)  
 **Min API:** `26` (Android 8.0)  
-**Version:** `1.0.0` (`versionCode = 1`)
+**Version:** `1.1.1` (`versionCode = 14`)  
+**Play Product Flavor:** `play` (`ALLOW_DIRECT_APK_INSTALL = false`, zero `REQUEST_INSTALL_PACKAGES`)
 
 ---
 
 ## 1. Build & Signing
-- [ ] Generate a dedicated release upload keystore **outside** the repository (e.g., `keytool -genkey -v -keystore ~/starnook-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias starnook`).
-- [ ] Configure signing via local untracked `keystore.properties` or environment variables—never commit keystores or passwords.
-- [ ] Build signed App Bundle (`./gradlew bundleRelease`) and verify `app/build/outputs/bundle/release/app-release.aab`.
-- [ ] Verify Google Play App Signing is enrolled in Play Console.
+- [x] `play` and `direct` product flavors separated in `app/build.gradle.kts` (`play` strips `REQUEST_INSTALL_PACKAGES` and APK installer APIs).
+- [ ] Ensure your release upload keystore (`keystore.properties` + `release.jks`) is backed up securely offline outside public Git.
+- [ ] Build the signed Play App Bundle:
+  ```bash
+  ./gradlew bundlePlayRelease
+  ```
+  Verify output exists at `app/build/outputs/bundle/playRelease/app-play-release.aab`.
+- [ ] Verify merged `playRelease` manifest contains **zero** `REQUEST_INSTALL_PACKAGES` permissions.
+- [ ] Enroll in **Google Play App Signing** in Play Console.
 
 ## 2. Store Listing & Visual Assets
 - [x] Adaptive Launcher Icon (`ic_launcher`, `ic_launcher_round`) and Splash Screen configured.
-- [x] Store Short & Full Description drafted in [STORE_LISTING.md](STORE_LISTING.md).
-- [ ] Export 512×512 high-res PNG app icon for Play Console.
-- [ ] Capture 1024×500 Feature Graphic (original StarNook artwork).
-- [ ] Capture 4–8 phone screenshots (and optional 7-inch/10-inch tablet screenshots) from the verified release build showing Discover, Place Detail, Comparative Ranking, Lists, Map, and Taste Profile.
+- [x] Store Short & Full Descriptions drafted in **العربية**, **English**, and **Français** in [STORE_LISTING.md](STORE_LISTING.md).
+- [ ] Export 512×512 PNG app icon for Play Console.
+- [ ] Prepare 1024×500 Feature Graphic.
+- [ ] Capture 4–8 phone screenshots from the `playRelease` build (Discover, Visual Feed, Place Detail, Pairwise Ranking, Global Map/Heatmap, Profile).
 
-## 3. Policy, Privacy & Declarations
-- [ ] Host [PRIVACY_POLICY_DRAFT.md](PRIVACY_POLICY_DRAFT.md) on a public HTTPS URL and paste into Play Console.
-- [ ] **Data Safety:** Declare local-only storage (no personal data collected/shared to StarNook servers); declare optional approximate location (in-memory only, not stored or shared off-device); note OpenFreeMap vector tile requests when opening Map.
-- [ ] **Account Deletion:** Not applicable if no cloud account is created (Release 1 Local-First Core); in-app **Delete All Personal Data** is still provided under Settings.
+## 3. Policy, Privacy & Data Safety Declarations
+- [x] Public Privacy Policy hosted at `https://safeman-nassiry.github.io/starnook/privacy.html` ([privacy.html](privacy.html)) with active contact `anassennassiri001@gmail.com`.
+- [x] Public Account Deletion page hosted at `https://safeman-nassiry.github.io/starnook/delete-account.html` ([delete-account.html](delete-account.html)), matched by in-app **Delete Account Data** calling `delete_my_account_data()` RPC on Supabase + wiping local Room/DataStore/files.
+- [x] **UGC Moderation Compliance:** Report & Block available on feed posts, place details, and individual comments/replies, plus Blocked Users & Hidden Content management in Settings.
+- [ ] **Data Safety Form in Play Console:**
+  - **Does your app collect or share any required user data types?** **Yes** (when users optionally sign in / sync to cloud).
+  - **Is all data encrypted in transit?** **Yes** (HTTPS/TLS across Supabase, OpenFreeMap, OSM/Overpass/Photon, Cloudflare R2, Sentry).
+  - **Can users request data deletion?** **Yes** — provide both in-app instructions and URL `https://safeman-nassiry.github.io/starnook/delete-account.html`.
+  - **Data types to declare:**
+    - *Personal info (Name, Email address, User IDs)* — Optional account creation/sign-in via Google or Email OTP (Supabase Auth); App functionality, Account management.
+    - *Photos (User-uploaded venue/avatar photos)* — Optional when user uploads photos; App functionality.
+    - *App activity / User-generated content (Visits, ratings, comments, collections)* — Optional cloud sync; App functionality.
+    - *Location (Approximate & Precise)* — Collected ephemerally only when user centers Map or searches nearby (optional; not stored on servers or shared for ads).
+    - *App info & performance (Crash logs / diagnostics)* — Optional via privacy-redacted Sentry if `SENTRY_DSN` is enabled at build time.
 - [ ] **Ads Declaration:** Declare **"No, my app does not contain ads"**.
-- [ ] **Permissions Justification:** `ACCESS_COARSE_LOCATION` is strictly optional for centering the Map; photos use Android Photo Picker (`PickVisualMedia`) requiring zero storage permissions.
-- [ ] **App Access:** No login required for reviewers.
-- [ ] **Content Rating (IARC):** Complete questionnaire (Food & Drink / Lifestyle, no violence/ads/UGC sharing in R1).
+- [ ] **App Access:** Declare **"All or some functionality is available without special access"** (Guest browsing works immediately without sign-in; optionally provide a test email OTP note if reviewing cloud sync).
+- [ ] **Content Rating (IARC):** Complete questionnaire (Food & Drink / Social UGC with active report & block controls).
 
-## 4. Testing Track Gate (Personal Accounts Created After Nov 13, 2023)
-- [ ] Upload `app-release.aab` to **Internal Testing** first and review Pre-launch Report (crashes, ANRs, accessibility, layout).
-- [ ] Promote to **Closed Testing** with at least **12 opted-in testers** remaining opted in for **14 consecutive days** (if publishing under a personal developer account created on/after Nov 13, 2023).
-- [ ] Obtain **explicit owner approval** before applying for Production access or publishing.
+## 4. Closed Testing Gate (Personal Developer Accounts Created On/After Nov 13, 2023)
+- [ ] Upload `app/build/outputs/bundle/playRelease/app-play-release.aab` to **Internal Testing** first and inspect the Play Pre-launch Report (0 crashes, 0 ANRs, 16 KB page-size alignment check).
+- [ ] Promote to **Closed Testing** and recruit **15–20 testers** (minimum **12 opted-in testers** continuously for **14 consecutive days**).
+- [ ] Encourage testers to actively browse, rank places, open the Map, and submit feedback before applying for **Production** access.

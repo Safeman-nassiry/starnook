@@ -5,35 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>starnook Privacy Policy</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 36px auto; padding: 0 20px; line-height: 1.7; background: #000; color: #f5f5f5; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 36px auto; padding: 0 20px; line-height: 1.7; background: #000; color: #f5f5f5; }
     .card { background: #121212; border: 1px solid #262626; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
     h1, h2 { margin-top: 0; }
     .ar { direction: rtl; text-align: right; }
     .muted { color: #a8a8a8; }
+    a { color: #06D6A0; }
   </style>
 </head>
 <body>
-  <p><a href="index.html" style="color:#06D6A0;text-decoration:none;font-weight:700;">&larr; starnook Home</a></p>
+  <p><a href="index.html" style="text-decoration:none;font-weight:700;">&larr; starnook Home</a></p>
   <h1>starnook Privacy Policy</h1>
-  <p class="muted">Last updated: November 2026</p>
+  <p class="muted">Last updated: December 2026 &middot; App ID: <code>com.starnook.app</code></p>
 
   <div class="card">
-    <h2>1. Data We Process</h2>
+    <h2>1. Local-First Storage &amp; Private Notes</h2>
     <ul>
-      <li><strong>Location (Optional):</strong> Coarse/Fine GPS is requested only when you tap to center the map on your current position or sort nearby places.</li>
-      <li><strong>Photos &amp; Profile:</strong> Selected venue photos and profile avatars are stored locally in private app storage unless synced to a configured backend.</li>
-      <li><strong>Reviews, Saved Boards &amp; Preferences:</strong> Stored locally in your on-device database (Room &amp; DataStore). You can export or erase everything anytime under Settings &rarr; Privacy and data.</li>
-      <li><strong>Notifications (Optional):</strong> Only enabled when granted by you for nearby spot alerts, replies, or weekly recaps.</li>
+      <li><strong>On-Device Core:</strong> Your saved boards, visit rankings, preferences, and local photos are stored on your device via Room SQLite and DataStore.</li>
+      <li><strong>Private Notes:</strong> Personal visit <code>private_note</code> entries remain strictly on-device and are intentionally excluded from cloud sync payloads.</li>
+      <li><strong>Photos:</strong> Selected photos use Android's Photo Picker and are compressed before local storage or optional cloud upload. StarNook never scans your photo library in the background.</li>
     </ul>
-    <h2>2. Third-Party Services</h2>
-    <p>Map tiles and live place lookup use OpenFreeMap and OpenStreetMap / Photon services under HTTPS. We never sell personal data to advertisers.</p>
-    <h2>3. Contact</h2>
-    <p>For privacy questions or data inquiries, contact: <strong>support@starnook.app</strong> (replace with your active support email).</p>
+
+    <h2>2. Optional Account &amp; Cloud Sync</h2>
+    <ul>
+      <li><strong>Guest Mode:</strong> You can browse, search, and save locally without signing in.</li>
+      <li><strong>Authentication (Optional):</strong> Signing in via Email OTP or <strong>Google Sign-In (Android Credential Manager)</strong> uses <strong>Supabase Auth</strong> over HTTPS. Active session tokens are encrypted on-device in <strong>Android Keystore (AES-256-GCM)</strong>.</li>
+      <li><strong>Cloud Sync &amp; Media:</strong> When signed in, your profile, public places, visits (without private notes), collections, comments, reactions, and uploaded venue photos (<code>starnook-photos</code>) sync to <strong>Supabase PostgreSQL</strong> protected by strict Row-Level Security (RLS).</li>
+    </ul>
+
+    <h2>3. Optional Location Access</h2>
+    <p>Approximate or fine GPS location (<code>ACCESS_COARSE_LOCATION</code> / <code>ACCESS_FINE_LOCATION</code>) is requested only when you tap to center the map or discover nearby spots. Location is processed ephemerally in-memory and never sold or shared with ad networks.</p>
+
+    <h2>4. Third-Party Services &amp; Diagnostics</h2>
+    <ul>
+      <li><strong>Maps &amp; Global Place Discovery:</strong> Vector map tiles and global venue metadata are fetched over HTTPS from <strong>OpenFreeMap</strong>, <strong>OpenStreetMap / Overpass / Photon</strong>, and <strong>Cloudflare R2</strong> (PMTiles / catalog shards).</li>
+      <li><strong>Crash &amp; Error Diagnostics (Optional):</strong> When configured, anonymized error diagnostics may be reported to <strong>Sentry</strong> after automatic redaction of emails, phone numbers, tokens, and local file paths.</li>
+    </ul>
+
+    <h2>5. Data Export &amp; Account Deletion</h2>
+    <p>You can export a JSON backup anytime or permanently delete both your on-device data and synced cloud account, profile, and uploaded photos directly inside the app (<strong>Profile &rarr; Settings &rarr; Privacy and data &rarr; Delete Account Data</strong>) or via our <a href="delete-account.html">Account Deletion page</a>.</p>
+
+    <h2>6. Contact</h2>
+    <p>For privacy questions, moderation requests, or data inquiries, contact: <a href="mailto:anassennassiri001@gmail.com">anassennassiri001@gmail.com</a></p>
   </div>
 
   <div class="card ar">
     <h2>سياسة الخصوصية لتطبيق starnook</h2>
-    <p>يحترم تطبيق starnook خصوصيتك. يُطلب إذن الموقع الجغرافي فقط عند رغبتك في تحديد مكانك على الخريطة أو فرز الأماكن الأقرب إليك. الصور والتقييمات والقوائم المحفوظة تُخزّن محلياً على جهازك ويمكنك تصديرها أو حذفها نهائياً في أي وقت من الإعدادات &larr; الخصوصية والبيانات.</p>
+    <ul>
+      <li><strong>التخزين المحلي أولاً:</strong> تُحفظ قوائمك، تقييماتك، وصورك محلياً على جهازك، كما تبقى <strong>الملاحظات الخاصة للزيارات</strong> على هاتفك فقط ولا تُرفع إلى السحابة أبداً.</li>
+      <li><strong>الحساب والمزامنة السحابية (اختياري):</strong> يمكنك استخدام التطبيق كضيف، أو تسجيل الدخول عبر البريد الإلكتروني (OTP) أو حساب <strong>Google</strong> عبر <strong>Supabase</strong>، مع تشفير مفاتيح الجلسة محلياً داخل <strong>Android Keystore (AES-256-GCM)</strong>.</li>
+      <li><strong>الموقع الجغرافي (اختياري):</strong> يُطلب فقط عند رغبتك في تحديد موقعك على الخريطة أو البحث حولك، ولا يُباع أو يُشارك مع أي شبكات إعلانية.</li>
+      <li><strong>الخرائط والخدمات المساندة:</strong> تُجلب بيانات الخرائط والأماكن عبر HTTPS من <strong>OpenFreeMap</strong> و<strong>OpenStreetMap / Overpass / Photon</strong> و<strong>Cloudflare R2</strong>، مع تقارير أعطال اختيارية منزوعة البيانات الشخصية عبر <strong>Sentry</strong> عند تفعيلها.</li>
+      <li><strong>التصدير وحذف الحساب:</strong> يمكنك تصدير نسخة JSON أو حذف حسابك وبياناتك وصورك من الهاتف والسحابة فوراً عبر: الإعدادات &larr; الخصوصية والبيانات &larr; حذف جميع البيانات، أو عبر <a href="delete-account.html">صفحة حذف الحساب</a>.</li>
+    </ul>
+    <p>للتواصل والاستفسارات: <a href="mailto:anassennassiri001@gmail.com">anassennassiri001@gmail.com</a></p>
   </div>
 </body>
 </html>

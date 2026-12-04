@@ -543,4 +543,27 @@ class SupabaseAndDiscoveryIntegrationTest {
         assertTrue(path.contains("longitude=lte.-7.92"))
         assertTrue(path.contains("limit=200"))
     }
+
+    @Test
+    fun deleteRemoteAccountDataInvokesDeleteMyAccountRpcWithBearerToken() = runTest {
+        val tokenStorage = InMemoryTokenStorage().apply {
+            saveSession(CloudSessionTokens("user-uuid-99", "jwt-delete-token", "jwt-refresh", Long.MAX_VALUE))
+        }
+        val gateway = SupabaseCloudSyncGateway(
+            supabaseUrl = mockBaseUrl(),
+            supabaseAnonKey = "sb_publishable_test_key",
+            tokenStorage = tokenStorage,
+            allowInsecureLocalhostForTesting = true,
+        )
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        val result = gateway.deleteRemoteAccountData()
+        assertTrue(result.isSuccess)
+
+        val req = server.takeRequest()
+        assertEquals("POST", req.method)
+        assertEquals("/rest/v1/rpc/delete_my_account_data", req.path)
+        assertEquals("Bearer jwt-delete-token", req.getHeader("Authorization"))
+        assertEquals("sb_publishable_test_key", req.getHeader("apikey"))
+    }
 }
