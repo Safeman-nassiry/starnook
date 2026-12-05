@@ -23,6 +23,7 @@ import com.starnook.app.data.remote.LivePlaceDiscoveryService
 import com.starnook.app.data.seed.RabatCommunitySeed
 import com.starnook.app.data.seed.SeedDataLoader
 import com.starnook.app.data.sync.CloudFeedPage
+import com.starnook.app.data.sync.CloudUserProfile
 import com.starnook.app.domain.model.AppLanguage
 import com.starnook.app.domain.model.AuthProvider
 import com.starnook.app.domain.model.CollectionMembership
@@ -222,48 +223,82 @@ class StarNookRepository(
         preferredCategories: Set<PlaceCategory>? = null,
         verifiedAtEpochMs: Long = System.currentTimeMillis(),
         isBackendVerified: Boolean = false,
+        remoteProfile: CloudUserProfile? = null,
     ) {
         var latestPrefs: UserPreferences? = null
+        var shouldPushProfileToCloud = true
         preferencesStore.update { current ->
             // 1. Always preserve the outgoing active account's own avatar, bio, city & pro profile
             val preservedAccounts = snapshotActiveAccountIntoLinked(current)
 
             val cleanIdentifier = identifier.trim().take(120)
-            // 2. Check if this email/account was previously linked on this device
+            // 2. Check if this email/account was previously linked on this device (even across Google/Gmail providers)
             val existingAccount = preservedAccounts.firstOrNull {
                 it.identifier.equals(cleanIdentifier, ignoreCase = true) && it.provider == provider
             } ?: preservedAccounts.firstOrNull {
                 cleanIdentifier.isNotBlank() && it.identifier.equals(cleanIdentifier, ignoreCase = true)
+            } ?: remoteProfile?.handle?.let { remoteHandle ->
+                preservedAccounts.firstOrNull { it.handle.equals(remoteHandle, ignoreCase = true) }
             }
 
-            val cleanName = existingAccount?.displayName?.takeIf { it.isNotBlank() }
+            val existingHasCustomizedProfile = existingAccount != null && (
+                existingAccount.hasPromptedProfileSetup ||
+                    !existingAccount.avatarPath.isNullOrBlank() ||
+                    existingAccount.bio.isNotBlank() ||
+                    (
+                        existingAccount.displayName.isNotBlank() &&
+                            !existingAccount.displayName.equals("Food Explorer", ignoreCase = true) &&
+                            !existingAccount.displayName.equals("StarNook Explorer", ignoreCase = true) &&
+                            !existingAccount.handle.equals("@explorer", ignoreCase = true)
+                        )
+                )
+
+            val remoteHasProfile = remoteProfile != null && remoteProfile.displayName.isNotBlank()
+
+            val cleanName = remoteProfile?.displayName?.takeIf { it.isNotBlank() }
+                ?: existingAccount?.displayName?.takeIf { it.isNotBlank() }
                 ?: displayName.trim().take(60).ifEmpty {
                     cleanIdentifier.substringBefore("@").trim().take(60).ifEmpty { "StarNook Explorer" }
                 }
-            val cleanHandle = existingAccount?.handle?.takeIf { it.isNotBlank() } ?: run {
-                val rawHandle = handle.trim().removePrefix("@").lowercase()
-                    .replace(Regex("[^a-z0-9._]+"), "")
-                    .take(30)
-                    .ifEmpty {
-                        cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "").take(24).ifEmpty { "explorer" }
-                    }
-                "@$rawHandle"
-            }
+            val cleanHandle = remoteProfile?.handle?.takeIf { it.isNotBlank() }
+                ?: existingAccount?.handle?.takeIf { it.isNotBlank() }
+                ?: run {
+                    val rawHandle = handle.trim().removePrefix("@").lowercase()
+                        .replace(Regex("[^a-z0-9._]+"), "")
+                        .take(30)
+                        .ifEmpty {
+                            cleanName.lowercase().replace(Regex("[^a-z0-9]+"), "").take(24).ifEmpty { "explorer" }
+                        }
+                    "@$rawHandle"
+                }
 
             // 3. Strictly isolate avatar, bio, city, professional profile & setup prompt per account:
-            //    NEVER inherit the previous account's avatarPath, bio, or professional profile!
-            val incomingAvatar = avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
-            val resolvedAvatar = incomingAvatar ?: existingAccount?.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
-            val resolvedBio = existingAccount?.bio ?: ""
+            //    NEVER inherit a different account's data, while ALWAYS restoring this returning account's
+            //    local or cloud-synced avatar, bio, city, and setup completion state!
+            val existingValidAvatar = existingAccount?.avatarPath?.takeIf { path ->
+                imageStorage.isAllowedAvatarPath(path) &&
+                    (path.startsWith("https://", ignoreCase = true) || java.io.File(path).exists())
+            }
+            val remoteValidAvatar = remoteProfile?.avatarPath?.takeIf { imageStorage.isAllowedAvatarPath(it) }
+            val incomingValidAvatar = avatarPath?.takeIf { imageStorage.isAllowedAvatarPath(it) }
+            val resolvedAvatar = existingValidAvatar ?: remoteValidAvatar ?: incomingValidAvatar
+
+            val resolvedBio = remoteProfile?.bio?.takeIf { it.isNotBlank() }
+                ?: existingAccount?.bio
+                ?: ""
             val resolvedCountry = existingAccount?.homeCountry ?: ""
-            val resolvedCity = homeCity?.trim()?.take(48)?.takeIf { it.isNotBlank() }
+            val resolvedCity = remoteProfile?.homeCity?.takeIf { it.isNotBlank() }
+                ?: homeCity?.trim()?.take(48)?.takeIf { it.isNotBlank() }
                 ?: existingAccount?.homeCity?.takeIf { it.isNotBlank() }
                 ?: "Rabat"
-            val resolvedCats = preferredCategories?.takeIf { it.isNotEmpty() }
+            val resolvedCats = remoteProfile?.preferredCategories?.takeIf { it.isNotEmpty() }
+                ?: preferredCategories?.takeIf { it.isNotEmpty() }
                 ?: existingAccount?.preferredCategories
                 ?: emptySet()
             val resolvedPro = existingAccount?.professionalProfile ?: com.starnook.app.domain.model.ProfessionalProfile()
-            val resolvedPrompted = existingAccount?.hasPromptedProfileSetup ?: false
+            // Returning accounts (from cloud or local device history) must NOT re-prompt profile setup!
+            val resolvedPrompted = remoteHasProfile || existingHasCustomizedProfile
+            shouldPushProfileToCloud = !remoteHasProfile
 
             val newAccount = LinkedAccount(
                 provider = provider,
@@ -281,8 +316,10 @@ class StarNookRepository(
                 hasPromptedProfileSetup = resolvedPrompted,
             )
             val updatedAccounts = preservedAccounts
-                .filterNot { it.provider == provider && it.identifier.equals(cleanIdentifier, ignoreCase = true) } +
-                newAccount
+                .filterNot {
+                    (it.provider == provider && it.identifier.equals(cleanIdentifier, ignoreCase = true)) ||
+                        (cleanIdentifier.isNotBlank() && it.identifier.equals(cleanIdentifier, ignoreCase = true))
+                } + newAccount
             val next = current.copy(
                 onboardingCompleted = true,
                 authProvider = provider,
@@ -297,6 +334,8 @@ class StarNookRepository(
                 homeCity = resolvedCity,
                 avatarPath = resolvedAvatar,
                 preferredCategories = resolvedCats,
+                isPrivateAccount = remoteProfile?.isPrivate ?: current.isPrivateAccount,
+                showTasteScoreOnProfile = remoteProfile?.showTasteScore ?: current.showTasteScoreOnProfile,
                 professionalProfile = resolvedPro,
                 businessAccountName = if (resolvedPro.isProfessional) resolvedPro.businessName.ifBlank { cleanName } else null,
                 businessAccountCity = if (resolvedPro.isProfessional) resolvedPro.city.ifBlank { resolvedCity } else null,
@@ -305,7 +344,9 @@ class StarNookRepository(
             latestPrefs = next
             next
         }
-        latestPrefs?.let { enqueueProfileSync(it) }
+        if (shouldPushProfileToCloud) {
+            latestPrefs?.let { enqueueProfileSync(it) }
+        }
     }
 
     suspend fun switchAccount(account: LinkedAccount) {
@@ -314,8 +355,12 @@ class StarNookRepository(
             val target = preservedAccounts.firstOrNull {
                 it.provider == account.provider && it.identifier.equals(account.identifier, ignoreCase = true)
             } ?: account
-            val targetAvatar = target.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+            val targetAvatar = target.avatarPath?.takeIf { imageStorage.isAllowedAvatarPath(it) }
             val targetPro = target.professionalProfile
+            val targetAlreadySetup = target.hasPromptedProfileSetup ||
+                !targetAvatar.isNullOrBlank() ||
+                target.bio.isNotBlank() ||
+                (!target.handle.equals("@explorer", ignoreCase = true))
             current.copy(
                 authProvider = target.provider,
                 authIdentifier = target.identifier,
@@ -332,7 +377,7 @@ class StarNookRepository(
                 professionalProfile = targetPro,
                 businessAccountName = if (targetPro.isProfessional) targetPro.businessName.ifBlank { target.displayName } else null,
                 businessAccountCity = if (targetPro.isProfessional) targetPro.city.ifBlank { target.homeCity } else null,
-                hasPromptedProfileSetup = target.hasPromptedProfileSetup,
+                hasPromptedProfileSetup = targetAlreadySetup,
             )
         }
     }
@@ -419,7 +464,7 @@ class StarNookRepository(
         preferredCategories: Set<PlaceCategory>,
         avatarPath: String?,
     ) {
-        val safeAvatar = avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) }
+        val safeAvatar = avatarPath?.takeIf { imageStorage.isAllowedAvatarPath(it) }
         var latestPrefs: UserPreferences? = null
         preferencesStore.update { current ->
             val sanitizedHandle = handle.trim().removePrefix("@").lowercase()
@@ -1487,6 +1532,7 @@ class StarNookRepository(
         val prefs = preferencesFlow.first()
         val activePaths = buildSet {
             prefs.avatarPath?.let(::add)
+            prefs.linkedAccounts.mapNotNull { it.avatarPath }.forEach(::add)
             placeDao.getUserAddedPlaces().forEach { addAll(it.photoPaths) }
             visitDao.getAll().forEach { addAll(it.photoPaths) }
         }
@@ -1550,7 +1596,7 @@ class StarNookRepository(
             }
             val sanitizedPrefs = payload.preferences.copy(
                 onboardingCompleted = true,
-                avatarPath = payload.preferences.avatarPath?.takeIf { imageStorage.isOwnedPhotoPath(it) },
+                avatarPath = payload.preferences.avatarPath?.takeIf { imageStorage.isAllowedAvatarPath(it) },
                 // Imported backups from untrusted JSON must not grant unverified cloud-verified badges
                 isVerified = false,
             )

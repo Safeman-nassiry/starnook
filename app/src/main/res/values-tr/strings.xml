@@ -715,4 +715,12 @@
     <string name="settings_pro_saved_toast">Profesyonel hesap güncellendi</string>
     <string name="settings_pro_switch_personal_btn">Kişisel Hesaba Dön</string>
     <string name="settings_pro_switched_personal">Kişisel hesaba geçildi</string>
+    <!-- Story Card Studio -->
+    <string name="story_studio_title">Story Kart Stüdyosu</string>
+    <string name="story_studio_themes">Kart Teması</string>
+    <string name="story_studio_photos">Mekan Galerisi</string>
+    <string name="story_studio_pick_device">Fotoğraflarım</string>
+    <string name="story_studio_no_photo">Minimal</string>
+    <string name="story_studio_share_card">Story Kartı Paylaş</string>
+    <string name="story_studio_share_text">Sadece Metin</string>
 </resources>

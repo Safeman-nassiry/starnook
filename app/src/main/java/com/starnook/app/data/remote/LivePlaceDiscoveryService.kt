@@ -238,6 +238,10 @@ class LivePlaceDiscoveryService(
             if (res.isSuccess) return res
             lastResult = res
         }
+        lastResult.exceptionOrNull()?.let { err ->
+            val sev = if (isTransientNetworkError(err)) "info" else "warning"
+            errorTracker?.recordError("overpass_all_mirrors_failed", err, severity = sev)
+        }
         return lastResult
     }
 
@@ -262,8 +266,6 @@ class LivePlaceDiscoveryService(
                 val raw = readBoundedBody(response)
                 parseOverpassJson(raw, defaultCity)
             }
-        }.onFailure { err ->
-            errorTracker?.recordError("overpass_query", err, severity = "warning")
         }
     }
 
@@ -334,9 +336,20 @@ class LivePlaceDiscoveryService(
                 parsePhotonGeoJson(raw, defaultCity)
             }
         }.onFailure { err ->
-            errorTracker?.recordError("photon_get", err, severity = "warning")
+            val sev = if (isTransientNetworkError(err)) "info" else "warning"
+            errorTracker?.recordError("photon_get", err, severity = sev)
         }
     }
+
+    private fun isTransientNetworkError(err: Throwable): Boolean =
+        err is java.net.SocketTimeoutException ||
+            err is java.net.UnknownHostException ||
+            err is java.net.ConnectException ||
+            err is java.io.InterruptedIOException ||
+            err is RateLimitedException ||
+            (err.message?.contains("HTTP 502", ignoreCase = true) == true) ||
+            (err.message?.contains("HTTP 503", ignoreCase = true) == true) ||
+            (err.message?.contains("HTTP 504", ignoreCase = true) == true)
 
     private fun readBoundedBody(response: okhttp3.Response): String {
         val body = response.body ?: return ""

@@ -136,42 +136,63 @@ class GrowthAndStoryShareTest {
                 source = PlaceSource.CURATED_OSM,
             )
 
-            val placeCard = StoryShareCardRenderer.renderPlaceStoryCard(
-                exportsDir = tempDir,
-                place = place,
-                categoryLabel = "Café",
-                personalScore = 9.4,
-                highlightDishes = listOf("Mint Tea", "Almond Pastries"),
-            )
-            assertTrue(placeCard.exists())
-            assertTrue(placeCard.length() > 1_000L)
-            val placeBmp = BitmapFactory.decodeFile(placeCard.absolutePath)
-            assertNotNull(placeBmp)
-            assertEquals(1080, placeBmp.width)
-            assertEquals(1920, placeBmp.height)
-            placeBmp.recycle()
+            for (theme in StoryCardTheme.entries) {
+                val placeCard = StoryShareCardRenderer.renderPlaceStoryCard(
+                    exportsDir = tempDir,
+                    place = place,
+                    categoryLabel = "Café",
+                    personalScore = 9.4,
+                    highlightDishes = listOf("Mint Tea", "Almond Pastries"),
+                    theme = theme,
+                    authorHandle = "@anass",
+                )
+                assertTrue("Card missing for $theme", placeCard.exists())
+                assertTrue("Card empty for $theme", placeCard.length() > 1_000L)
+                val placeBmp = BitmapFactory.decodeFile(placeCard.absolutePath)
+                assertNotNull(placeBmp)
+                assertEquals(1080, placeBmp.width)
+                assertEquals(1920, placeBmp.height)
+                placeBmp.recycle()
+            }
 
-            val tasteCard = StoryShareCardRenderer.renderTasteProfileStoryCard(
-                exportsDir = tempDir,
-                displayName = "Anass",
-                handle = "@anass",
-                visitedCount = 12,
-                favoritesCount = 5,
-                topCity = "Rabat",
-                topRankedSpots = listOf(
-                    Triple("Ty Potes", "Rabat", 9.6),
-                    Triple("Bacha Coffee", "Marrakech", 9.3),
-                ),
-            )
-            assertTrue(tasteCard.exists())
-            assertTrue(tasteCard.length() > 1_000L)
-            val tasteBmp = BitmapFactory.decodeFile(tasteCard.absolutePath)
-            assertNotNull(tasteBmp)
-            assertEquals(1080, tasteBmp.width)
-            assertEquals(1920, tasteBmp.height)
-            tasteBmp.recycle()
+            for (theme in StoryCardTheme.entries) {
+                val tasteCard = StoryShareCardRenderer.renderTasteProfileStoryCard(
+                    exportsDir = tempDir,
+                    displayName = "Anass",
+                    handle = "@anass",
+                    visitedCount = 12,
+                    favoritesCount = 5,
+                    topCity = "Rabat",
+                    topRankedSpots = listOf(
+                        Triple("Ty Potes", "Rabat", 9.6),
+                        Triple("Bacha Coffee", "Marrakech", 9.3),
+                    ),
+                    theme = theme,
+                )
+                assertTrue("Taste card missing for $theme", tasteCard.exists())
+                assertTrue("Taste card empty for $theme", tasteCard.length() > 1_000L)
+                val tasteBmp = BitmapFactory.decodeFile(tasteCard.absolutePath)
+                assertNotNull(tasteBmp)
+                assertEquals(1080, tasteBmp.width)
+                assertEquals(1920, tasteBmp.height)
+                tasteBmp.recycle()
+            }
         } finally {
             File(tempDir.absolutePath).deleteRecursively()
         }
+    }
+
+    @Test
+    fun errorTrackerIgnoresCoroutineCancellationExceptions() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val tracker = ErrorTracker(context, sentryDsn = "")
+        tracker.clearAll()
+
+        tracker.recordErrorSync("test_cancel", kotlinx.coroutines.CancellationException("Job was cancelled"))
+        assertTrue("CancellationException must never be recorded", tracker.readRecentEvents().isEmpty())
+
+        tracker.recordErrorSync("test_real", IllegalStateException("Real failure"))
+        assertEquals(1, tracker.readRecentEvents().size)
+        tracker.clearAll()
     }
 }

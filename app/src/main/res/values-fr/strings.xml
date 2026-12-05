@@ -729,4 +729,12 @@
     <string name="settings_pro_saved_toast">Compte professionnel mis à jour</string>
     <string name="settings_pro_switch_personal_btn">Revenir au compte personnel</string>
     <string name="settings_pro_switched_personal">Passé au compte personnel</string>
+    <!-- Story Card Studio -->
+    <string name="story_studio_title">Studio Carte Story</string>
+    <string name="story_studio_themes">Thème de carte</string>
+    <string name="story_studio_photos">Galerie du lieu</string>
+    <string name="story_studio_pick_device">Mes photos</string>
+    <string name="story_studio_no_photo">Minimal</string>
+    <string name="story_studio_share_card">Partager la carte Story</string>
+    <string name="story_studio_share_text">Texte seul</string>
 </resources>

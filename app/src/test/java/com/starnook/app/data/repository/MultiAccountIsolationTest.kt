@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.starnook.app.data.local.ImageStorageManager
 import com.starnook.app.data.local.PreferencesStore
 import com.starnook.app.data.local.StarNookDatabase
+import com.starnook.app.data.sync.CloudUserProfile
 import com.starnook.app.domain.model.AuthProvider
 import com.starnook.app.domain.model.PlaceCategory
 import com.starnook.app.domain.model.ProfessionalAccountType
@@ -118,5 +119,77 @@ class MultiAccountIsolationTest {
         assertEquals("Paris", restoredA.homeCity)
         assertEquals(ProfessionalAccountType.VENUE, restoredA.professionalProfile.accountType)
         assertEquals("Atelier Alice", restoredA.professionalProfile.businessName)
+    }
+
+    @Test
+    fun signOutAndReSignInRestoresExistingProfileLocallyAndFromCloudWithoutRePromptingSetup() = runTest {
+        val photoDir = File(context.filesDir, "photos").apply { mkdirs() }
+        val localAvatar = File(photoDir, "avatar_user.webp").apply { writeBytes(byteArrayOf(5, 6, 7, 8)) }
+
+        // 1. User signs in and completes their profile
+        repository.signIn(
+            provider = AuthProvider.GOOGLE,
+            displayName = "Anass",
+            handle = "@anass",
+            identifier = "anass@gmail.com",
+            isBackendVerified = true,
+        )
+        repository.updateProfile(
+            displayName = "Anass Nassiry",
+            handle = "@anass.n",
+            bio = "Coffee hunter in Rabat",
+            homeCity = "Rabat",
+            preferredCategories = setOf(PlaceCategory.CAFE),
+            avatarPath = localAvatar.absolutePath,
+        )
+
+        // 2. User signs out
+        repository.signOut()
+        val guestState = repository.preferencesFlow.first()
+        assertFalse(guestState.isSignedIn)
+        assertNull(guestState.avatarPath)
+
+        // 3. User signs back in with the same email (even via Email OTP instead of Google)
+        repository.signIn(
+            provider = AuthProvider.GMAIL,
+            displayName = "anass",
+            handle = "@anass",
+            identifier = "ANASS@GMAIL.COM",
+            isBackendVerified = true,
+        )
+        val restored = repository.preferencesFlow.first()
+        assertTrue(restored.isSignedIn)
+        assertEquals("Anass Nassiry", restored.displayName)
+        assertEquals("@anass.n", restored.handle)
+        assertEquals(localAvatar.absolutePath, restored.avatarPath)
+        assertEquals("Coffee hunter in Rabat", restored.bio)
+        assertTrue("Returning user must NOT be prompted to set up profile again", restored.hasPromptedProfileSetup)
+
+        // 4. Fresh-device sign-in with remote Supabase profile hydrates HTTPS avatar & skips setup prompt
+        prefsStore.resetAll()
+        val cloudProfile = CloudUserProfile(
+            userId = "uuid-cloud-1",
+            handle = "@anass.cloud",
+            displayName = "Anass Cloud",
+            bio = "Synced from Supabase",
+            homeCity = "Marrakech",
+            avatarPath = "https://supabase.co/storage/v1/object/public/starnook-photos/uuid-cloud-1/avatars/me.webp",
+            preferredCategories = setOf(PlaceCategory.CAFE, PlaceCategory.BAKERY),
+        )
+        repository.signIn(
+            provider = AuthProvider.GOOGLE,
+            displayName = "Default Name",
+            handle = "@default",
+            identifier = "anass@gmail.com",
+            isBackendVerified = true,
+            remoteProfile = cloudProfile,
+        )
+        val cloudRestored = repository.preferencesFlow.first()
+        assertEquals("Anass Cloud", cloudRestored.displayName)
+        assertEquals("@anass.cloud", cloudRestored.handle)
+        assertEquals(cloudProfile.avatarPath, cloudRestored.avatarPath)
+        assertEquals("Synced from Supabase", cloudRestored.bio)
+        assertEquals("Marrakech", cloudRestored.homeCity)
+        assertTrue("Cloud-hydrated user must NOT be prompted to set up profile again", cloudRestored.hasPromptedProfileSetup)
     }
 }

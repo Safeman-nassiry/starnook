@@ -37,6 +37,18 @@ data class CloudFeedPage(
     val hasMore: Boolean,
 )
 
+data class CloudUserProfile(
+    val userId: String,
+    val handle: String,
+    val displayName: String,
+    val bio: String = "",
+    val homeCity: String = "Rabat",
+    val avatarPath: String? = null,
+    val preferredCategories: Set<com.starnook.app.domain.model.PlaceCategory> = emptySet(),
+    val isPrivate: Boolean = false,
+    val showTasteScore: Boolean = true,
+)
+
 interface CloudSyncGateway {
     val isCloudConnected: Boolean
     val providerLabel: String
@@ -45,6 +57,8 @@ interface CloudSyncGateway {
 
     suspend fun uploadMediaFile(localFile: File, subFolder: String): Result<String> =
         Result.failure(IllegalStateException("Cloud storage is not configured"))
+
+    suspend fun pullUserProfile(): Result<CloudUserProfile?> = Result.success(null)
 
     suspend fun pullCommunityFeedPage(
         city: String? = null,

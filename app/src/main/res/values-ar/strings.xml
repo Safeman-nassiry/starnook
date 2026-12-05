@@ -771,4 +771,12 @@
     <string name="settings_pro_saved_toast">تم تحديث الحساب الاحترافي</string>
     <string name="settings_pro_switch_personal_btn">العودة إلى حساب شخصي</string>
     <string name="settings_pro_switched_personal">تم التحويل إلى حساب شخصي</string>
+    <!-- Story Card Studio -->
+    <string name="story_studio_title">استوديو بطاقة المشاركة</string>
+    <string name="story_studio_themes">ثيم البطاقة</string>
+    <string name="story_studio_photos">معرض صور المحل</string>
+    <string name="story_studio_pick_device">صوري</string>
+    <string name="story_studio_no_photo">بسيط</string>
+    <string name="story_studio_share_card">مشاركة بطاقة الستوري</string>
+    <string name="story_studio_share_text">نص فقط</string>
 </resources>

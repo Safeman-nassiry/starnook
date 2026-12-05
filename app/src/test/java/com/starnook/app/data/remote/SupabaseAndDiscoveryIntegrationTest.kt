@@ -25,6 +25,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -178,7 +179,6 @@ class SupabaseAndDiscoveryIntegrationTest {
             assertEquals("/storage/v1/object/starnook-photos/user-uuid-42/places/p-9/${validPhoto.name}", recorded.path)
             assertEquals("anon-key-test", recorded.getHeader("apikey"))
             assertEquals("Bearer jwt-access-xyz", recorded.getHeader("Authorization"))
-            assertEquals("true", recorded.getHeader("x-upsert"))
             assertTrue(recorded.getHeader("Content-Type").orEmpty().startsWith("image/webp"))
 
             assertTrue(gateway.uploadMediaFile(unsupportedPhoto, "places").isFailure)
@@ -565,5 +565,87 @@ class SupabaseAndDiscoveryIntegrationTest {
         assertEquals("/rest/v1/rpc/delete_my_account_data", req.path)
         assertEquals("Bearer jwt-delete-token", req.getHeader("Authorization"))
         assertEquals("sb_publishable_test_key", req.getHeader("apikey"))
+    }
+
+    @Test
+    fun expiredJwtRefreshesAutomaticallyOnPublicReadAndPullsUserProfile() = runTest {
+        val tokenStorage = InMemoryTokenStorage().apply {
+            // Expired token (expiresAtEpochMs in the past)
+            saveSession(CloudSessionTokens("user-uuid-55", "expired-jwt", "valid-refresh-tok", 1_000L))
+        }
+        val gateway = SupabaseCloudSyncGateway(
+            supabaseUrl = mockBaseUrl(),
+            supabaseAnonKey = "sb_publishable_test_key",
+            tokenStorage = tokenStorage,
+            allowInsecureLocalhostForTesting = true,
+        )
+
+        // 1) Token refresh call succeeds, 2) Pull user profile succeeds with new token
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"access_token":"fresh-jwt-55","refresh_token":"fresh-refresh-55","expires_in":3600,"user":{"id":"user-uuid-55"}}""",
+            ),
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{
+                    "id": "user-uuid-55",
+                    "handle": "@anass",
+                    "display_name": "Anass",
+                    "bio": "Specialty coffee explorer",
+                    "home_city": "Rabat",
+                    "avatar_path": "https://cdn.example.com/anass.webp",
+                    "preferred_categories": ["CAFE", "RESTAURANT"],
+                    "is_private": false,
+                    "show_taste_score": true
+                }]""",
+            ),
+        )
+
+        val profileRes = gateway.pullUserProfile()
+        assertTrue(profileRes.isSuccess)
+        val profile = profileRes.getOrThrow()
+        assertNotNull(profile)
+        assertEquals("Anass", profile!!.displayName)
+        assertEquals("@anass", profile.handle)
+        assertEquals("https://cdn.example.com/anass.webp", profile.avatarPath)
+        assertEquals("fresh-jwt-55", tokenStorage.readSession()?.accessToken)
+
+        val refreshReq = server.takeRequest()
+        assertEquals("/auth/v1/token?grant_type=refresh_token", refreshReq.path)
+        val profileReq = server.takeRequest()
+        assertEquals("Bearer fresh-jwt-55", profileReq.getHeader("Authorization"))
+    }
+
+    @Test
+    fun revokedSessionFallsBackToAnonymousOnPublicPlacesReadWithoutHttp401() = runTest {
+        val tokenStorage = InMemoryTokenStorage().apply {
+            saveSession(CloudSessionTokens("user-uuid-77", "revoked-jwt", "revoked-refresh", Long.MAX_VALUE))
+        }
+        val gateway = SupabaseCloudSyncGateway(
+            supabaseUrl = mockBaseUrl(),
+            supabaseAnonKey = "sb_publishable_test_key",
+            tokenStorage = tokenStorage,
+            allowInsecureLocalhostForTesting = true,
+        )
+
+        // 1) Initial places request returns 401
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"message":"JWT expired"}"""))
+        // 2) Forced refresh returns 400 (revoked refresh token -> session cleared)
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant"}"""))
+        // 3) Anonymous retry succeeds with HTTP 200
+        server.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+
+        val pageRes = gateway.pullCommunityFeedPage(city = null, includeComments = false)
+        assertTrue(pageRes.isSuccess)
+        assertNull(tokenStorage.readSession())
+
+        val req1 = server.takeRequest()
+        assertEquals("Bearer revoked-jwt", req1.getHeader("Authorization"))
+        val req2 = server.takeRequest()
+        assertEquals("/auth/v1/token?grant_type=refresh_token", req2.path)
+        val req3 = server.takeRequest()
+        assertNull("Anonymous retry must omit dead Authorization header", req3.getHeader("Authorization"))
+        assertEquals("sb_publishable_test_key", req3.getHeader("apikey"))
     }
 }

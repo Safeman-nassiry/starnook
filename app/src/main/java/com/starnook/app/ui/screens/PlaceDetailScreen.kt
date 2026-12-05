@@ -98,7 +98,9 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.starnook.app.R
 import com.starnook.app.core.PlaceShareFormatter
+import com.starnook.app.core.StoryCardTheme
 import com.starnook.app.core.StoryShareCardRenderer
+import com.starnook.app.ui.components.StoryShareCustomizerSheet
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceSource
 import com.starnook.app.ui.StarNookUiState
@@ -200,6 +202,7 @@ fun PlaceDetailScreen(
     val localizedCategoryLabel = place.localizedCategoryLabel()
 
     var showCollectionSheet by remember { mutableStateOf(false) }
+    var showStoryStudio by remember { mutableStateOf(false) }
     var visitPendingDelete by remember { mutableStateOf<String?>(null) }
     var commentPendingDelete by remember { mutableStateOf<String?>(null) }
     var commentPendingReport by remember { mutableStateOf<com.starnook.app.domain.model.PlaceComment?>(null) }
@@ -283,37 +286,7 @@ fun PlaceDetailScreen(
                             color = Color.Black.copy(alpha = 0.45f),
                         ) {
                             IconButton(
-                                onClick = {
-                                    val shareTitle = context.getString(R.string.share_place)
-                                    val shareText = PlaceShareFormatter.formatPlaceShare(
-                                        place = place,
-                                        categoryLabel = localizedCategoryLabel,
-                                        personalScore = placeState.latestVisit?.personalScore,
-                                    )
-                                    val localPhoto = allViewablePhotos.firstOrNull { !isRemoteImageUrl(it) }
-                                    val dishes = placeState.latestVisit?.favoriteDishes.orEmpty()
-                                    scope.launch {
-                                        val cardFile = withContext(Dispatchers.IO) {
-                                            runCatching {
-                                                StoryShareCardRenderer.renderPlaceStoryCard(
-                                                    context = context,
-                                                    place = place,
-                                                    categoryLabel = localizedCategoryLabel,
-                                                    personalScore = placeState.latestVisit?.personalScore,
-                                                    highlightDishes = dishes,
-                                                    localPhotoPath = localPhoto,
-                                                )
-                                            }.getOrNull()
-                                        }
-                                        StoryShareCardRenderer.shareStoryCard(
-                                            context = context,
-                                            imageFile = cardFile,
-                                            shareText = shareText,
-                                            chooserTitle = shareTitle,
-                                        )
-                                        onStoryShared()
-                                    }
-                                },
+                                onClick = { showStoryStudio = true },
                             ) {
                                 Icon(
                                     Icons.Outlined.Share,
@@ -1157,6 +1130,52 @@ fun PlaceDetailScreen(
                 Spacer(Modifier.height(12.dp))
             }
         }
+    }
+
+    if (showStoryStudio) {
+        val shareTitle = stringResource(R.string.share_place)
+        val shareText = remember(place, localizedCategoryLabel, placeState.latestVisit?.personalScore) {
+            PlaceShareFormatter.formatPlaceShare(
+                place = place,
+                categoryLabel = localizedCategoryLabel,
+                personalScore = placeState.latestVisit?.personalScore,
+            )
+        }
+        val dishes = remember(placeState.latestVisit) {
+            placeState.latestVisit?.favoriteDishes.orEmpty()
+        }
+        StoryShareCustomizerSheet(
+            galleryPhotos = allViewablePhotos,
+            initialTheme = StoryCardTheme.NOCTURNE,
+            shareText = shareText,
+            chooserTitle = shareTitle,
+            renderPreview = { theme, photoSource ->
+                StoryShareCardRenderer.renderPlaceStoryPreviewBitmap(
+                    context = context,
+                    place = place,
+                    categoryLabel = localizedCategoryLabel,
+                    personalScore = placeState.latestVisit?.personalScore,
+                    highlightDishes = dishes,
+                    photoSource = photoSource,
+                    theme = theme,
+                    authorHandle = state.preferences.handle,
+                )
+            },
+            renderFullCard = { theme, photoSource ->
+                StoryShareCardRenderer.renderPlaceStoryCard(
+                    context = context,
+                    place = place,
+                    categoryLabel = localizedCategoryLabel,
+                    personalScore = placeState.latestVisit?.personalScore,
+                    highlightDishes = dishes,
+                    localPhotoPath = photoSource,
+                    theme = theme,
+                    authorHandle = state.preferences.handle,
+                )
+            },
+            onShared = onStoryShared,
+            onDismiss = { showStoryStudio = false },
+        )
     }
 
     visitPendingDelete?.let { id ->

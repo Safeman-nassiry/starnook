@@ -397,6 +397,13 @@ class StarNookViewModel(
         onComplete: () -> Unit = {},
     ) {
         viewModelScope.launch(safeHandler) {
+            val remoteProfile = if (isBackendVerified && cloudSyncGateway.isCloudConnected) {
+                kotlinx.coroutines.withTimeoutOrNull(4_000L) {
+                    cloudSyncGateway.pullUserProfile().getOrNull()
+                }
+            } else {
+                null
+            }
             repository.signIn(
                 provider = provider,
                 displayName = displayName,
@@ -407,7 +414,9 @@ class StarNookViewModel(
                 preferredCategories = preferredCategories,
                 verifiedAtEpochMs = verifiedAtEpochMs,
                 isBackendVerified = isBackendVerified,
+                remoteProfile = remoteProfile,
             )
+            triggerOutboxSyncIfConfigured()
             growthTracker?.recordMilestone(GrowthAnalyticsTracker.ACCOUNT_SIGNED_IN)
             onComplete()
         }
@@ -896,6 +905,7 @@ class StarNookViewModel(
     ) {
         viewModelScope.launch(safeHandler) {
             repository.updateProfile(displayName, handle, bio, homeCity, preferredCategories, avatarPath)
+            triggerOutboxSyncIfConfigured()
         }
     }
 

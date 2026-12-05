@@ -83,7 +83,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.starnook.app.R
 import com.starnook.app.core.PlaceShareFormatter
+import com.starnook.app.core.StoryCardTheme
 import com.starnook.app.core.StoryShareCardRenderer
+import com.starnook.app.ui.components.StoryShareCustomizerSheet
 import com.starnook.app.domain.model.LinkedAccount
 import com.starnook.app.domain.model.Place
 import com.starnook.app.domain.model.PlaceCategory
@@ -143,6 +145,7 @@ fun ProfileScreen(
     val taste = state.tasteProfile
     var showEditDialog by remember { mutableStateOf(false) }
     var showAccountSwitcher by remember { mutableStateOf(false) }
+    var showTasteStoryStudio by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -240,9 +243,11 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         val avatar = prefs.avatarPath
-                        if (!avatar.isNullOrBlank() && File(avatar).exists()) {
+                        val isRemoteAvatar = avatar?.startsWith("https://", ignoreCase = true) == true ||
+                            avatar?.startsWith("http://", ignoreCase = true) == true
+                        if (!avatar.isNullOrBlank() && (isRemoteAvatar || File(avatar).exists())) {
                             AsyncImage(
-                                model = File(avatar),
+                                model = if (isRemoteAvatar) avatar else File(avatar),
                                 contentDescription = stringResource(R.string.cd_profile_photo_tap),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
@@ -513,47 +518,7 @@ fun ProfileScreen(
                         }
                         val shareTasteCardLabel = stringResource(R.string.profile_share_taste_card)
                         OutlinedButton(
-                            onClick = {
-                                val topSpots = state.rankedVisits.take(5).mapNotNull { v ->
-                                    val p = state.placesById[v.placeId] ?: return@mapNotNull null
-                                    val score = v.personalScore ?: return@mapNotNull null
-                                    Triple(p.name, p.city, score)
-                                }
-                                val topList = topSpots.mapIndexed { idx, (spotName, city, score) ->
-                                    "${idx + 1}. $spotName ($city) — $score/10"
-                                }.joinToString("\n")
-                                val shareText = buildString {
-                                    appendLine("${prefs.displayName}'s starnook Taste Card")
-                                    appendLine("Visited: ${taste.visitedCount} · Favorites: ${favoritePlaces.size}")
-                                    if (topList.isNotBlank()) {
-                                        appendLine("\nTop Ranked Spots:")
-                                        appendLine(topList)
-                                    }
-                                    append("\nStarNook: ${PlaceShareFormatter.defaultDownloadUrl()}")
-                                }
-                                scope.launch {
-                                    val cardFile = withContext(Dispatchers.IO) {
-                                        runCatching {
-                                            StoryShareCardRenderer.renderTasteProfileStoryCard(
-                                                context = context,
-                                                displayName = prefs.displayName,
-                                                handle = prefs.handle,
-                                                visitedCount = taste.visitedCount,
-                                                favoritesCount = favoritePlaces.size,
-                                                topCity = taste.topCities.firstOrNull()?.city ?: prefs.homeCity,
-                                                topRankedSpots = topSpots,
-                                            )
-                                        }.getOrNull()
-                                    }
-                                    StoryShareCardRenderer.shareStoryCard(
-                                        context = context,
-                                        imageFile = cardFile,
-                                        shareText = shareText,
-                                        chooserTitle = shareTasteCardLabel,
-                                    )
-                                    onStoryShared()
-                                }
-                            },
+                            onClick = { showTasteStoryStudio = true },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -747,6 +712,78 @@ fun ProfileScreen(
             dismissButton = {
                 TextButton(onClick = { showEditDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             },
+        )
+    }
+    if (showTasteStoryStudio) {
+        val tasteShareTitle = stringResource(R.string.profile_share_taste_card)
+        val topSpots = remember(state.rankedVisits, state.placesById) {
+            state.rankedVisits.take(5).mapNotNull { v ->
+                val p = state.placesById[v.placeId] ?: return@mapNotNull null
+                val score = v.personalScore ?: return@mapNotNull null
+                Triple(p.name, p.city, score)
+            }
+        }
+        val tasteGalleryPhotos = remember(state.rankedVisits, state.placesById, favoritePlaces) {
+            buildList {
+                state.rankedVisits.take(6).forEach { v ->
+                    addAll(v.photoPaths)
+                    state.placesById[v.placeId]?.photoPaths?.let(::addAll)
+                }
+                favoritePlaces.take(6).forEach { p -> addAll(p.photoPaths) }
+            }.distinct().filter {
+                it.startsWith("https://", ignoreCase = true) ||
+                    it.startsWith("http://", ignoreCase = true) ||
+                    File(it).exists()
+            }.take(12)
+        }
+        val shareText = remember(prefs.displayName, taste.visitedCount, favoritePlaces.size, topSpots) {
+            val topList = topSpots.mapIndexed { idx, (spotName, city, score) ->
+                "${idx + 1}. $spotName ($city) — $score/10"
+            }.joinToString("\n")
+            buildString {
+                appendLine("${prefs.displayName}'s starnook Taste Card")
+                appendLine("Visited: ${taste.visitedCount} · Favorites: ${favoritePlaces.size}")
+                if (topList.isNotBlank()) {
+                    appendLine("\nTop Ranked Spots:")
+                    appendLine(topList)
+                }
+                append("\nStarNook: ${PlaceShareFormatter.defaultDownloadUrl()}")
+            }
+        }
+        val topCityLabel = taste.topCities.firstOrNull()?.city ?: prefs.homeCity
+        StoryShareCustomizerSheet(
+            galleryPhotos = tasteGalleryPhotos,
+            initialTheme = StoryCardTheme.ATELIER,
+            shareText = shareText,
+            chooserTitle = tasteShareTitle,
+            renderPreview = { theme, photoSource ->
+                StoryShareCardRenderer.renderTasteProfilePreviewBitmap(
+                    context = context,
+                    displayName = prefs.displayName,
+                    handle = prefs.handle,
+                    visitedCount = taste.visitedCount,
+                    favoritesCount = favoritePlaces.size,
+                    topCity = topCityLabel,
+                    topRankedSpots = topSpots,
+                    theme = theme,
+                    backgroundPhotoSource = photoSource,
+                )
+            },
+            renderFullCard = { theme, photoSource ->
+                StoryShareCardRenderer.renderTasteProfileStoryCard(
+                    context = context,
+                    displayName = prefs.displayName,
+                    handle = prefs.handle,
+                    visitedCount = taste.visitedCount,
+                    favoritesCount = favoritePlaces.size,
+                    topCity = topCityLabel,
+                    topRankedSpots = topSpots,
+                    theme = theme,
+                    backgroundPhotoSource = photoSource,
+                )
+            },
+            onShared = onStoryShared,
+            onDismiss = { showTasteStoryStudio = false },
         )
     }
 }

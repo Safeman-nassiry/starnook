@@ -147,6 +147,17 @@ class ImageStorageManager(
         }.getOrDefault(false)
     }
 
+    /**
+     * Allows either an app-private local photo file or a remote HTTPS avatar URL
+     * (such as a synced Supabase Storage avatar or Google profile photo).
+     */
+    fun isAllowedAvatarPath(path: String?): Boolean {
+        if (path.isNullOrBlank()) return false
+        val trimmed = path.trim()
+        if (trimmed.startsWith("https://", ignoreCase = true)) return true
+        return isOwnedPhotoPath(trimmed)
+    }
+
     suspend fun deletePhoto(path: String) = withContext(Dispatchers.IO) {
         runCatching {
             val file = File(path)

@@ -2,6 +2,7 @@ package com.starnook.app.core
 
 import android.content.Context
 import com.starnook.app.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.net.URI
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 @Serializable
@@ -48,6 +50,7 @@ class ErrorTracker(
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
     private val lock = Any()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val recentSentryDedupe = ConcurrentHashMap<String, Long>()
 
     private val diagnosticsDir: File
         get() = File(context.filesDir, "diagnostics").apply { if (!exists()) mkdirs() }
@@ -56,6 +59,7 @@ class ErrorTracker(
         get() = File(diagnosticsDir, "error_events.json")
 
     val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        if (isIgnorableCancellation(throwable)) return@CoroutineExceptionHandler
         recordError(source = "coroutine", throwable = throwable, severity = "error")
     }
 
@@ -78,6 +82,7 @@ class ErrorTracker(
         throwable: Throwable,
         severity: String = "error",
     ) {
+        if (isIgnorableCancellation(throwable)) return
         ioScope.launch {
             recordErrorSync(source, throwable, severity)
         }
@@ -108,6 +113,7 @@ class ErrorTracker(
         throwable: Throwable,
         severity: String = "error",
     ) {
+        if (isIgnorableCancellation(throwable)) return
         val event = DiagnosticErrorEvent(
             id = UUID.randomUUID().toString(),
             timestampEpochMs = System.currentTimeMillis(),
@@ -150,8 +156,25 @@ class ErrorTracker(
         }
     }
 
+    private fun isIgnorableCancellation(throwable: Throwable): Boolean =
+        throwable is CancellationException ||
+            throwable is java.util.concurrent.CancellationException ||
+            throwable.cause is CancellationException
+
     private fun maybeSendToSentry(event: DiagnosticErrorEvent, throwable: Throwable?) {
+        // Keep low-severity "info" diagnostics local so expected 3rd-party hiccups don't flood Sentry.
+        if (event.severity.equals("info", ignoreCase = true)) return
         val parsed = parseSentryDsn(sentryDsn) ?: return
+        val dedupeKey = "${event.source}|${event.exceptionType}|${event.sanitizedMessage.take(120)}"
+        val now = System.currentTimeMillis()
+        val lastSent = recentSentryDedupe[dedupeKey]
+        if (lastSent != null && (now - lastSent) < SENTRY_DEDUPE_WINDOW_MS) {
+            return
+        }
+        recentSentryDedupe[dedupeKey] = now
+        if (recentSentryDedupe.size > 64) {
+            recentSentryDedupe.entries.removeIf { (now - it.value) >= SENTRY_DEDUPE_WINDOW_MS }
+        }
         runCatching {
             val payload = buildSentryEventJson(event, throwable)
             val req = Request.Builder()
@@ -188,6 +211,7 @@ class ErrorTracker(
 
     companion object {
         private const val MAX_EVENTS = 100
+        private const val SENTRY_DEDUPE_WINDOW_MS = 5L * 60L * 1000L
 
         private val EMAIL_REGEX = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
         private val PHONE_REGEX = Regex("(?:\\+?\\d[\\d\\s-]{7,14}\\d)")

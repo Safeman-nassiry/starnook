@@ -1,5 +1,6 @@
 package com.starnook.app.data.sync
 
+import com.starnook.app.core.CloudSessionTokens
 import com.starnook.app.core.CostAndQuotaGuard
 import com.starnook.app.core.ErrorTracker
 import com.starnook.app.core.SessionTokenStorage
@@ -65,6 +66,7 @@ class SupabaseCloudSyncGateway(
 
     private val json = Json { ignoreUnknownKeys = true }
     private val baseUrl = supabaseUrl.trimEnd('/')
+    private val refreshLock = Any()
 
     override val isCloudConnected: Boolean = run {
         val validScheme = baseUrl.startsWith("https://") ||
@@ -81,7 +83,7 @@ class SupabaseCloudSyncGateway(
     override suspend fun syncOutboxBatch(items: List<SyncOutboxEntity>): List<SyncItemOutcome> =
         withContext(Dispatchers.IO) {
             if (!isCloudConnected || items.isEmpty()) return@withContext emptyList()
-            val session = tokenStorage.readSession() ?: return@withContext emptyList()
+            val session = ensureValidSessionBlocking(forceRefresh = false) ?: return@withContext emptyList()
 
             items.map { item ->
                 if (quotaGuard != null && !quotaGuard.tryConsumeSupabaseCall()) {
@@ -92,7 +94,14 @@ class SupabaseCloudSyncGateway(
                         errorMessage = "Daily Supabase client quota cap reached",
                     )
                 }
-                dispatchOutboxItem(item, session.userId, session.accessToken)
+                val firstOutcome = dispatchOutboxItem(item, session.userId, session.accessToken)
+                if (!firstOutcome.success && firstOutcome.errorMessage?.contains("401") == true) {
+                    val refreshed = ensureValidSessionBlocking(forceRefresh = true)
+                    if (refreshed != null) {
+                        return@map dispatchOutboxItem(item, refreshed.userId, refreshed.accessToken)
+                    }
+                }
+                firstOutcome
             }
         }
 
@@ -101,10 +110,52 @@ class SupabaseCloudSyncGateway(
             if (!isCloudConnected) {
                 return@withContext Result.failure(IllegalStateException("Supabase is not configured"))
             }
-            val session = tokenStorage.readSession()
+            val session = ensureValidSessionBlocking(forceRefresh = false)
                 ?: return@withContext Result.failure(IllegalStateException("User session required for photo upload"))
-            uploadMediaFileBlocking(localFile, subFolder, session.userId, session.accessToken)
+            uploadMediaFileWithRefreshBlocking(localFile, subFolder, session.userId, session.accessToken)
         }
+
+    override suspend fun pullUserProfile(): Result<CloudUserProfile?> = withContext(Dispatchers.IO) {
+        if (!isCloudConnected) return@withContext Result.success(null)
+        val session = ensureValidSessionBlocking(forceRefresh = false) ?: return@withContext Result.success(null)
+        if (quotaGuard != null && !quotaGuard.tryConsumeSupabaseCall()) {
+            return@withContext Result.failure(IllegalStateException("Daily Supabase client quota cap reached"))
+        }
+
+        runCatching {
+            val url = "$baseUrl/rest/v1/profiles?" +
+                "select=id,handle,display_name,bio,home_city,avatar_path,preferred_categories,is_private,show_taste_score" +
+                "&id=eq.${encodeQueryValue(session.userId)}&limit=1"
+
+            fun executeFetch(accessToken: String): Pair<Int, String> {
+                val req = Request.Builder()
+                    .url(url)
+                    .header("apikey", supabaseAnonKey)
+                    .header("Authorization", "Bearer $accessToken")
+                    .get()
+                    .build()
+                return httpClient.newCall(req).execute().use { resp ->
+                    resp.code to resp.body?.string().orEmpty()
+                }
+            }
+
+            var (code, raw) = executeFetch(session.accessToken)
+            if (code == 401) {
+                val refreshed = ensureValidSessionBlocking(forceRefresh = true)
+                if (refreshed != null) {
+                    val retry = executeFetch(refreshed.accessToken)
+                    code = retry.first
+                    raw = retry.second
+                }
+            }
+            if (code !in 200..299) {
+                error("Pull user profile failed with HTTP $code")
+            }
+            parseSingleUserProfile(raw)
+        }.onFailure { err ->
+            errorTracker?.recordError("supabase_pull_profile", err, severity = "info")
+        }
+    }
 
     override suspend fun pullCommunityFeedPage(
         city: String?,
@@ -121,7 +172,6 @@ class SupabaseCloudSyncGateway(
 
         runCatching {
             val clampedLimit = limit.coerceIn(1, MAX_PAGE_SIZE)
-            val bearer = resolveOptionalBearerToken()
             val queryParams = buildList {
                 add("select=$PLACES_SELECT_COLUMNS")
                 if (!city.isNullOrBlank()) {
@@ -134,25 +184,15 @@ class SupabaseCloudSyncGateway(
                 add("limit=$clampedLimit")
             }.joinToString("&")
 
-            val reqBuilder = Request.Builder()
-                .url("$baseUrl/rest/v1/places?$queryParams")
-                .header("apikey", supabaseAnonKey)
-            if (bearer != null) {
-                reqBuilder.header("Authorization", "Bearer $bearer")
-            }
-            val request = reqBuilder.get().build()
-
-            val places = httpClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    error("Pull places failed with HTTP ${resp.code}")
-                }
-                val raw = resp.body?.string().orEmpty()
-                parsePlacesArray(raw)
-            }
+            val rawPlaces = executePublicGet(
+                url = "$baseUrl/rest/v1/places?$queryParams",
+                errorLabel = "Pull places",
+            )
+            val places = parsePlacesArray(rawPlaces)
 
             // Batch-fetch comments for all places in this page using one IN(...) request (zero N+1)
             val comments = if (includeComments && places.isNotEmpty() && (quotaGuard == null || quotaGuard.tryConsumeSupabaseCall())) {
-                fetchCommentsForPlaceIds(places.map { it.id }, bearer, limit = MAX_BATCH_COMMENTS)
+                fetchCommentsForPlaceIds(places.map { it.id }, limit = MAX_BATCH_COMMENTS)
             } else {
                 emptyList()
             }
@@ -165,7 +205,8 @@ class SupabaseCloudSyncGateway(
                 hasMore = places.size >= clampedLimit && nextCursor != null,
             )
         }.onFailure { err ->
-            errorTracker?.recordError("supabase_pull_feed", err, severity = "warning")
+            val sev = if (isTransientReadError(err)) "info" else "warning"
+            errorTracker?.recordError("supabase_pull_feed", err, severity = sev)
         }
     }
 
@@ -183,7 +224,6 @@ class SupabaseCloudSyncGateway(
 
         runCatching {
             val clampedLimit = limit.coerceIn(1, MAX_PAGE_SIZE)
-            val bearer = resolveOptionalBearerToken()
             val south = minOf(minLat, maxLat).coerceIn(-90.0, 90.0)
             val north = maxOf(minLat, maxLat).coerceIn(-90.0, 90.0)
             val west = minOf(minLng, maxLng).coerceIn(-180.0, 180.0)
@@ -199,20 +239,14 @@ class SupabaseCloudSyncGateway(
                 "limit=$clampedLimit",
             ).joinToString("&")
 
-            val reqBuilder = Request.Builder()
-                .url("$baseUrl/rest/v1/places?$queryParams")
-                .header("apikey", supabaseAnonKey)
-            if (bearer != null) {
-                reqBuilder.header("Authorization", "Bearer $bearer")
-            }
-            httpClient.newCall(reqBuilder.get().build()).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    error("Pull places in bounds failed with HTTP ${resp.code}")
-                }
-                parsePlacesArray(resp.body?.string().orEmpty())
-            }
+            val raw = executePublicGet(
+                url = "$baseUrl/rest/v1/places?$queryParams",
+                errorLabel = "Pull places in bounds",
+            )
+            parsePlacesArray(raw)
         }.onFailure { err ->
-            errorTracker?.recordError("supabase_pull_bounds", err, severity = "warning")
+            val sev = if (isTransientReadError(err)) "info" else "warning"
+            errorTracker?.recordError("supabase_pull_bounds", err, severity = sev)
         }
     }
 
@@ -228,7 +262,6 @@ class SupabaseCloudSyncGateway(
 
         runCatching {
             val clampedLimit = limit.coerceIn(1, MAX_PAGE_SIZE)
-            val bearer = resolveOptionalBearerToken()
             val queryParams = buildList {
                 add("select=id,place_id,parent_comment_id,body,like_count,created_at_ms,profiles!place_comments_user_id_fkey(display_name,handle)")
                 add("place_id=eq.${encodeQueryValue(placeId)}")
@@ -239,58 +272,166 @@ class SupabaseCloudSyncGateway(
                 add("limit=$clampedLimit")
             }.joinToString("&")
 
-            val reqBuilder = Request.Builder()
-                .url("$baseUrl/rest/v1/place_comments?$queryParams")
-                .header("apikey", supabaseAnonKey)
-            if (bearer != null) {
-                reqBuilder.header("Authorization", "Bearer $bearer")
-            }
-            val request = reqBuilder.get().build()
-
-            httpClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    error("Pull comments failed with HTTP ${resp.code}")
-                }
-                parseCommentsArray(resp.body?.string().orEmpty())
-            }
+            val raw = executePublicGet(
+                url = "$baseUrl/rest/v1/place_comments?$queryParams",
+                errorLabel = "Pull comments",
+            )
+            parseCommentsArray(raw)
         }.onFailure { err ->
-            errorTracker?.recordError("supabase_pull_comments", err, severity = "warning")
+            val sev = if (isTransientReadError(err)) "info" else "warning"
+            errorTracker?.recordError("supabase_pull_comments", err, severity = sev)
         }
     }
 
     override suspend fun deleteRemoteAccountData(): Result<Unit> = withContext(Dispatchers.IO) {
         if (!isCloudConnected) return@withContext Result.success(Unit)
-        val session = tokenStorage.readSession() ?: return@withContext Result.success(Unit)
+        val session = ensureValidSessionBlocking(forceRefresh = false) ?: return@withContext Result.success(Unit)
 
         runCatching {
-            val request = Request.Builder()
-                .url("$baseUrl/rest/v1/rpc/delete_my_account_data")
-                .header("apikey", supabaseAnonKey)
-                .header("Authorization", "Bearer ${session.accessToken}")
-                .header("Content-Type", "application/json")
-                .post("{}".toRequestBody("application/json".toMediaType()))
-                .build()
+            fun executeDelete(accessToken: String): Int {
+                val request = Request.Builder()
+                    .url("$baseUrl/rest/v1/rpc/delete_my_account_data")
+                    .header("apikey", supabaseAnonKey)
+                    .header("Authorization", "Bearer $accessToken")
+                    .header("Content-Type", "application/json")
+                    .post("{}".toRequestBody("application/json".toMediaType()))
+                    .build()
+                return httpClient.newCall(request).execute().use { it.code }
+            }
 
-            httpClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    val errMsg = "Remote account deletion failed (HTTP ${resp.code})"
-                    errorTracker?.recordMessage("supabase_delete_account", errMsg, severity = "warning")
-                    error(errMsg)
+            var code = executeDelete(session.accessToken)
+            if (code == 401) {
+                val refreshed = ensureValidSessionBlocking(forceRefresh = true)
+                if (refreshed != null) {
+                    code = executeDelete(refreshed.accessToken)
                 }
+            }
+            if (code !in 200..299) {
+                val errMsg = "Remote account deletion failed (HTTP $code)"
+                errorTracker?.recordMessage("supabase_delete_account", errMsg, severity = "warning")
+                error(errMsg)
             }
         }
     }
 
-    private fun resolveOptionalBearerToken(): String? {
-        val userToken = tokenStorage.readSession()?.accessToken?.takeIf { it.isNotBlank() }
-        if (userToken != null) return userToken
-        // Legacy JWT anon keys (eyJ...) can be passed as Bearer; new sb_publishable_* keys use apikey header only.
-        return supabaseAnonKey.takeIf { it.startsWith("eyJ") }
+    /**
+     * Executes a public PostgREST GET request:
+     * 1. Proactively refreshes an expired user JWT before sending.
+     * 2. If Supabase still responds 401 (revoked/rotated token), tries one forced refresh.
+     * 3. If still unauthorized or no valid refresh exists, retries anonymously (`apikey` only
+     *    or legacy JWT anon key) so public catalog/comment reads NEVER fail with HTTP 401.
+     */
+    private fun executePublicGet(url: String, errorLabel: String): String {
+        val activeSession = ensureValidSessionBlocking(forceRefresh = false)
+        val initialBearer = activeSession?.accessToken ?: legacyAnonBearerOrNull()
+
+        fun perform(bearer: String?): Pair<Int, String> {
+            val reqBuilder = Request.Builder()
+                .url(url)
+                .header("apikey", supabaseAnonKey)
+            if (!bearer.isNullOrBlank()) {
+                reqBuilder.header("Authorization", "Bearer $bearer")
+            }
+            return httpClient.newCall(reqBuilder.get().build()).execute().use { resp ->
+                resp.code to resp.body?.string().orEmpty()
+            }
+        }
+
+        var (code, raw) = perform(initialBearer)
+        if (code == 401 && activeSession != null) {
+            val refreshed = ensureValidSessionBlocking(forceRefresh = true)
+            if (refreshed != null) {
+                val retryAuth = perform(refreshed.accessToken)
+                code = retryAuth.first
+                raw = retryAuth.second
+            }
+            if (code == 401) {
+                // Fall back to anonymous public read so expired sessions never break catalog loading
+                val retryAnon = perform(legacyAnonBearerOrNull())
+                code = retryAnon.first
+                raw = retryAnon.second
+            }
+        }
+        if (code !in 200..299) {
+            error("$errorLabel failed with HTTP $code")
+        }
+        return raw
     }
+
+    private fun legacyAnonBearerOrNull(): String? =
+        supabaseAnonKey.takeIf { it.startsWith("eyJ") }
+
+    /**
+     * Returns a non-expired user session, refreshing via Supabase GoTrue
+     * `POST /auth/v1/token?grant_type=refresh_token` when expired or when [forceRefresh] is true.
+     * Synchronized so concurrent calls never race on Supabase's single-use refresh tokens.
+     */
+    private fun ensureValidSessionBlocking(forceRefresh: Boolean): CloudSessionTokens? {
+        val current = tokenStorage.readSession() ?: return null
+        val now = System.currentTimeMillis()
+        if (!forceRefresh && current.expiresAtEpochMs > now + TOKEN_REFRESH_LEAD_MS) {
+            return current
+        }
+        return synchronized(refreshLock) {
+            val latest = tokenStorage.readSession() ?: return@synchronized null
+            val checkNow = System.currentTimeMillis()
+            if (!forceRefresh && latest.expiresAtEpochMs > checkNow + TOKEN_REFRESH_LEAD_MS) {
+                return@synchronized latest
+            }
+            if (latest.refreshToken.isBlank()) {
+                if (latest.expiresAtEpochMs <= checkNow) {
+                    tokenStorage.clearSession()
+                    return@synchronized null
+                }
+                return@synchronized latest
+            }
+            val payload = """{"refresh_token":"${latest.refreshToken.replace("\\", "\\\\").replace("\"", "\\\"")}"}"""
+            val req = Request.Builder()
+                .url("$baseUrl/auth/v1/token?grant_type=refresh_token")
+                .header("apikey", supabaseAnonKey)
+                .header("Content-Type", "application/json")
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+
+            runCatching {
+                httpClient.newCall(req).execute().use { resp ->
+                    val raw = resp.body?.string().orEmpty()
+                    if (!resp.isSuccessful) {
+                        // Refresh token revoked/expired permanently — clear stale session so we stop sending dead JWTs
+                        if (resp.code == 400 || resp.code == 401) {
+                            tokenStorage.clearSession()
+                        }
+                        return@use null
+                    }
+                    val root = json.parseToJsonElement(raw).jsonObject
+                    val newAccess = root["access_token"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    val newRefresh = root["refresh_token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+                        ?: latest.refreshToken
+                    val expiresIn = root["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
+                    val userId = root["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+                        ?: latest.userId
+                    if (newAccess.isBlank()) return@use null
+                    val updated = CloudSessionTokens(
+                        userId = userId,
+                        accessToken = newAccess,
+                        refreshToken = newRefresh,
+                        expiresAtEpochMs = System.currentTimeMillis() + (expiresIn * 1000L),
+                    )
+                    tokenStorage.saveSession(updated)
+                    updated
+                }
+            }.getOrNull()
+        }
+    }
+
+    private fun isTransientReadError(err: Throwable): Boolean =
+        err is java.net.SocketTimeoutException ||
+            err is java.net.UnknownHostException ||
+            err is java.net.ConnectException ||
+            err is java.io.InterruptedIOException
 
     private fun fetchCommentsForPlaceIds(
         placeIds: List<String>,
-        bearer: String?,
         limit: Int,
     ): List<PlaceComment> {
         val sanitized = placeIds
@@ -307,19 +448,34 @@ class SupabaseCloudSyncGateway(
             "&order=created_at_ms.desc" +
             "&limit=$limit"
 
-        val reqBuilder = Request.Builder()
-            .url(url)
-            .header("apikey", supabaseAnonKey)
-        if (bearer != null) {
-            reqBuilder.header("Authorization", "Bearer $bearer")
-        }
-        val request = reqBuilder.get().build()
-
         return runCatching {
-            httpClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) emptyList() else parseCommentsArray(resp.body?.string().orEmpty())
-            }
+            val raw = executePublicGet(url, "Batch pull comments")
+            parseCommentsArray(raw)
         }.getOrDefault(emptyList())
+    }
+
+    private fun uploadMediaFileWithRefreshBlocking(
+        localFile: File,
+        subFolder: String,
+        userId: String,
+        accessToken: String,
+    ): Result<String> {
+        val first = uploadMediaFileBlocking(localFile, subFolder, userId, accessToken, reportToTracker = false)
+        if (first.isSuccess) return first
+        val errMsg = first.exceptionOrNull()?.message.orEmpty()
+        val looksLikeAuthReject = errMsg.contains("HTTP 400") || errMsg.contains("HTTP 401") || errMsg.contains("HTTP 403")
+        if (looksLikeAuthReject) {
+            val refreshed = ensureValidSessionBlocking(forceRefresh = true)
+            if (refreshed != null) {
+                return uploadMediaFileBlocking(localFile, subFolder, refreshed.userId, refreshed.accessToken, reportToTracker = true)
+            }
+            // Session expired/signed-out — don't spam Sentry with expected auth-required upload errors
+            return first
+        }
+        first.exceptionOrNull()?.let { err ->
+            errorTracker?.recordError("supabase_storage_upload", err, severity = "warning")
+        }
+        return first
     }
 
     private fun uploadMediaFileBlocking(
@@ -327,6 +483,7 @@ class SupabaseCloudSyncGateway(
         subFolder: String,
         userId: String,
         accessToken: String,
+        reportToTracker: Boolean = true,
     ): Result<String> {
         if (!localFile.exists() || !localFile.isFile) {
             return Result.failure(IllegalArgumentException("Local photo file not found"))
@@ -359,18 +516,22 @@ class SupabaseCloudSyncGateway(
                 .url("$baseUrl/storage/v1/object/$STORAGE_BUCKET/$objectPath")
                 .header("apikey", supabaseAnonKey)
                 .header("Authorization", "Bearer $accessToken")
-                .header("x-upsert", "true")
                 .post(localFile.asRequestBody(mimeType.toMediaType()))
                 .build()
 
             httpClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) {
+                val rawBody = resp.body?.string().orEmpty()
+                val alreadyExists = resp.code == 409 ||
+                    (resp.code == 400 && rawBody.contains("already exists", ignoreCase = true))
+                if (!resp.isSuccessful && !alreadyExists) {
                     error("Storage upload HTTP ${resp.code}")
                 }
                 "$baseUrl/storage/v1/object/public/$STORAGE_BUCKET/$objectPath"
             }
         }.onFailure { err ->
-            errorTracker?.recordError("supabase_storage_upload", err, severity = "warning")
+            if (reportToTracker) {
+                errorTracker?.recordError("supabase_storage_upload", err, severity = "warning")
+            }
         }
     }
 
@@ -392,7 +553,7 @@ class SupabaseCloudSyncGateway(
                 // Skip missing local files rather than blocking sync indefinitely
                 continue
             }
-            val uploaded = uploadMediaFileBlocking(file, subFolder, userId, accessToken)
+            val uploaded = uploadMediaFileWithRefreshBlocking(file, subFolder, userId, accessToken)
             val url = uploaded.getOrElse { return Result.failure(it) }
             resolved += url
         }
@@ -654,6 +815,29 @@ class SupabaseCloudSyncGateway(
         }
     }
 
+    private fun parseSingleUserProfile(rawJson: String): CloudUserProfile? {
+        if (rawJson.isBlank()) return null
+        val array = runCatching { json.parseToJsonElement(rawJson).jsonArray }.getOrNull() ?: return null
+        val obj = array.firstOrNull() as? JsonObject ?: return null
+        val userId = obj.str("id") ?: return null
+        val handle = obj.str("handle") ?: return null
+        val displayName = obj.str("display_name") ?: return null
+        val cats = obj.strList("preferred_categories").mapNotNull { raw ->
+            PlaceCategory.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+        }.toSet()
+        return CloudUserProfile(
+            userId = userId,
+            handle = handle,
+            displayName = displayName,
+            bio = obj.str("bio").orEmpty(),
+            homeCity = obj.str("home_city") ?: "Rabat",
+            avatarPath = obj.str("avatar_path"),
+            preferredCategories = cats,
+            isPrivate = obj["is_private"]?.jsonPrimitive?.booleanOrNull ?: false,
+            showTasteScore = obj["show_taste_score"]?.jsonPrimitive?.booleanOrNull ?: true,
+        )
+    }
+
     private fun parsePlacesArray(rawJson: String): List<Place> {
         if (rawJson.isBlank()) return emptyList()
         val array = runCatching { json.parseToJsonElement(rawJson).jsonArray }.getOrNull() ?: return emptyList()
@@ -757,6 +941,7 @@ class SupabaseCloudSyncGateway(
         private const val MAX_STORAGE_UPLOAD_BYTES = 3L * 1024L * 1024L
         private const val MAX_PAGE_SIZE = 250
         private const val MAX_BATCH_COMMENTS = 150
+        private const val TOKEN_REFRESH_LEAD_MS = 60_000L
         private const val PLACES_SELECT_COLUMNS =
             "id,name,primary_category,categories,cuisines,tags,country_code,city,neighborhood,address,latitude,longitude,price_tier,description,opening_hours,website,phone,signature_items,accent_color_hex,source,source_external_id,photo_paths,community_rating,community_review_count,rating_source,created_at_ms"
     }

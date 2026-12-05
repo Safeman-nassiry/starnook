@@ -130,9 +130,11 @@ fun AccountSwitcherSheet(
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (!avatarPath.isNullOrBlank() && File(avatarPath).exists()) {
+                        val isRemoteAvatar = avatarPath?.startsWith("https://", ignoreCase = true) == true ||
+                            avatarPath?.startsWith("http://", ignoreCase = true) == true
+                        if (!avatarPath.isNullOrBlank() && (isRemoteAvatar || File(avatarPath).exists())) {
                             AsyncImage(
-                                model = File(avatarPath),
+                                model = if (isRemoteAvatar) avatarPath else File(avatarPath),
                                 contentDescription = account.displayName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier

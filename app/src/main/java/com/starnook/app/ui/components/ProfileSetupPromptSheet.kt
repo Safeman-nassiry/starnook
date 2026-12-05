@@ -151,9 +151,11 @@ fun ProfileSetupPromptSheet(
                         .border(2.dp, BrandEmerald, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (!avatarPath.isNullOrBlank() && File(avatarPath!!).exists()) {
+                    val isRemoteAvatar = avatarPath?.startsWith("https://", ignoreCase = true) == true ||
+                        avatarPath?.startsWith("http://", ignoreCase = true) == true
+                    if (!avatarPath.isNullOrBlank() && (isRemoteAvatar || File(avatarPath!!).exists())) {
                         AsyncImage(
-                            model = File(avatarPath!!),
+                            model = if (isRemoteAvatar) avatarPath else File(avatarPath!!),
                             contentDescription = stringResource(R.string.auth_selected_avatar_cd),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),

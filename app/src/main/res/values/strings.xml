@@ -715,4 +715,12 @@
     <string name="settings_pro_saved_toast">Professional account updated</string>
     <string name="settings_pro_switch_personal_btn">Switch back to Personal Account</string>
     <string name="settings_pro_switched_personal">Switched to Personal Account</string>
+    <!-- Story Card Studio -->
+    <string name="story_studio_title">Story Card Studio</string>
+    <string name="story_studio_themes">Card Theme</string>
+    <string name="story_studio_photos">Venue Gallery</string>
+    <string name="story_studio_pick_device">My Photos</string>
+    <string name="story_studio_no_photo">Minimal</string>
+    <string name="story_studio_share_card">Share Story Card</string>
+    <string name="story_studio_share_text">Text Only</string>
 </resources>

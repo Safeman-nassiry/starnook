@@ -289,9 +289,12 @@ fun ExperiencePostItem(
                     .clickable(onClick = openAuthorAction),
                 contentAlignment = Alignment.Center,
             ) {
-                if (place.source == PlaceSource.USER_ADDED && !preferences.avatarPath.isNullOrBlank() && File(preferences.avatarPath).exists()) {
+                val userAvatar = preferences.avatarPath
+                val isRemoteAvatar = userAvatar?.startsWith("https://", ignoreCase = true) == true ||
+                    userAvatar?.startsWith("http://", ignoreCase = true) == true
+                if (place.source == PlaceSource.USER_ADDED && !userAvatar.isNullOrBlank() && (isRemoteAvatar || File(userAvatar).exists())) {
                     AsyncImage(
-                        model = File(preferences.avatarPath),
+                        model = if (isRemoteAvatar) userAvatar else File(userAvatar),
                         contentDescription = authorName,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
