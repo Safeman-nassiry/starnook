@@ -1,6 +1,6 @@
-# StarNook — Social & Launch Creative Kit (`marketing/`)
+# StarNook — Global Social & Creative Kit (`marketing/`)
 
-Ready-to-post visuals sized to the highest-engagement social & Play Store formats:
+All public visuals, captions, hashtags, and ad templates are **100% English-first** for global reach.
 
 ### Instagram Feed & Stories (`marketing/instagram/`)
 - `01_launch_hero_1080x1350.jpg` — Feed Post / Carousel Slide 1 (`4:5`, `1080×1350`)
@@ -8,43 +8,33 @@ Ready-to-post visuals sized to the highest-engagement social & Play Store format
 - `03_hidden_gems_1080x1350.jpg` — Carousel Slide 3: Open Map & Hidden Gems (`4:5`, `1080×1350`)
 - `04_story_launch_1080x1920.jpg` — Instagram Story / Reel Cover (`9:16`, `1080×1920`)
 
-### Paid & Multi-Channel Ad Creatives (`marketing/ads/`)
-- `../ads/ad_feed_ar_1080x1350.png` — Arabic High-CTR Feed Ad (`4:5`, `1080×1350`)
-- `../ads/ad_story_reel_ar_1080x1920.png` — Arabic Story / Reel / TikTok Ad (`9:16`, `1080×1920`)
-- `../ads/ad_landscape_ar_1200x628.png` — Arabic Landscape Ad for Google App Campaigns / Facebook / X (`1200×628`)
+### Multi-Channel Ad Creatives (`marketing/ads/`)
+- `../ads/ad_feed_en_1080x1350.png` — Global Feed Ad (`4:5`, `1080×1350`)
+- `../ads/ad_story_reel_en_1080x1920.png` — Vertical Story / Reel / TikTok Ad (`9:16`, `1080×1920`)
+- `../ads/ad_landscape_en_1200x628.png` — Landscape Ad for Google App Campaigns / Facebook / X (`1200×628`)
 
-### Play Store Assets & Full Campaign Playbook
-- English Play Store Pack: `../play-store/` (`512×512` icon, `1024×500` feature graphic, 4× `1080×1920` screenshots)
-- Arabic Play Store Pack: `../play-store/ar/` (`1024×500` Arabic feature graphic, 4× `1080×1920` Arabic screenshots)
+### Play Store Vault & Scheduling Pack
+- Play Store Graphics (`marketing/play-store/`): `512×512` icon, `1024×500` feature graphic, 4× `1080×1920` screenshots
 - 4-Week Cloud Posting Schedule: `../SOCIAL_SCHEDULE_4WEEKS.csv`
-- Reels Scripts & Paid Ads Playbook (AR): `../ADS_AND_REELS_PLAYBOOK_AR.md`
+- Reels Scripts & Global Ads Playbook: `../ADS_AND_REELS_PLAYBOOK.md`
 
 ---
 
-## Caption (العربية + English — جاهز للنسخ والنشر)
+## Global Launch Caption (Ready to Copy & Post)
 
-✨ تعبت من التقييمات المبالغ فيها بـ 5 نجوم على كل مكان؟
+Tired of every café and restaurant having an inflated 4.8-star rating?
 
-تعرّف على **starnook** — دليلك البصري الصادق لأفضل المقاهي والمطاعم في مدينتك وحول العالم ☕🌍
+Meet **starnook** — a visual-first café & restaurant journal built for honest recommendations anywhere in the world.
 
-✅ تقييم شخصي حقيقي من **0 إلى 10** بالمقارنة المباشرة
-🗺️ خريطة تفاعلية وخريطة حرارية تضم أكثر من **5.05 مليون مكان عالمياً**
-📱 بطاقات **Story** جاهزة للمشاركة بضغطة زر
-🌍 متوفر بـ **8 لغات عالمية** (العربية، الإنجليزية، الفرنسية، الإسبانية، الألمانية، البرتغالية، الإيطالية والتركية)
-🔒 يعمل بدون إنترنت وملاحظاتك الخاصة تبقى على جهازك فقط
+- **0–10 Pairwise Ranking:** Compare two spots in 2 taps for a real, calibrated personal score
+- **5.05M+ Global Map & Live Heatmap:** Explore specialty coffee, bakeries, and hidden neighborhood gems worldwide
+- **One-Tap 1080×1920 Story Cards:** Share your favorite places or Top 5 Taste Card directly to Stories
+- **Offline-First & Private:** Works instantaneously offline; your private visit notes stay strictly on your phone
+- **8 Built-In Languages:** Switch live anytime inside Settings
 
-⬇️ حمّل التطبيق مجانًا الآن على Android عبر الرابط:
-https://safeman-nassiry.github.io/starnook/?lang=ar&utm_source=instagram&utm_medium=social&utm_campaign=launch
-
-—
-
-✨ Tired of inflated 5-star reviews everywhere?
-
-Meet **starnook** — your visual-first café & restaurant journal.
-Rank spots honestly from **0–10**, explore **5.05M+ places** on an open global map, and share 1080×1920 Story cards — free on Android in **8 languages**.
-
-⬇️ Download free: https://safeman-nassiry.github.io/starnook/?utm_source=instagram&utm_medium=social&utm_campaign=launch
+Download free for Android:
+https://safeman-nassiry.github.io/starnook/?utm_source=instagram&utm_medium=social&utm_campaign=global_launch
 
 ```text
-#starnook #MoroccoCafes #RabatCafes #CasablancaFood #MarrakechCafes #TangierCafes #SpecialtyCoffeeMorocco #FoodDiscovery #AndroidApp #مقاهي_المغرب #الرباط #الدار_البيضاء #مراكش #طنجة #قهوة_مختصة
+#starnook #SpecialtyCoffee #CoffeeLovers #CafeHopping #FoodDiscovery #HiddenGems #CityGuide #RestaurantGuide #TravelFoodie #CoffeeCulture #AndroidApp #TablesWorthSharing
 ```

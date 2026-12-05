@@ -1,3 +1,9 @@
+// Flip to `true` once StarNook is published on Google Play Console —
+// automatically switches all primary CTAs to Google Play with UTM referrer passthrough.
+const PLAY_STORE_LIVE = false;
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.starnook.app";
+const DIRECT_APK_URL = "https://github.com/Safeman-nassiry/starnook/releases/latest";
+
 const i18n = {
   en: {
     dir: "ltr",
@@ -16,11 +22,9 @@ const i18n = {
     row2Word: "SHARING",
     heroManifesto:
       "Whether it's a long-overdue dinner with old friends, a quiet anniversary table for two, or your Sunday morning espresso ritual — StarNook leads you to the places that turn ordinary outings into evenings you'll remember for years, in any city around the world.",
-    ctaGetApp: "Google Play — Free",
-    ctaDirectApk: "Direct APK",
+    ctaGetApp: PLAY_STORE_LIVE ? "Get on Google Play" : "Download Free for Android",
     ctaDownload: "See the Experience",
-    linkPlayStore: "Google Play ↗",
-    linkDownload: "Download Direct APK ↗",
+    linkDownload: PLAY_STORE_LIVE ? "Google Play ↗" : "Download for Android ↗",
     stageBadge: "MADE FOR REAL MOMENTS TOGETHER",
     stageTitle: "The Right Table Changes the Whole Evening",
     stageSub:
@@ -106,11 +110,9 @@ const i18n = {
     row2Word: "الذكريات",
     heroManifesto:
       "سواء كانت سهرة طال انتظارها مع الأصدقاء في مطعم دافئ، أو عشاءً رومانسياً يحتفل فيه ثنائي بلحظتهما الخاصة، أو قهوة صباح هادئة في ركن لا يعرفه إلا أهل الحي — StarNook يأخذك إلى الأماكن التي تحوّل كل خروج عادي إلى ذكرى تبقى في البال، في أي مدينة حول العالم.",
-    ctaGetApp: "حمّل من Google Play",
-    ctaDirectApk: "تحميل مباشر APK",
+    ctaGetApp: PLAY_STORE_LIVE ? "حمّل من Google Play" : "حمّل مجاناً لأندرويد",
     ctaDownload: "اكتشف التجربة",
-    linkPlayStore: "متجر Google Play ↗",
-    linkDownload: "تحميل APK مباشر ↗",
+    linkDownload: PLAY_STORE_LIVE ? "متجر Google Play ↗" : "التحميل لأندرويد ↗",
     stageBadge: "صُمّم للحظات الحقيقية معاً",
     stageTitle: "الطاولة المناسبة تصنع الأمسية بأكملها",
     stageSub:
@@ -196,11 +198,9 @@ const i18n = {
     row2Word: "ENSEMBLE",
     heroManifesto:
       "Qu'il s'agisse d'un dîner retrouvailles entre amis, d'un tête-à-tête pour célébrer un moment à deux, ou d'un espresso matinal dans un coin secret — StarNook vous guide vers les lieux qui transforment chaque sortie en souvenir durable, partout dans le monde.",
-    ctaGetApp: "Google Play — Gratuit",
-    ctaDirectApk: "APK Direct",
+    ctaGetApp: PLAY_STORE_LIVE ? "Télécharger sur Google Play" : "Télécharger pour Android",
     ctaDownload: "Découvrir l'expérience",
-    linkPlayStore: "Google Play ↗",
-    linkDownload: "Télécharger APK Direct ↗",
+    linkDownload: PLAY_STORE_LIVE ? "Google Play ↗" : "Télécharger pour Android ↗",
     stageBadge: "PENSÉ POUR VOS VRAIS MOMENTS",
     stageTitle: "La Bonne Table Change Toute la Soirée",
     stageSub:
@@ -516,13 +516,14 @@ function applyCampaignAttribution() {
     })
     .filter(Boolean);
 
-  if (referrerParts.length > 0) {
+  let targetUrl = PLAY_STORE_LIVE ? PLAY_STORE_URL : DIRECT_APK_URL;
+  if (PLAY_STORE_LIVE && referrerParts.length > 0) {
     const encodedRef = encodeURIComponent(referrerParts.join("&"));
-    document.querySelectorAll(".js-play-link").forEach((link) => {
-      const base = "https://play.google.com/store/apps/details?id=com.starnook.app";
-      link.setAttribute("href", `${base}&referrer=${encodedRef}`);
-    });
+    targetUrl = `${PLAY_STORE_URL}&referrer=${encodedRef}`;
   }
+  document.querySelectorAll(".js-primary-download").forEach((link) => {
+    link.setAttribute("href", targetUrl);
+  });
 }
 
 window.addEventListener("DOMContentLoaded", () => {
