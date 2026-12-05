@@ -16,9 +16,11 @@ const i18n = {
     row2Word: "SHARING",
     heroManifesto:
       "Whether it's a long-overdue dinner with old friends, a quiet anniversary table for two, or your Sunday morning espresso ritual — StarNook leads you to the places that turn ordinary outings into evenings you'll remember for years, in any city around the world.",
-    ctaGetApp: "Get StarNook Free",
+    ctaGetApp: "Google Play — Free",
+    ctaDirectApk: "Direct APK",
     ctaDownload: "See the Experience",
-    linkDownload: "Download for Android ↗",
+    linkPlayStore: "Google Play ↗",
+    linkDownload: "Download Direct APK ↗",
     stageBadge: "MADE FOR REAL MOMENTS TOGETHER",
     stageTitle: "The Right Table Changes the Whole Evening",
     stageSub:
@@ -104,9 +106,11 @@ const i18n = {
     row2Word: "الذكريات",
     heroManifesto:
       "سواء كانت سهرة طال انتظارها مع الأصدقاء في مطعم دافئ، أو عشاءً رومانسياً يحتفل فيه ثنائي بلحظتهما الخاصة، أو قهوة صباح هادئة في ركن لا يعرفه إلا أهل الحي — StarNook يأخذك إلى الأماكن التي تحوّل كل خروج عادي إلى ذكرى تبقى في البال، في أي مدينة حول العالم.",
-    ctaGetApp: "حمّل StarNook مجاناً",
+    ctaGetApp: "حمّل من Google Play",
+    ctaDirectApk: "تحميل مباشر APK",
     ctaDownload: "اكتشف التجربة",
-    linkDownload: "التحميل لأندرويد ↗",
+    linkPlayStore: "متجر Google Play ↗",
+    linkDownload: "تحميل APK مباشر ↗",
     stageBadge: "صُمّم للحظات الحقيقية معاً",
     stageTitle: "الطاولة المناسبة تصنع الأمسية بأكملها",
     stageSub:
@@ -192,9 +196,11 @@ const i18n = {
     row2Word: "ENSEMBLE",
     heroManifesto:
       "Qu'il s'agisse d'un dîner retrouvailles entre amis, d'un tête-à-tête pour célébrer un moment à deux, ou d'un espresso matinal dans un coin secret — StarNook vous guide vers les lieux qui transforment chaque sortie en souvenir durable, partout dans le monde.",
-    ctaGetApp: "Télécharger gratuitement",
+    ctaGetApp: "Google Play — Gratuit",
+    ctaDirectApk: "APK Direct",
     ctaDownload: "Découvrir l'expérience",
-    linkDownload: "Télécharger pour Android ↗",
+    linkPlayStore: "Google Play ↗",
+    linkDownload: "Télécharger APK Direct ↗",
     stageBadge: "PENSÉ POUR VOS VRAIS MOMENTS",
     stageTitle: "La Bonne Table Change Toute la Soirée",
     stageSub:
@@ -500,16 +506,37 @@ function initLenis() {
   requestAnimationFrame(raf);
 }
 
+function applyCampaignAttribution() {
+  const params = new URLSearchParams(window.location.search);
+  const utmKeys = ["utm_source", "utm_medium", "utm_campaign"];
+  const referrerParts = utmKeys
+    .map((key) => {
+      const val = params.get(key)?.trim();
+      return val ? `${key}=${encodeURIComponent(val)}` : null;
+    })
+    .filter(Boolean);
+
+  if (referrerParts.length > 0) {
+    const encodedRef = encodeURIComponent(referrerParts.join("&"));
+    document.querySelectorAll(".js-play-link").forEach((link) => {
+      const base = "https://play.google.com/store/apps/details?id=com.starnook.app";
+      link.setAttribute("href", `${base}&referrer=${encodedRef}`);
+    });
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initMenuOverlay();
   initCustomCursor();
+  applyCampaignAttribution();
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
   });
 
-  applyLanguage("en");
+  const urlLang = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+  applyLanguage(urlLang && i18n[urlLang] ? urlLang : "en");
 
   setTimeout(() => {
     document.getElementById("preloader")?.classList.add("is-done");

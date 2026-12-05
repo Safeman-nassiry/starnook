@@ -26,6 +26,7 @@
 - [x] Exported 512×512 PNG app icon: [icon-512x512.png](../marketing/play-store/icon-512x512.png).
 - [x] Prepared 1024×500 Feature Graphic: [feature-graphic-1024x500.png](../marketing/play-store/feature-graphic-1024x500.png).
 - [x] Prepared 4 framed 1080×1920 phone screenshots in `marketing/play-store/`: [Discover](../marketing/play-store/01_discover_1080x1920.png), [Detail & Ranking](../marketing/play-store/02_ranking_detail_1080x1920.png), [Global Map & Heatmap](../marketing/play-store/03_global_map_1080x1920.png), [Visual Feed](../marketing/play-store/04_visual_feed_1080x1920.png).
+- [x] Prepared localized **Arabic (`ar`)** Play Store Feature Graphic & 4 screenshots in `marketing/play-store/ar/` + multi-channel ad creatives in `marketing/ads/` + 4-week cloud schedule ([SOCIAL_SCHEDULE_4WEEKS.csv](../marketing/SOCIAL_SCHEDULE_4WEEKS.csv)) & playbook ([ADS_AND_REELS_PLAYBOOK_AR.md](../marketing/ADS_AND_REELS_PLAYBOOK_AR.md)).
 
 ## 3. Policy, Privacy & Data Safety Declarations
 - [x] Public Privacy Policy hosted at `https://safeman-nassiry.github.io/starnook/privacy.html` ([privacy.html](privacy.html)) with active contact `anassennassiri001@gmail.com`.
